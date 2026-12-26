@@ -31,6 +31,26 @@ bs_child_env <- function(extra = character(0), current = Sys.getenv(), windows =
   c(current[!keys %in% overrides], extra)
 }
 
+# The library folders that R's own start script puts in front of LD_LIBRARY_PATH (Linux; "" elsewhere).
+bs_r_library_prefix <- function(ldpaths = file.path(R.home("etc"), "ldpaths")) {
+  if (bs_is_windows() || !file.exists(ldpaths)) return("")
+  out <- tryCatch(processx::run("/bin/sh", c("-c", '. "$1"; printf %s "$LD_LIBRARY_PATH"', "sh", ldpaths),
+                                env = c("current", LD_LIBRARY_PATH = "", R_HOME = R.home()),
+                                timeout = 5, error_on_status = FALSE),
+                  error = function(e) NULL)
+  if (is.null(out) || !identical(out$status, 0L)) "" else out$stdout
+}
+
+# LD_LIBRARY_PATH as it was before R started. Programs that are not R must not get R's folders: a Python
+# with its own libpython would load the system one instead and lose its packages. Empty when nothing changes.
+bs_library_env <- function(current = Sys.getenv("LD_LIBRARY_PATH"), prefix = bs_r_library_prefix()) {
+  if (!nzchar(current) || !nzchar(prefix)) return(character(0))
+  cleaned <- current
+  # Each nested Rscript (app, then worker) adds the folders once more.
+  while (startsWith(paste0(cleaned, ":"), paste0(prefix, ":"))) cleaned <- substring(cleaned, nchar(prefix) + 2L)
+  if (identical(cleaned, current)) character(0) else c(LD_LIBRARY_PATH = cleaned)
+}
+
 # ---------------------------------------------------------------------------
 # Conditions: the Python exceptions the API maps to statuses
 # ---------------------------------------------------------------------------

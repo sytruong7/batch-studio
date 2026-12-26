@@ -240,6 +240,7 @@ bs_start_one <- function(w, row) {
   console <- if (language == "sas") tempfile("bs-console-", fileext = ".txt") else log
   args <- bs_launch_args(command)
   trace_env <- bs_dataset_trace_env(language, isTRUE(w$record$trace), bs_or(w$record$traceDir, ""), args[-1L])
+  if (language != "r") trace_env <- c(bs_library_env(), trace_env)
   bs_log("[run ", w$run_id, "] ", row$name, ": command: ",
          paste(vapply(args, bs_shlex_quote, character(1)), collapse = " "),
          "\n    cwd: ", bs_path_parent(program))

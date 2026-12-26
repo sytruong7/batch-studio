@@ -94,7 +94,9 @@ bs_parse_python_version <- function(text) {
   if (length(parts) > 1L) parts[2] else ""
 }
 
-bs_python_version <- function(exe, run = processx::run) {
+bs_run_non_r <- function(...) processx::run(..., env = bs_child_env(bs_library_env()))
+
+bs_python_version <- function(exe, run = bs_run_non_r) {
   exe <- sub('^"(.*)"$', "\\1", exe, perl = TRUE)
   if (!length(exe) || !nzchar(exe)) return("")
   if (exists(exe, envir = .bs_python_versions, inherits = FALSE)) {

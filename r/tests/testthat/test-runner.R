@@ -603,3 +603,19 @@ test_that("child env inherits or is cleaned", {
   expect_identical(processx::run(bs_rscript(), c("-e", "cat(Sys.getenv('BS_T'))"),
                                env = bs_child_env(c(BS_T = "ok")))$stdout, "ok")
 })
+
+test_that("programs other than R do not inherit R's library folders", {
+  prefix <- "/r/lib:/usr/lib/x"
+  expect_identical(bs_library_env("/r/lib:/usr/lib/x:/r/lib:/usr/lib/x:/my/python/lib", prefix),
+                   c(LD_LIBRARY_PATH = "/my/python/lib"))
+  expect_identical(bs_library_env("/r/lib:/usr/lib/x", prefix), c(LD_LIBRARY_PATH = ""))
+  expect_identical(bs_library_env("/r/lib:/usr/lib/xyz", prefix), character(0))
+  expect_identical(bs_library_env("/my/python/lib", prefix), character(0))
+  expect_identical(bs_library_env("", prefix), character(0))
+  expect_identical(bs_library_env("/my/python/lib", ""), character(0))
+  skip_on_os("windows")
+  ldpaths <- file.path(bs_tmpdir(), "ldpaths")
+  bs_write_text(ldpaths, 'LD_LIBRARY_PATH="/r/lib:/usr/lib/x"\nexport LD_LIBRARY_PATH\n')
+  expect_identical(bs_r_library_prefix(ldpaths), "/r/lib:/usr/lib/x")
+  expect_identical(bs_r_library_prefix(file.path(bs_tmpdir(), "missing")), "")
+})

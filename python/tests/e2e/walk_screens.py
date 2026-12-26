@@ -225,6 +225,10 @@ class Walk:
         bad = {k: v for k, v in st.items() if v != "Ran"}
         self.expect(issues, rec.get("status") == "finished", f"{label} run status {rec.get('status')}")
         self.expect(issues, not bad, f"{label} programs not Ran: {bad}")
+        for p in rec.get("programs", []):
+            if p["status"] == "Error":      # say why in the job log
+                tail = " / ".join((p.get("console") or "").strip().splitlines()[-4:])
+                print(f"      {p['name']} log ends: {tail[-600:]}", flush=True)
         return rec
 
 
