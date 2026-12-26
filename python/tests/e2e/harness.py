@@ -379,6 +379,11 @@ class E2E:
         self.page.click('#orderMenu [data-order="dependency"]')
         self.page.wait_for_function("() => window.BatchStudio.state.mode === 'dependency'")
 
+    def wait_study_dialog(self):
+        """Wait until the dialog is open and has loaded its first folder: that reply also fills in the path."""
+        self.page.wait_for_selector("#studyDialog[open]")
+        self.page.wait_for_function("() => !Object.keys(window.BatchStudio.state.dirPending).length")
+
     def open_study(self, path: Path, name: str = ""):
         """Open a study the way a person does: the Open study dialog."""
         self.close_dialogs()
@@ -386,7 +391,7 @@ class E2E:
             self.page.click("#btnOpenStudyEmpty")
         else:
             self.page.click("#navLabel")
-        self.page.wait_for_selector("#studyDialog[open]")
+        self.wait_study_dialog()
         self.page.fill("#studyPath", str(path))
         if name:
             self.page.fill("#studyBatchName", name)

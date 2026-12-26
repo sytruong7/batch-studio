@@ -89,7 +89,8 @@ class Walk:
         self.e, self.page, self.edition, self.out = e, e.page, edition, out
         self.sample, self.studies = sample, studies
         self.steps, self.console, self.failed_api, self.seen = [], [], [], set()
-        self.page.on("console", lambda m: self.console.append(m.text) if m.type == "error" else None)
+        self.page.on("console", lambda m: self.console.append(f"{m.text} {(m.location or {}).get('url', '')}".strip())
+                     if m.type == "error" else None)
         self.page.on("response", self._response)
         self.shots = out / f"walk-{edition}"
         shutil.rmtree(self.shots, ignore_errors=True)
@@ -229,7 +230,8 @@ class Walk:
 
 def _ignorable(text):
     # Chrome reports the blocked request that the Python bridge already shows as a banner.
-    return "favicon" in text
+    # The web fonts are optional: without a connection the page uses system fonts.
+    return "favicon" in text or "fonts.googleapis.com" in text or "fonts.gstatic.com" in text
 
 
 def copy_sample(dest: Path) -> Path:
@@ -312,7 +314,7 @@ def walk(w: Walk):
 
     def s06(issues, notes):
         page.click("#btnOpenStudyEmpty")
-        page.wait_for_selector("#studyDialog[open]")
+        e.wait_study_dialog()
         page.fill("#studyPath", str(w.studies) + "/")
         page.dispatch_event("#studyPath", "change")
         row = f'#studyBrowse [data-browse="{sample}"]'

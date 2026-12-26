@@ -146,7 +146,7 @@ def t04(e: E2E):
     e.goto()
     e.page.wait_for_selector("#btnOpenStudyEmpty", state="visible")
     e.page.click("#btnOpenStudyEmpty")
-    e.page.wait_for_selector("#studyDialog[open]")
+    e.wait_study_dialog()
     with e.expect_api("GET", "/api/browse", status=200):
         e.page.fill("#studyPath", str(xyz))
     # Typing completes against the parent folder's list.
@@ -173,7 +173,7 @@ def t04b(e: E2E):
     xyz = e.paths["xyz"]
     page = e.page
     page.click("#navLabel")
-    page.wait_for_selector("#studyDialog[open]")
+    e.wait_study_dialog()
     try:
         # Click-only navigation (no typing): up from the open study, then back down.
         page.wait_for_selector('#studyBrowse [data-browse$="/pgm"]')
@@ -207,7 +207,7 @@ def t04b(e: E2E):
 def t04c(e: E2E):
     page = e.page
     page.click("#navLabel")
-    page.wait_for_selector("#studyDialog[open]")
+    e.wait_study_dialog()
     try:
         page.click("#studyPath")
         page.keyboard.press("Control+a")
