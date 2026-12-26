@@ -96,17 +96,28 @@ def write_json(path: str, payload: Any) -> str:
     return jsonio.write_json_atomic(path, payload, pretty=True)
 
 
+READ_ATTEMPTS = 10
+
+
 def read_json(path: str, default: Any) -> Any:
-    """Missing -> default. Unreadable -> renamed *.corrupt-<ts>, default returned."""
-    if not os.path.isfile(path):
-        return default
-    try:
-        out = jsonio.from_json(jsonio.read_text(path))
-    except (OSError, ValueError):
+    """Missing or busy -> default. Not JSON -> renamed *.corrupt-<ts>, default returned."""
+    # On Windows another process may be replacing the file: busy or half written is not corrupt, so try again.
+    for attempt in range(READ_ATTEMPTS):
+        if not os.path.isfile(path):
+            return default
         try:
-            os.rename(path, f"{path}.corrupt-{int(time.time())}")
-        except OSError:
-            pass
+            out = jsonio.from_json(jsonio.read_text(path))
+            break
+        except (OSError, ValueError) as exc:
+            failure = exc
+            if attempt < READ_ATTEMPTS - 1:
+                time.sleep(0.05)
+    else:
+        if isinstance(failure, ValueError):
+            try:
+                os.rename(path, f"{path}.corrupt-{int(time.time())}")
+            except OSError:
+                pass
         return default
     if out is None:
         return default

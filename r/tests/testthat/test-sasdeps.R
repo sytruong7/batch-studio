@@ -571,7 +571,8 @@ test_that("study listing collects ordered programs, logs and metadata", {
   }
   listing <- bs_list_study(root)
   expect_identical(names(listing), c("path", "size", "mtime", "log", "log_size", "log_mtime"))
-  expect_identical(listing$path, file.path(root, c("a.sas", "b.sas", "c.sas", "d.sas", "E.SAS", "x.sas/y.sas")))
+  expect_identical(bs_same_path(listing$path),
+                   bs_same_path(file.path(root, c("a.sas", "b.sas", "c.sas", "d.sas", "E.SAS", "x.sas/y.sas"))))
   expected_logs <- vapply(listing$path, function(path) bs_or(bs_find_log(path), NA_character_), character(1))
   expect_identical(listing$log, unname(expected_logs))
   expect_equal(listing$size, file.info(listing$path)$size)
@@ -586,7 +587,8 @@ test_that("study listing collects ordered programs, logs and metadata", {
   }
   bs_write_text(file.path(root, "debug", "d.log"), "NOTE: fallback\n")
   fallback <- bs_list_study(root)
-  expect_identical(fallback$log[match(file.path(root, "d.sas"), fallback$path)], bs_find_log(file.path(root, "d.sas")))
+  expect_identical(bs_same_path(fallback$log[match("d.sas", basename(fallback$path))]),
+                   bs_same_path(bs_find_log(file.path(root, "d.sas"))))
 })
 
 test_that("log name matching follows platform case rules", {

@@ -71,10 +71,19 @@ bs_study_hash <- function(root, windows = bs_is_windows()) {
 
 bs_write_json <- function(path, payload) bs_write_json_atomic(path, payload, pretty = TRUE)
 
-# Missing -> default. Unreadable -> renamed *.corrupt-<ts>, default returned.
+BS_READ_ATTEMPTS <- 10L
+
+# Missing or busy -> default. Not JSON -> renamed *.corrupt-<ts>, default returned.
 bs_read_json <- function(path, default) {
-  if (!file.exists(path) || dir.exists(path)) return(default)
-  out <- tryCatch(bs_from_json(bs_read_text(path)), error = function(e) e)
+  # On Windows another process may be replacing the file: busy or half written is not corrupt, so try again.
+  for (attempt in seq_len(BS_READ_ATTEMPTS)) {
+    if (!file.exists(path) || dir.exists(path)) return(default)
+    text <- tryCatch(bs_read_text(path), warning = function(w) NULL, error = function(e) NULL)
+    out <- if (!is.null(text)) tryCatch(bs_from_json(text), error = function(e) e)
+    if (!is.null(text) && !inherits(out, "error")) break
+    if (attempt < BS_READ_ATTEMPTS) Sys.sleep(0.05)
+  }
+  if (is.null(text)) return(default)
   if (inherits(out, "error")) {
     target <- paste0(path, ".corrupt-", as.integer(floor(as.numeric(Sys.time()))))
     tryCatch(file.rename(path, target), warning = function(w) FALSE, error = function(e) FALSE)

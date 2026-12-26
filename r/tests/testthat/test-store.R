@@ -2,6 +2,26 @@
 # SPDX-License-Identifier: Apache-2.0
 # store.R (Python test_launcher.py corrupt-JSON case, store parts of test_api.py).
 
+test_that("a busy or half-written JSON file is read again and never set aside", {
+  path <- file.path(bs_tmpdir(), "busy.json")
+  bs_write_json(path, list(a = 1L))
+  env <- environment(bs_read_json)
+  original <- env$bs_read_text
+  withr::defer(assign("bs_read_text", original, envir = env))
+  calls <- 0L
+  assign("bs_read_text", function(...) {
+    calls <<- calls + 1L
+    if (calls == 1L) stop("cannot open the connection")
+    if (calls == 2L) return("{\"a\"")
+    original(...)
+  }, envir = env)
+  expect_identical(bs_read_json(path, NULL), list(a = 1L))
+  expect_identical(calls, 3L)
+  assign("bs_read_text", function(...) stop("cannot open the connection"), envir = env)
+  expect_identical(bs_read_json(path, "default"), "default")
+  expect_true(file.exists(path))
+})
+
 test_that("a corrupt JSON file is set aside and the default returned", {
   tmp <- bs_tmpdir()
   path <- file.path(tmp, "settings.json")

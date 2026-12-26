@@ -3,9 +3,13 @@
 run_trace_script <- function(code, dir, env = character(0)) {
   script <- file.path(dir, "trace-test.R")
   writeLines(code, script)
-  processx::run(bs_rscript(), script, wd = dir,
+  out <- processx::run(bs_rscript(), script, wd = dir,
     env = c("current", R_PROFILE_USER = file.path(bs_test_app_dir, "trace", "batchiq-trace.R"), env),
     error_on_status = FALSE, timeout = 30)
+  # Windows ends console lines with CRLF.
+  out$stdout <- gsub("\r\n", "\n", out$stdout, fixed = TRUE)
+  out$stderr <- gsub("\r\n", "\n", out$stderr, fixed = TRUE)
+  out
 }
 
 test_that("R trace excludes package metadata and retains program datasets", {

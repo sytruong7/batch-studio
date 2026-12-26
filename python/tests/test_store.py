@@ -9,13 +9,33 @@ import os
 import shutil
 import sys
 import unittest
+from unittest import mock
 
 from helpers import APP, AppTest
 
 from batchiq import config, store, util
 
 
+def _next(replies):
+    reply = replies.pop(0)
+    if isinstance(reply, Exception):
+        raise reply
+    return reply
+
+
 class StoreTest(AppTest):
+    def test_a_busy_json_file_is_read_again_and_never_set_aside(self):
+        path = os.path.join(store.data_dir(), "busy.json")
+        store.write_json(path, {"a": 1})
+        read = store.jsonio.read_text
+        replies = [PermissionError("busy"), '{"a"']
+        with mock.patch.object(store.jsonio, "read_text", side_effect=lambda p: _next(replies) if replies else read(p)):
+            self.assertEqual(store.read_json(path, None), {"a": 1})
+        with mock.patch.object(store.jsonio, "read_text", side_effect=PermissionError("busy")), \
+                mock.patch.object(store.time, "sleep"):
+            self.assertEqual(store.read_json(path, "default"), "default")
+        self.assertTrue(os.path.isfile(path))
+
     def test_a_corrupt_json_file_is_set_aside_and_the_default_returned(self):
         path = os.path.join(store.data_dir(), "settings.json")
         with open(path, "w") as handle:

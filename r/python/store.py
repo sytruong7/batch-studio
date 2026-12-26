@@ -99,19 +99,28 @@ def write_json(path: os.PathLike, payload: Any) -> Path:
     return path
 
 
+READ_ATTEMPTS = 10
+
+
 def read_json(path: os.PathLike, default: Any) -> Any:
-    """Missing -> default. Unreadable -> renamed *.corrupt-<ts>, default returned."""
+    """Missing or busy -> default. Not JSON -> renamed *.corrupt-<ts>, default returned."""
     path = Path(path)
-    if not path.is_file():
-        return default
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    # On Windows another process may be replacing the file: busy or half written is not corrupt, so try again.
+    for attempt in range(READ_ATTEMPTS):
+        if not path.is_file():
+            return default
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            failure = exc
+            if attempt < READ_ATTEMPTS - 1:
+                time.sleep(0.05)
+    if isinstance(failure, ValueError):
         try:
             path.rename(path.with_name(f"{path.name}.corrupt-{int(time.time())}"))
         except OSError:
             pass
-        return default
+    return default
 
 
 # ---------------------------------------------------------------------------

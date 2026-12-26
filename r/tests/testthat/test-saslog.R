@@ -163,9 +163,13 @@ test_that("R and Python log summaries report unique RTF outputs with existence",
   bs_write_text(log, paste0("Created: ", output, " \nCreated: ", output, "\nCreated: ", missing,
     "\nRead: ", root, "/read.rtf\nCreated: ", root, "/ignore.txt\n"))
   for (language in c("r", "python")) {
-    expect_identical(bs_code_log_summary(log, language)$outputs, list(
-      list(kind = "rtf", path = output, exists = TRUE),
-      list(kind = "rtf", path = missing, exists = FALSE)))
+    outputs <- lapply(bs_code_log_summary(log, language)$outputs, function(x) {
+      x$path <- bs_same_path(x$path)
+      x
+    })
+    expect_identical(outputs, list(
+      list(kind = "rtf", path = bs_same_path(output), exists = TRUE),
+      list(kind = "rtf", path = bs_same_path(missing), exists = FALSE)))
   }
 })
 

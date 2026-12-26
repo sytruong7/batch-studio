@@ -25,13 +25,16 @@ BS_ORDER <- c("ts.sas", "dm.sas", "ex.sas", "ae.sas", "adsl.sas", "adae.sas", "a
 
 bs_rscript <- function() file.path(R.home("bin"), if (bs_is_windows()) "Rscript.exe" else "Rscript")
 
+# A command path in double quotes, which every platform accepts (Windows does not treat single quotes as quotes).
+bs_quote_path <- function(path) paste0("\"", path, "\"")
+
 # The fake SAS command line for an engine, as BATCH_STUDIO_SAS_CMD.
 bs_fake_sas_cmd <- function(engine = "r") {
   if (identical(engine, "python")) {
     py <- bs_find_python("")
-    return(paste(bs_shlex_quote(py), bs_shlex_quote(file.path(BS_FIXTURES, "fake_sas.py"))))
+    return(paste(bs_quote_path(py), bs_quote_path(file.path(BS_FIXTURES, "fake_sas.py"))))
   }
-  paste(bs_shlex_quote(bs_rscript()), bs_shlex_quote(file.path(BS_FIXTURES, "fake_sas.R")))
+  paste(bs_quote_path(bs_rscript()), bs_quote_path(file.path(BS_FIXTURES, "fake_sas.R")))
 }
 
 # One spelling of a path for comparisons: the app and file.path() differ in separators on Windows.

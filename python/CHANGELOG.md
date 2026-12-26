@@ -14,6 +14,7 @@
 
 - Refuse requests from other sites on desktop and configured proxy deployments.
 - Write working Windows run scripts when the SAS path contains spaces.
+- Keep run records that are read while they are being saved, which Windows could report as damaged.
 - Leave Python's compiled .pyc files out of the outputs listed in Python program logs.
 - Document installation, data storage and troubleshooting for both editions.
 - Add macOS and R 4.2.3 to CI and check the bundled engine on Python 3.9.
