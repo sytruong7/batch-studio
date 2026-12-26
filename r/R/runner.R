@@ -345,7 +345,8 @@ bs_cancel_backstop <- function(ctx, root, run_id) {
 # [sas, -sysin, prog, -log, log, -print, lst, *options]; a real SAS gets
 # -nosplash -icon on Windows and -noterminal elsewhere, when missing.
 bs_build_command <- function(sas_cmd, program, log, lst, sas_options = "", language = "sas") {
-  options <- if (nzchar(sas_options)) bs_shlex_split(sas_options) else character(0)
+  sas_cmd <- bs_launch_args(unlist(sas_cmd))
+  options <- if (nzchar(sas_options)) bs_launch_args(bs_shlex_split(sas_options)) else character(0)
   if (language == "r") return(c(sas_cmd, options, program))
   if (language == "python") return(c(sas_cmd, options, program))
   command <- c(sas_cmd, "-sysin", program, "-log", log, "-print", lst, options)

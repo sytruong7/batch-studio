@@ -16,7 +16,6 @@ Failure policy: skip-dependents (default) | stop | continue.
 from __future__ import annotations
 
 import os
-import re
 import signal
 import tempfile
 import time
@@ -28,10 +27,7 @@ TERMINAL = runfiles.TERMINAL
 
 
 def launch_args(cmd: List[str]) -> List[str]:
-    # On Windows, shlex (posix=False) keeps the quotes of "C:\Program Files\...\sas.exe".
-    if util.IS_WINDOWS:
-        return [re.sub(r'^"(.*)"$', r"\1", c) for c in cmd]
-    return list(cmd)
+    return util.unquote_args(cmd)
 
 
 class Worker:

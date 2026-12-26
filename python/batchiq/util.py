@@ -291,6 +291,13 @@ def split_command(value: Any) -> List[str]:
     return shlex_split(py_str(value or "sas"))
 
 
+def unquote_args(args: Iterable[str]) -> List[str]:
+    """On Windows, shlex (posix=False) keeps the quotes of "C:\\Program Files\\...\\sas.exe"."""
+    if IS_WINDOWS:
+        return [re.sub(r'^"(.*)"$', r"\1", a) for a in args]
+    return list(args)
+
+
 def child_env(extra: Optional[Dict[str, str]] = None, current: Optional[Dict[str, str]] = None,
               windows: Optional[bool] = None, log=None) -> Optional[Dict[str, str]]:
     """R: bs_child_env - inherit the OS block unless a child needs overrides."""

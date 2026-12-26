@@ -6,10 +6,12 @@ without a browser or a server."""
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -30,12 +32,24 @@ ORDER = ["ts.sas", "dm.sas", "ex.sas", "ae.sas", "adsl.sas", "adae.sas", "adtte.
 R_APP = os.environ.get("BATCH_STUDIO_R_APP", os.path.join(os.path.dirname(APP), "r"))
 
 
+FAKE_SAS_PY = os.path.join(FIXTURES, "fake_sas.py")
+R_PACKAGES = ("jsonlite", "digest", "processx", "ps", "later")
+
+
 def fake_sas_cmd() -> str:
-    return f"{util.shlex_quote(sys.executable)} {util.shlex_quote(os.path.join(FIXTURES, 'fake_sas.py'))}"
+    # Double quotes work on every platform; Windows does not treat single quotes as quotes.
+    return f'"{sys.executable}" "{FAKE_SAS_PY}"'
 
 
+@functools.lru_cache(maxsize=None)
 def have_r() -> bool:
-    return bool(shutil.which("Rscript")) and os.path.isfile(os.path.join(R_APP, "R", "sasdeps.R"))
+    """Rscript, the R edition and the packages it needs."""
+    rscript = shutil.which("Rscript")
+    if not rscript or not os.path.isfile(os.path.join(R_APP, "R", "sasdeps.R")):
+        return False
+    names = ",".join(f"'{p}'" for p in R_PACKAGES)
+    code = f"quit(status = if (all(vapply(c({names}), requireNamespace, TRUE, quietly = TRUE))) 0 else 1)"
+    return subprocess.run([rscript, "-e", code], capture_output=True, timeout=60).returncode == 0
 
 
 class AppTest(unittest.TestCase):

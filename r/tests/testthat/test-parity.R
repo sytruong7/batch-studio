@@ -9,6 +9,7 @@ for (case in BS_CASES) {
   local({
     case <- case
     test_that(paste("parity under engine r:", case), {
+      skip_on_os("windows")  # The goldens hold macOS/Linux paths, quoting and SAS options.
       tmp <- bs_tmpdir()
       problems <- bs_parity_replay(case, "r", tmp)
       expect(length(problems) == 0L, paste(c("", problems), collapse = "\n"))
@@ -20,6 +21,7 @@ for (case in BS_CASES) {
   local({
     case <- case
     test_that(paste("parity under engine python:", case), {
+      skip_on_os("windows")
       skip_if_not(bs_py_ok(), "reticulate or Python 3.9+ is not available")
       tmp <- bs_tmpdir()
       problems <- bs_parity_replay(case, "python", tmp)

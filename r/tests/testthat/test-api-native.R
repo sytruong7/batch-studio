@@ -70,7 +70,7 @@ test_that("browse lists folders, the parent and whether .sas files are here", {
   r <- bs_call(ctx, "GET", "/api/browse", query = list(path = file.path(root, "pgm")))
   expect_identical(unlist(r$body$dirs), c("adam", "sdtm", "tlf"))
   expect_true(r$body$hasSas)
-  expect_identical(r$body$parent, root)
+  expect_identical(bs_same_path(r$body$parent), bs_same_path(root))
 })
 
 test_that("study language API persists, validates and restricts writes to admins", {
@@ -303,7 +303,7 @@ test_that("SAS RTF log writes reach dependency cards through scan and refresh", 
   first <- scan()
   expect_identical(first$writes, list(list(label = "t-9-10-02-51.rtf",
     key = "OUTPUT.t-9-10-02-51.rtf", source = "log", line = 1L)))
-  expect_identical(first$log$path, log)
+  expect_identical(bs_same_path(first$log$path), bs_same_path(log))
   expect_identical(scan()$writes, first$writes)
   bs_write_text(log, "NOTE: Writing TAGSETS.RTF Body file: C:\\out\\T_AE_UPDATED.RTF\n")
   updated <- scan()

@@ -501,6 +501,10 @@ def build_command(sas_cmd: List[str], program: Path, log: Path, lst: Path, sas_o
     """[sas, -sysin, prog, -log, log, -print, lst, *options]; on Windows a real
     SAS gets -nosplash and -icon appended when missing, as DoLoup does."""
     options = shlex.split(sas_options, posix=os.name != "nt") if sas_options else []
+    if os.name == "nt":
+        # shlex (posix=False) keeps the quotes of "C:\\Program Files\\...\\sas.exe".
+        sas_cmd = [re.sub(r'^"(.*)"$', r"\1", c) for c in sas_cmd]
+        options = [re.sub(r'^"(.*)"$', r"\1", o) for o in options]
     command = [*sas_cmd, "-sysin", str(program), "-log", str(log), "-print", str(lst), *options]
     exe = Path(sas_cmd[0]).name.lower() if sas_cmd else ""
     if exe.startswith("sas"):

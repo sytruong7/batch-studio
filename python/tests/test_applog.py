@@ -93,6 +93,18 @@ class AppLogTest(AppTest):
 
 
 class TraceTest(AppTest):
+    def test_python_tracing_ignores_compiled_module_caches(self):
+        with open(os.path.join(self.tmp, "helper_module.py"), "w") as handle:
+            handle.write("VALUE = 1\n")
+        script = os.path.join(self.tmp, "p.py")
+        with open(script, "w") as handle:
+            handle.write('import helper_module\nopen("out.csv", "w").close()\n')
+        env = dict(os.environ, PYTHONPATH=TRACE)
+        env.pop("PYTHONDONTWRITEBYTECODE", None)
+        out = subprocess.run([sys.executable, script], cwd=self.tmp, capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual([line for line in out.stderr.splitlines() if ".pyc" in line], [])
+        self.assertIn("out.csv", out.stderr)
+
     def test_python_tracing_logs_file_writes_and_disabling_flags_are_diagnosed(self):
         script = os.path.join(self.tmp, "p.py")
         with open(script, "w") as handle:
@@ -118,13 +130,14 @@ class TraceTest(AppTest):
         out = subprocess.run([shutil.which("Rscript"), script], cwd=self.tmp, capture_output=True, text=True,
                              env=env, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
-        own = os.path.realpath(self.tmp) + "/own.rds"
+        folder = os.path.realpath(self.tmp).replace("\\", "/")
+        own = folder + "/own.rds"
         self.assertIn(f"Created: {own} (1 rows, 1 variables)", out.stderr)
         self.assertIn(f"Read: {own}", out.stderr)
         with open(os.path.join(self.tmp, "trace-test.log"), "w") as handle:
             handle.write(out.stderr)
         program = sasdeps.scan_study(self.tmp, language="r")[0]
-        self.assertEqual(program["ods_outputs"], [{"kind": "rtf", "path": os.path.realpath(self.tmp) + "/t_ae.rtf"}])
+        self.assertEqual(program["ods_outputs"], [{"kind": "rtf", "path": folder + "/t_ae.rtf"}])
         self.assertIn("OUTPUT.t_ae.rtf", program["writes"])
 
 

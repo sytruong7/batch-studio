@@ -27,6 +27,7 @@ ORIGINAL = ["xyz101", "xyz101-after-run", "cycle", "macro-and-sql", "big-log", "
 RECORDED = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(pr.PARITY, "r-*.json")))
 
 
+@unittest.skipIf(os.name == "nt", "the goldens hold macOS/Linux paths, quoting and SAS options")
 class ParityTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="bs-parity-")
@@ -52,6 +53,7 @@ class PureParityTest(unittest.TestCase):
         for case in golden["pure"]:
             self.assertEqual(store.study_hash(case["path"], windows=bool(case.get("windows"))), case["hash"], case["path"])
 
+    @unittest.skipUnless(hasattr(time, "tzset"), "setting the time zone needs time.tzset (not on Windows)")
     def test_schedule_maths(self):
         with open(os.path.join(pr.PARITY, "schedules.json"), encoding="utf-8") as handle:
             golden = json.load(handle)

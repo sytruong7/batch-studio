@@ -20,9 +20,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ["3.9", "3.12"]
+        # GitHub has no Python 3.9 for Ubuntu 26.04, so 3.9 runs on 24.04.
         include:
+          - os: ubuntu-24.04
+            python: "3.9"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.9"
+          - os: windows-latest
+            python: "3.12"
           - os: macos-latest
             python: "3.12"
     defaults:
@@ -79,6 +86,8 @@ jobs:
         run: Rscript -e 'install.packages(c("shiny","jsonlite","digest","processx","ps","later","testthat","withr"))'
       - name: R tests
         run: Rscript tools/run_r_tests.R
+        env:
+          TESTTHAT_MAX_FAILS: Inf
       - name: JavaScript tests
         run: Rscript tools/run_js_tests.R
       - name: www parity
@@ -86,7 +95,7 @@ jobs:
 
   browser:
     name: Browser tests (both editions)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: [python, r]
     defaults:

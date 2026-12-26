@@ -107,7 +107,8 @@ def _audit(event, args):
     if not writing:
         return  # plain reads are too noisy (config files, libraries); pandas/pyreadstat reads are traced above
     full = os.path.abspath(os.fsdecode(path))
-    if full.startswith(("/proc", "/dev")) or full.endswith((".pyc", ".log")):
+    if (full.startswith(("/proc", "/dev")) or full.endswith((".pyc", ".log"))
+            or os.path.basename(os.path.dirname(full)) == "__pycache__"):  # .pyc files are first written as .pyc.<id>
         return
     _say("Created", full)
 

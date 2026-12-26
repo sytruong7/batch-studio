@@ -481,7 +481,7 @@ test_that("program walks stop at directory loops even when link detection misses
   original <- env$bs_is_link
   withr::defer(assign("bs_is_link", original, envir = env))
   assign("bs_is_link", function(path) FALSE, envir = env)
-  expect_identical(bs_iter_programs(root), path)
+  expect_identical(bs_same_path(bs_iter_programs(root)), bs_same_path(path))
 })
 
 test_that("dependency cache retains large studies", {
@@ -503,9 +503,9 @@ test_that("program listing filters output folders and keeps language order", {
   files <- c("dm.sas", "AE.SAS", "dm.R", "ae.r", "x.py", "x.pyc", "x.Rmd", "n.rds",
              "out.rtf/hidden.sas", "sub/y.sas", "debug/z.sas", ".h/w.sas")
   for (file in files) bs_write_text(file.path(root, file), "test\n")
-  expect_identical(bs_iter_programs(root, "sas"), file.path(root, c("AE.SAS", "dm.sas", "sub/y.sas")))
-  expect_identical(bs_iter_programs(root, "r"), file.path(root, c("ae.r", "dm.R")))
-  expect_identical(bs_iter_programs(root, "python"), file.path(root, "x.py"))
+  expect_identical(bs_same_path(bs_iter_programs(root, "sas")), bs_same_path(file.path(root, c("AE.SAS", "dm.sas", "sub/y.sas"))))
+  expect_identical(bs_same_path(bs_iter_programs(root, "r")), bs_same_path(file.path(root, c("ae.r", "dm.R"))))
+  expect_identical(bs_same_path(bs_iter_programs(root, "python")), bs_same_path(file.path(root, "x.py")))
   expect_identical(bs_dir_candidates(c("a.log", "b.LST", "pgm", "v1.2", "x.sas", ".git", "debug")), c("pgm", "v1.2", "x.sas"))
 })
 

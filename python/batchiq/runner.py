@@ -359,8 +359,8 @@ def build_command(sas_cmd: List[str], program: str, log: str, lst: str, sas_opti
                   language: str = "sas") -> List[str]:
     """[sas, -sysin, prog, -log, log, -print, lst, *options]; a real SAS gets
     -nosplash -icon on Windows and -noterminal elsewhere, when missing."""
-    options = util.shlex_split(sas_options) if sas_options else []
-    sas_cmd = list(sas_cmd)
+    options = util.unquote_args(util.shlex_split(sas_options) if sas_options else [])
+    sas_cmd = util.unquote_args(sas_cmd)
     if language in ("r", "python"):
         return sas_cmd + options + [program]
     command = sas_cmd + ["-sysin", program, "-log", log, "-print", lst] + options

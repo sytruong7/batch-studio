@@ -126,9 +126,9 @@ class ConfigTest(unittest.TestCase):
     def test_default_data_dir_per_os(self):
         self.assertEqual(store.default_data_dir("win32", {"LOCALAPPDATA": "C:\\Profiles\\x\\AppData\\Local"}, "/h"),
                          os.path.join("C:\\Profiles\\x\\AppData\\Local", "Batch Studio"))
-        self.assertEqual(store.default_data_dir("darwin", {}, "/h"), "/h/Library/Application Support/Batch Studio")
-        self.assertEqual(store.default_data_dir("linux", {"XDG_DATA_HOME": "/x"}, "/h"), "/x/Batch Studio")
-        self.assertEqual(store.default_data_dir("linux", {"XDG_DATA_HOME": "rel"}, "/h"), "/h/.local/share/Batch Studio")
+        self.assertEqual(store.default_data_dir("darwin", {}, "/h").replace("\\", "/"), "/h/Library/Application Support/Batch Studio")
+        self.assertEqual(store.default_data_dir("linux", {"XDG_DATA_HOME": "/x"}, "/h").replace("\\", "/"), "/x/Batch Studio")
+        self.assertEqual(store.default_data_dir("linux", {"XDG_DATA_HOME": "rel"}, "/h").replace("\\", "/"), "/h/.local/share/Batch Studio")
 
     def test_a_flag_beats_the_environment_which_beats_the_default(self):
         os.environ["BATCH_STUDIO_ADMINS"] = "a, b"

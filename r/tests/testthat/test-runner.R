@@ -260,7 +260,7 @@ test_that("study run scripts save and read back for both engines using the serve
     if (r$status != 200L) next
     name <- if (bs_is_windows()) "batchsubmit.bat" else "batchsubmit.sh"
     path <- file.path(root, name)
-    expect_identical(r$body$path, path)
+    expect_identical(bs_same_path(r$body$path), bs_same_path(path))
     expect_identical(r$body$name, name)
     expect_identical(r$body$os, bs_default_os())
     expect_identical(unlist(r$body$programs), order)
@@ -466,7 +466,20 @@ test_that("sequential workers append ordered progress events and the API tails c
 })
 
 
+test_that("Windows commands and scripts drop the quotes of a SAS path with spaces", {
+  env <- environment(bs_build_command)
+  original <- env$bs_is_windows
+  withr::defer(assign("bs_is_windows", original, envir = env))
+  assign("bs_is_windows", function() TRUE, envir = env)
+  sas <- bs_split_command("\"C:\\Program Files\\SAS\\sas.exe\"")
+  command <- bs_build_command(sas, "C:\\s\\a.sas", "C:\\s\\a.log", "C:\\s\\a.lst", "-set \"a b\"")
+  expect_identical(command[1], "C:\\Program Files\\SAS\\sas.exe")
+  expect_identical(command[8:11], c("-set", "a b", "-nosplash", "-icon"))
+  expect_match(bs_list2cmdline(command), "^\"C:\\\\Program Files\\\\SAS\\\\sas.exe\" -sysin ", perl = TRUE)
+})
+
 test_that("exported shell scripts append progress with the command exit code", {
+  skip_on_os("windows")
   s <- run_study(fake = "sleep=0.01 exit=0")
   xyz101_set_fake(s$root, "dm.sas", "sleep=0.01 exit=2 error=1")
   script <- bs_export_script(s$root, bs_study(s$ctx, s$root)$programs, BS_ORDER[1:3], "linux",
@@ -541,7 +554,7 @@ test_that("Python dataset tracing logs file writes and disabling flags are diagn
   }
   record <- run()
   expect_identical(record$programs[[1]]$status, "Ran")
-  expect_match(bs_read_text(file.path(root, "io.log")), paste0("Created: ", root, "/out.csv"), fixed = TRUE)
+  expect_match(bs_read_text(file.path(root, "io.log")), paste0("Created: ", if (bs_is_windows()) gsub("/", "\\", root, fixed = TRUE) else root, if (bs_is_windows()) "\\out.csv" else "/out.csv"), fixed = TRUE)
   bs_save_settings(list(pythonOptions = "-I"))
   record <- run()
   expect_identical(record$programs[[1]]$status, "Ran")

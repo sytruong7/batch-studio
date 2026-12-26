@@ -34,6 +34,9 @@ bs_fake_sas_cmd <- function(engine = "r") {
   paste(bs_shlex_quote(bs_rscript()), bs_shlex_quote(file.path(BS_FIXTURES, "fake_sas.R")))
 }
 
+# One spelling of a path for comparisons: the app and file.path() differ in separators on Windows.
+bs_same_path <- function(path) normalizePath(path, winslash = "/", mustWork = FALSE)
+
 bs_tmpdir <- function(env = parent.frame()) {
   path <- tempfile("bs-test-")
   dir.create(path)

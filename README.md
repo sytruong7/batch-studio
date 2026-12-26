@@ -48,7 +48,7 @@ python3 run_batch_studio.py
 
 On Windows, use `py -3` in place of `python3` if needed. Add `--no-open` to either start command to open the printed address yourself.
 
-CI covers Ubuntu and Windows with Python 3.9 and 3.12, and macOS with Python 3.12. It covers the current R release on all three systems and R 4.2.3 on Ubuntu. The browser tests run in Chromium on Ubuntu.
+CI covers Ubuntu and Windows with Python 3.9 and 3.12, and macOS with Python 3.12. It covers the current R release on all three systems and R 4.2.3 on Ubuntu. The recorded API comparisons run on macOS and Ubuntu, and the browser tests run in Chromium on Ubuntu.
 
 ## Your data
 

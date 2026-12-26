@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 import unittest
+from unittest import mock
 
 from helpers import ORDER, AppTest, fake_sas_cmd, rows_of, set_fake, ts, wait_run
 
@@ -279,6 +280,15 @@ class RunnerTest(AppTest):
         self.assertEqual(rows["dependent.R"]["status"], "Skipped")
         with open(os.path.join(root, "ok.log"), encoding="utf-8") as handle:
             self.assertIn("hi", handle.read())
+
+    def test_windows_commands_and_scripts_drop_the_quotes_of_a_sas_path_with_spaces(self):
+        with mock.patch.object(util, "IS_WINDOWS", True):
+            sas = util.split_command('"C:\\Program Files\\SAS\\sas.exe"')
+            cmd = runner.build_command(sas, "C:\\s\\a.sas", "C:\\s\\a.log", "C:\\s\\a.lst", '-set "a b"')
+            script = runner.export_script("C:\\s", [{"name": "a.sas", "path": "C:\\s\\a.sas"}], ["a.sas"], "windows", sas)
+        self.assertEqual(cmd[0], "C:\\Program Files\\SAS\\sas.exe")
+        self.assertEqual(cmd[7:], ["-set", "a b", "-nosplash", "-icon"])
+        self.assertIn('\n"C:\\Program Files\\SAS\\sas.exe" -sysin C:\\s\\a.sas ', script)
 
     def test_build_command_adds_sas_flags_only_for_real_sas(self):
         cmd = runner.build_command(["/opt/sas/sas"], "/s/a.sas", "/s/a.log", "/s/a.lst", "-nonews")

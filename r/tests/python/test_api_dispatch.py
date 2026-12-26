@@ -33,7 +33,7 @@ APP = helpers.ROOT / "python" / "batch_studio.py"
 
 
 def sas_cmd_env() -> str:
-    return " ".join(f"'{p}'" for p in helpers.FAKE_SAS)
+    return " ".join(f'"{p}"' for p in helpers.FAKE_SAS)  # Windows does not treat single quotes as quotes
 
 
 class DispatchTest(unittest.TestCase):

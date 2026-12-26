@@ -173,7 +173,7 @@ test_that("release notes are served as Markdown by R for either engine", {
     expect_length(reply$body$programs, length(scan$body$programs))
     p <- reply$body$programs[[1]]
     expect_identical(p$name, "dm.sas")
-    expect_identical(p$path, file)
+    expect_identical(bs_same_path(p$path), bs_same_path(file))
     expect_type(p$size, "integer")
     expect_gt(p$size, 0L)
     expect_true(nzchar(p$modifiedAt))
