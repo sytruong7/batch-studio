@@ -1,0 +1,27 @@
+Batch Studio
+Copyright (c) 2026 Meta-Xceed, Inc.
+
+This product includes software developed at Meta-Xceed, Inc. (https://meta-x.com).
+Parts of the user interface, the launcher pattern, the theme script and the
+Shiny bridge pattern come from Migrate Studio, Copyright (c) 2026 Meta-Xceed, Inc.,
+also licensed under the Apache License, Version 2.0.
+
+This distribution bundles one third-party component:
+
+- Chart.js 4.5.1 (www/js/vendor/chart.umd.min.js; MIT License,
+  Copyright (c) 2014-2024 Chart.js Contributors)
+
+It also uses, without bundling them:
+
+- IBM Plex Sans and IBM Plex Mono, loaded from Google Fonts
+  (SIL Open Font License 1.1)
+- R Shiny edition CRAN packages, installed separately: shiny (see the license
+  for the installed version); htmltools and digest (GPL >= 2); httpuv
+  (GPL >= 2 or its LICENSE file); jsonlite, processx, ps, later, testthat and
+  withr (MIT); reticulate (Apache-2.0, optional)
+- Playwright for Python (Apache-2.0), for the optional browser tests only
+- coverage (Apache-2.0), for optional browser-test coverage
+- pandas and numpy (BSD-3-Clause) and openpyxl (MIT), for the Python sample
+  programs only
+
+See THIRD-PARTY-NOTICES.md for component locations and license details.

@@ -1,0 +1,1676 @@
+{
+  "case": "r-deps",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/pgm/setup.sas",
+      "text": "libname src \"<tmp>/src\";\nlibname out \"<tmp>/out\";\nlibname cat (\"<tmp>/a\" \"<tmp>/b\");\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/one.sas",
+      "text": "/* block ; comment */\n* statement comment;\n%* macro comment;\ndata out.one(keep=a b) out.two;\n  set src.raw(where=(x>1)) end=eof;\nrun;\nproc sort data=out.one; by a; run;\nproc means data=out.two noprint;\n  output out=out.stats mean=m;\nrun;\nproc append base=out.all data=out.one; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/two.sas",
+      "text": "proc sql;\n  create table out.three as select * from out.one a, out.two (keep=x) as b\n  inner join out.stats s on 1=1;\n  insert into out.all select * from dictionary.tables;\nquit;\ndata _null_; set out.three; run;\n%let lib = out;\ndata &lib..four; set &unknown..x; run;\ndata \"quoted;name\"; x='a;b'; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/three.sas",
+      "text": "data out.five; merge out.four out.three; run;\ndata out.one; set out.five; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sub/one.sas",
+      "text": "data work.x; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/uni/naive.sas",
+      "text": "data out.naive; set out.one; run; /* ünïcödé */\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/debug/two.log",
+      "text": "NOTE: There were 5 observations read from the data set OUT.EXTRA.\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/one.log",
+      "text": "NOTE: Libref OUT was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: <tmp>/out\nNOTE: Appending OUT.ONE to OUT.ALL.\nNOTE: Copying SRC.LOOKUP to OUT.LOOKUP\nNOTE: Table OUT.SQL created, with 3 rows and 2 columns.\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/autoexec_extra.sas",
+      "text": "data out.never; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/.hidden/h.sas",
+      "text": "data out.hidden; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/_to_delete/d.sas",
+      "text": "data out.deleted; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/v_one.sas",
+      "text": "data out.v_one; set out.one; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adlb.sas",
+      "text": "data out.adlb; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/suppae.sas",
+      "text": "data out.suppae; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/g_fig.sas",
+      "text": "data out.fig; run;\n"
+    },
+    {
+      "do": "touch",
+      "path": "<root>/pgm/one.log",
+      "ref": "<root>/pgm/one.sas",
+      "seconds": -50
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adlb.sas",
+            "path": "<root>/pgm/adlb.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "adam",
+            "classSource": "name",
+            "domainGroup": "BDS",
+            "domainRank": [
+              1,
+              1,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "OUT.ADLB",
+                "key": "<tmp>/out/adlb",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "g_fig.sas",
+            "path": "<root>/pgm/g_fig.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "tlf",
+            "classSource": "name",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "OUT.FIG",
+                "key": "<tmp>/out/fig",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "pgm/one.sas",
+            "path": "<root>/pgm/one.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "OUT.ALL",
+                "key": "<tmp>/out/all",
+                "source": "source",
+                "line": 11
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "both",
+                "line": 7
+              },
+              {
+                "label": "OUT.TWO",
+                "key": "<tmp>/out/two",
+                "source": "source",
+                "line": 8
+              },
+              {
+                "label": "SRC.LOOKUP",
+                "key": "SRC.LOOKUP",
+                "source": "log",
+                "line": 5
+              },
+              {
+                "label": "SRC.RAW",
+                "key": "<tmp>/src/raw",
+                "source": "source",
+                "line": 5
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.ALL",
+                "key": "<tmp>/out/all",
+                "source": "both",
+                "line": 11
+              },
+              {
+                "label": "OUT.LOOKUP",
+                "key": "<tmp>/out/lookup",
+                "source": "log",
+                "line": 5
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 4
+              },
+              {
+                "label": "OUT.SQL",
+                "key": "<tmp>/out/sql",
+                "source": "log",
+                "line": 6
+              },
+              {
+                "label": "OUT.STATS",
+                "key": "<tmp>/out/stats",
+                "source": "source",
+                "line": 9
+              },
+              {
+                "label": "OUT.TWO",
+                "key": "<tmp>/out/two",
+                "source": "source",
+                "line": 4
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/one.log",
+              "state": "stale",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [
+              "log is older than the program; log evidence may be stale"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "suppae.sas",
+            "path": "<root>/pgm/suppae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "sdtm",
+            "classSource": "name",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              1
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "OUT.SUPPAE",
+                "key": "<tmp>/out/suppae",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "three.sas",
+            "path": "<root>/pgm/three.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "OUT.FIVE",
+                "key": "<tmp>/out/five",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "OUT.FOUR",
+                "key": "<tmp>/out/four",
+                "source": "source",
+                "line": 1
+              },
+              {
+                "label": "OUT.THREE",
+                "key": "<tmp>/out/three",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.FIVE",
+                "key": "<tmp>/out/five",
+                "source": "source",
+                "line": 1
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "two.sas",
+            "path": "<root>/pgm/two.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "OUT.EXTRA",
+                "key": "OUT.EXTRA",
+                "source": "log",
+                "line": 1
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "OUT.STATS",
+                "key": "<tmp>/out/stats",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "OUT.THREE",
+                "key": "<tmp>/out/three",
+                "source": "source",
+                "line": 6
+              },
+              {
+                "label": "OUT.TWO",
+                "key": "<tmp>/out/two",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.ALL",
+                "key": "<tmp>/out/all",
+                "source": "source",
+                "line": 4
+              },
+              {
+                "label": "OUT.FOUR",
+                "key": "<tmp>/out/four",
+                "source": "source",
+                "line": 8
+              },
+              {
+                "label": "OUT.THREE",
+                "key": "<tmp>/out/three",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/debug/two.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [
+              "line 8: unresolved macro reference, not parsed: set &unknown..x"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "v_one.sas",
+            "path": "<root>/pgm/v_one.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.V_ONE",
+                "key": "<tmp>/out/v_one",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "sub/one.sas",
+            "path": "<root>/pgm/sub/one.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sub",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [
+              "duplicate program name in <root>/pgm/sub; keyed as one.sas"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "naive.sas",
+            "path": "<root>/pgm/uni/naive.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/uni",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.NAIVE",
+                "key": "<tmp>/out/naive",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [
+          "duplicate program name in <root>/pgm/sub; keyed as one.sas",
+          "line 8: unresolved macro reference, not parsed: set &unknown..x",
+          "log is older than the program; log evidence may be stale"
+        ],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "plan",
+      "method": "POST",
+      "path": "/api/plan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "mode": "dependency",
+        "order": [
+          "suppae.sas",
+          "adlb.sas",
+          "g_fig.sas",
+          "pgm/one.sas",
+          "three.sas",
+          "two.sas",
+          "naive.sas",
+          "sub/one.sas",
+          "v_one.sas"
+        ],
+        "waves": [
+          [
+            "suppae.sas",
+            "adlb.sas",
+            "g_fig.sas",
+            "pgm/one.sas",
+            "three.sas",
+            "two.sas",
+            "sub/one.sas"
+          ],
+          [
+            "naive.sas",
+            "v_one.sas"
+          ]
+        ],
+        "edges": [
+          {
+            "producer": "pgm/one.sas",
+            "consumer": "naive.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "pgm/one.sas",
+            "consumer": "two.sas",
+            "datasets": [
+              "OUT.ONE",
+              "OUT.STATS",
+              "OUT.TWO"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "pgm/one.sas",
+            "consumer": "v_one.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "naive.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "pgm/one.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "both",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "two.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "v_one.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "two.sas",
+            "consumer": "pgm/one.sas",
+            "datasets": [
+              "OUT.ALL"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "two.sas",
+            "consumer": "three.sas",
+            "datasets": [
+              "OUT.FOUR",
+              "OUT.THREE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          }
+        ],
+        "cycles": [
+          [
+            "pgm/one.sas",
+            "three.sas",
+            "two.sas"
+          ]
+        ],
+        "externalInputs": {
+          "pgm/one.sas": [
+            "SRC.LOOKUP",
+            "SRC.RAW"
+          ],
+          "two.sas": [
+            "OUT.EXTRA"
+          ]
+        },
+        "classes": {
+          "adlb.sas": "adam",
+          "g_fig.sas": "tlf",
+          "naive.sas": "other",
+          "pgm/one.sas": "other",
+          "sub/one.sas": "other",
+          "suppae.sas": "sdtm",
+          "three.sas": "other",
+          "two.sas": "other",
+          "v_one.sas": "other"
+        },
+        "classSources": {
+          "adlb.sas": "name",
+          "g_fig.sas": "name",
+          "naive.sas": "default",
+          "pgm/one.sas": "default",
+          "sub/one.sas": "default",
+          "suppae.sas": "name",
+          "three.sas": "default",
+          "two.sas": "default",
+          "v_one.sas": "default"
+        },
+        "groups": {
+          "adlb.sas": "BDS",
+          "g_fig.sas": "TLF",
+          "naive.sas": "Other",
+          "pgm/one.sas": "Other",
+          "sub/one.sas": "Other",
+          "suppae.sas": "Events",
+          "three.sas": "Other",
+          "two.sas": "Other",
+          "v_one.sas": "Other"
+        },
+        "waveOf": {
+          "adlb.sas": 0,
+          "g_fig.sas": 0,
+          "naive.sas": 1,
+          "pgm/one.sas": 0,
+          "sub/one.sas": 0,
+          "suppae.sas": 0,
+          "three.sas": 0,
+          "two.sas": 0,
+          "v_one.sas": 1
+        },
+        "violations": [],
+        "stale": [
+          "suppae.sas",
+          "adlb.sas",
+          "g_fig.sas",
+          "pgm/one.sas",
+          "three.sas",
+          "two.sas",
+          "naive.sas",
+          "sub/one.sas",
+          "v_one.sas"
+        ],
+        "scannedAt": "<ts>"
+      }
+    },
+    {
+      "name": "plan class",
+      "method": "POST",
+      "path": "/api/plan",
+      "body": {
+        "root": "<root>",
+        "orderMode": "class"
+      },
+      "status": 200,
+      "json": {
+        "mode": "class",
+        "order": [
+          "suppae.sas",
+          "adlb.sas",
+          "g_fig.sas",
+          "naive.sas",
+          "pgm/one.sas",
+          "sub/one.sas",
+          "three.sas",
+          "two.sas",
+          "v_one.sas"
+        ],
+        "waves": [
+          [
+            "suppae.sas",
+            "adlb.sas",
+            "g_fig.sas",
+            "pgm/one.sas",
+            "three.sas",
+            "two.sas",
+            "sub/one.sas"
+          ],
+          [
+            "naive.sas",
+            "v_one.sas"
+          ]
+        ],
+        "edges": [
+          {
+            "producer": "pgm/one.sas",
+            "consumer": "naive.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "pgm/one.sas",
+            "consumer": "two.sas",
+            "datasets": [
+              "OUT.ONE",
+              "OUT.STATS",
+              "OUT.TWO"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "pgm/one.sas",
+            "consumer": "v_one.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "naive.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "pgm/one.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "both",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "two.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "three.sas",
+            "consumer": "v_one.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "two.sas",
+            "consumer": "pgm/one.sas",
+            "datasets": [
+              "OUT.ALL"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "two.sas",
+            "consumer": "three.sas",
+            "datasets": [
+              "OUT.FOUR",
+              "OUT.THREE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          }
+        ],
+        "cycles": [
+          [
+            "pgm/one.sas",
+            "three.sas",
+            "two.sas"
+          ]
+        ],
+        "externalInputs": {
+          "pgm/one.sas": [
+            "SRC.LOOKUP",
+            "SRC.RAW"
+          ],
+          "two.sas": [
+            "OUT.EXTRA"
+          ]
+        },
+        "classes": {
+          "adlb.sas": "adam",
+          "g_fig.sas": "tlf",
+          "naive.sas": "other",
+          "pgm/one.sas": "other",
+          "sub/one.sas": "other",
+          "suppae.sas": "sdtm",
+          "three.sas": "other",
+          "two.sas": "other",
+          "v_one.sas": "other"
+        },
+        "classSources": {
+          "adlb.sas": "name",
+          "g_fig.sas": "name",
+          "naive.sas": "default",
+          "pgm/one.sas": "default",
+          "sub/one.sas": "default",
+          "suppae.sas": "name",
+          "three.sas": "default",
+          "two.sas": "default",
+          "v_one.sas": "default"
+        },
+        "groups": {
+          "adlb.sas": "BDS",
+          "g_fig.sas": "TLF",
+          "naive.sas": "Other",
+          "pgm/one.sas": "Other",
+          "sub/one.sas": "Other",
+          "suppae.sas": "Events",
+          "three.sas": "Other",
+          "two.sas": "Other",
+          "v_one.sas": "Other"
+        },
+        "waveOf": {
+          "adlb.sas": 0,
+          "g_fig.sas": 0,
+          "naive.sas": 1,
+          "pgm/one.sas": 0,
+          "sub/one.sas": 0,
+          "suppae.sas": 0,
+          "three.sas": 0,
+          "two.sas": 0,
+          "v_one.sas": 1
+        },
+        "violations": [
+          {
+            "consumer": "naive.sas",
+            "producer": "pgm/one.sas"
+          },
+          {
+            "consumer": "naive.sas",
+            "producer": "three.sas"
+          }
+        ],
+        "stale": [
+          "suppae.sas",
+          "adlb.sas",
+          "g_fig.sas",
+          "naive.sas",
+          "pgm/one.sas",
+          "sub/one.sas",
+          "three.sas",
+          "two.sas",
+          "v_one.sas"
+        ],
+        "scannedAt": "<ts>"
+      }
+    },
+    {
+      "name": "plan selected",
+      "method": "POST",
+      "path": "/api/plan",
+      "body": {
+        "root": "<root>",
+        "selected": [
+          "three.sas",
+          "two.sas",
+          "zzz.sas"
+        ]
+      },
+      "status": 200,
+      "json": {
+        "mode": "dependency",
+        "order": [
+          "three.sas",
+          "two.sas"
+        ],
+        "waves": [
+          [
+            "three.sas",
+            "two.sas"
+          ]
+        ],
+        "edges": [
+          {
+            "producer": "three.sas",
+            "consumer": "two.sas",
+            "datasets": [
+              "OUT.ONE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          },
+          {
+            "producer": "two.sas",
+            "consumer": "three.sas",
+            "datasets": [
+              "OUT.FOUR",
+              "OUT.THREE"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          }
+        ],
+        "cycles": [
+          [
+            "three.sas",
+            "two.sas"
+          ]
+        ],
+        "externalInputs": {
+          "two.sas": [
+            "OUT.EXTRA"
+          ]
+        },
+        "classes": {
+          "three.sas": "other",
+          "two.sas": "other"
+        },
+        "classSources": {
+          "three.sas": "default",
+          "two.sas": "default"
+        },
+        "groups": {
+          "three.sas": "Other",
+          "two.sas": "Other"
+        },
+        "waveOf": {
+          "three.sas": 0,
+          "two.sas": 0
+        },
+        "violations": [],
+        "stale": [
+          "three.sas",
+          "two.sas"
+        ],
+        "scannedAt": "<ts>"
+      }
+    },
+    {
+      "name": "program one",
+      "method": "GET",
+      "path": "/api/program",
+      "query": {
+        "path": "<root>/pgm/one.sas"
+      },
+      "status": 200,
+      "json": {
+        "path": "<root>/pgm/one.sas",
+        "name": "pgm/one.sas",
+        "text": "/* block ; comment */\n* statement comment;\n%* macro comment;\ndata out.one(keep=a b) out.two;\n  set src.raw(where=(x>1)) end=eof;\nrun;\nproc sort data=out.one; by a; run;\nproc means data=out.two noprint;\n  output out=out.stats mean=m;\nrun;\nproc append base=out.all data=out.one; run;\n",
+        "io": [
+          {
+            "line": 4,
+            "kind": "write",
+            "label": "OUT.ONE",
+            "key": "<tmp>/out/one",
+            "consumers": [
+              "two.sas",
+              "naive.sas",
+              "v_one.sas"
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "write",
+            "label": "OUT.TWO",
+            "key": "<tmp>/out/two",
+            "consumers": [
+              "two.sas"
+            ]
+          },
+          {
+            "line": 5,
+            "kind": "read",
+            "label": "SRC.RAW",
+            "key": "<tmp>/src/raw",
+            "producers": []
+          },
+          {
+            "line": 7,
+            "kind": "read",
+            "label": "OUT.ONE",
+            "key": "<tmp>/out/one",
+            "producers": [
+              "three.sas"
+            ]
+          },
+          {
+            "line": 7,
+            "kind": "write",
+            "label": "OUT.ONE",
+            "key": "<tmp>/out/one",
+            "consumers": [
+              "two.sas",
+              "naive.sas",
+              "v_one.sas"
+            ]
+          },
+          {
+            "line": 8,
+            "kind": "read",
+            "label": "OUT.TWO",
+            "key": "<tmp>/out/two",
+            "producers": []
+          },
+          {
+            "line": 9,
+            "kind": "write",
+            "label": "OUT.STATS",
+            "key": "<tmp>/out/stats",
+            "consumers": [
+              "two.sas"
+            ]
+          },
+          {
+            "line": 11,
+            "kind": "read",
+            "label": "OUT.ONE",
+            "key": "<tmp>/out/one",
+            "producers": [
+              "three.sas"
+            ]
+          },
+          {
+            "line": 11,
+            "kind": "read",
+            "label": "OUT.ALL",
+            "key": "<tmp>/out/all",
+            "producers": [
+              "two.sas"
+            ]
+          },
+          {
+            "line": 11,
+            "kind": "write",
+            "label": "OUT.ALL",
+            "key": "<tmp>/out/all",
+            "consumers": []
+          }
+        ],
+        "class": "other",
+        "wave": 0,
+        "logState": "stale",
+        "logPath": "<root>/pgm/one.log",
+        "downstream": [
+          "pgm/one.sas",
+          "three.sas",
+          "two.sas",
+          "naive.sas",
+          "v_one.sas"
+        ],
+        "upstream": [
+          "pgm/one.sas",
+          "three.sas",
+          "two.sas"
+        ]
+      }
+    },
+    {
+      "name": "program two",
+      "method": "GET",
+      "path": "/api/program",
+      "query": {
+        "path": "<root>/pgm/two.sas"
+      },
+      "status": 200,
+      "json": {
+        "path": "<root>/pgm/two.sas",
+        "name": "two.sas",
+        "text": "proc sql;\n  create table out.three as select * from out.one a, out.two (keep=x) as b\n  inner join out.stats s on 1=1;\n  insert into out.all select * from dictionary.tables;\nquit;\ndata _null_; set out.three; run;\n%let lib = out;\ndata &lib..four; set &unknown..x; run;\ndata \"quoted;name\"; x='a;b'; run;\n",
+        "io": [
+          {
+            "line": 2,
+            "kind": "read",
+            "label": "OUT.ONE",
+            "key": "<tmp>/out/one",
+            "producers": [
+              "pgm/one.sas",
+              "three.sas"
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "read",
+            "label": "OUT.TWO",
+            "key": "<tmp>/out/two",
+            "producers": [
+              "pgm/one.sas"
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "read",
+            "label": "OUT.STATS",
+            "key": "<tmp>/out/stats",
+            "producers": [
+              "pgm/one.sas"
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "write",
+            "label": "OUT.THREE",
+            "key": "<tmp>/out/three",
+            "consumers": [
+              "three.sas"
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "write",
+            "label": "OUT.ALL",
+            "key": "<tmp>/out/all",
+            "consumers": [
+              "pgm/one.sas"
+            ]
+          },
+          {
+            "line": 6,
+            "kind": "read",
+            "label": "OUT.THREE",
+            "key": "<tmp>/out/three",
+            "producers": []
+          },
+          {
+            "line": 8,
+            "kind": "write",
+            "label": "OUT.FOUR",
+            "key": "<tmp>/out/four",
+            "consumers": [
+              "three.sas"
+            ]
+          }
+        ],
+        "class": "other",
+        "wave": 0,
+        "logState": "current",
+        "logPath": "<root>/pgm/debug/two.log",
+        "downstream": [
+          "pgm/one.sas",
+          "three.sas",
+          "two.sas",
+          "naive.sas",
+          "v_one.sas"
+        ],
+        "upstream": [
+          "pgm/one.sas",
+          "three.sas",
+          "two.sas"
+        ]
+      }
+    },
+    {
+      "name": "scan no logs",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>",
+        "useLogs": false
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adlb.sas",
+            "path": "<root>/pgm/adlb.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "adam",
+            "classSource": "name",
+            "domainGroup": "BDS",
+            "domainRank": [
+              1,
+              1,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "OUT.ADLB",
+                "key": "<tmp>/out/adlb",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "g_fig.sas",
+            "path": "<root>/pgm/g_fig.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "tlf",
+            "classSource": "name",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "OUT.FIG",
+                "key": "<tmp>/out/fig",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "pgm/one.sas",
+            "path": "<root>/pgm/one.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "OUT.ALL",
+                "key": "<tmp>/out/all",
+                "source": "source",
+                "line": 11
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 7
+              },
+              {
+                "label": "OUT.TWO",
+                "key": "<tmp>/out/two",
+                "source": "source",
+                "line": 8
+              },
+              {
+                "label": "SRC.RAW",
+                "key": "<tmp>/src/raw",
+                "source": "source",
+                "line": 5
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.ALL",
+                "key": "<tmp>/out/all",
+                "source": "source",
+                "line": 11
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 4
+              },
+              {
+                "label": "OUT.STATS",
+                "key": "<tmp>/out/stats",
+                "source": "source",
+                "line": 9
+              },
+              {
+                "label": "OUT.TWO",
+                "key": "<tmp>/out/two",
+                "source": "source",
+                "line": 4
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "suppae.sas",
+            "path": "<root>/pgm/suppae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "sdtm",
+            "classSource": "name",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              1
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "OUT.SUPPAE",
+                "key": "<tmp>/out/suppae",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "three.sas",
+            "path": "<root>/pgm/three.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "OUT.FIVE",
+                "key": "<tmp>/out/five",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "OUT.FOUR",
+                "key": "<tmp>/out/four",
+                "source": "source",
+                "line": 1
+              },
+              {
+                "label": "OUT.THREE",
+                "key": "<tmp>/out/three",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.FIVE",
+                "key": "<tmp>/out/five",
+                "source": "source",
+                "line": 1
+              },
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "two.sas",
+            "path": "<root>/pgm/two.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "OUT.STATS",
+                "key": "<tmp>/out/stats",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "OUT.THREE",
+                "key": "<tmp>/out/three",
+                "source": "source",
+                "line": 6
+              },
+              {
+                "label": "OUT.TWO",
+                "key": "<tmp>/out/two",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.ALL",
+                "key": "<tmp>/out/all",
+                "source": "source",
+                "line": 4
+              },
+              {
+                "label": "OUT.FOUR",
+                "key": "<tmp>/out/four",
+                "source": "source",
+                "line": 8
+              },
+              {
+                "label": "OUT.THREE",
+                "key": "<tmp>/out/three",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [
+              "line 8: unresolved macro reference, not parsed: set &unknown..x"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "v_one.sas",
+            "path": "<root>/pgm/v_one.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.V_ONE",
+                "key": "<tmp>/out/v_one",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "sub/one.sas",
+            "path": "<root>/pgm/sub/one.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sub",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [
+              "duplicate program name in <root>/pgm/sub; keyed as one.sas"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "naive.sas",
+            "path": "<root>/pgm/uni/naive.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/uni",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "OUT.ONE",
+                "key": "<tmp>/out/one",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [
+              {
+                "label": "OUT.NAIVE",
+                "key": "<tmp>/out/naive",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [
+          "duplicate program name in <root>/pgm/sub; keyed as one.sas",
+          "line 8: unresolved macro reference, not parsed: set &unknown..x"
+        ],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    }
+  ]
+}

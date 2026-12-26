@@ -1,0 +1,560 @@
+{
+ "plan": {
+  "mode": "dependency",
+  "order": [
+   "ts.sas",
+   "dm.sas",
+   "ex.sas",
+   "ae.sas",
+   "adsl.sas",
+   "adae.sas",
+   "adtte.sas",
+   "l_ae.sas",
+   "t_ae.sas"
+  ],
+  "waves": [
+   [
+    "ts.sas",
+    "dm.sas",
+    "ex.sas",
+    "ae.sas"
+   ],
+   [
+    "adsl.sas"
+   ],
+   [
+    "adae.sas"
+   ],
+   [
+    "adtte.sas",
+    "l_ae.sas",
+    "t_ae.sas"
+   ]
+  ],
+  "edges": [
+   {
+    "producer": "dm.sas",
+    "consumer": "adsl.sas",
+    "datasets": [
+     "SDTM.DM"
+    ],
+    "evidence": "both",
+    "crossesClass": false
+   },
+   {
+    "producer": "ex.sas",
+    "consumer": "adsl.sas",
+    "datasets": [
+     "SDTM.EX"
+    ],
+    "evidence": "both",
+    "crossesClass": false
+   },
+   {
+    "producer": "ae.sas",
+    "consumer": "adae.sas",
+    "datasets": [
+     "SDTM.AE"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   },
+   {
+    "producer": "adsl.sas",
+    "consumer": "adtte.sas",
+    "datasets": [
+     "ADAM.ADSL"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   },
+   {
+    "producer": "adsl.sas",
+    "consumer": "adae.sas",
+    "datasets": [
+     "ADAM.ADSL"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   },
+   {
+    "producer": "adsl.sas",
+    "consumer": "t_ae.sas",
+    "datasets": [
+     "AD.ADSL"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   },
+   {
+    "producer": "adae.sas",
+    "consumer": "adtte.sas",
+    "datasets": [
+     "ADAM.ADAE"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   },
+   {
+    "producer": "adae.sas",
+    "consumer": "l_ae.sas",
+    "datasets": [
+     "ADAM.ADAE"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   },
+   {
+    "producer": "adae.sas",
+    "consumer": "t_ae.sas",
+    "datasets": [
+     "AD.ADAE"
+    ],
+    "evidence": "source",
+    "crossesClass": false
+   }
+  ],
+  "cycles": [],
+  "externalInputs": {
+   "ae.sas": [
+    "RAW.ADVERSE"
+   ],
+   "dm.sas": [
+    "RAW.DEMOG",
+    "RAW.RAND"
+   ],
+   "ex.sas": [
+    "RAW.DOSING"
+   ],
+   "ts.sas": [
+    "RAW.PROTOCOL"
+   ]
+  },
+  "classes": {
+   "adae.sas": "adam",
+   "adsl.sas": "adam",
+   "adtte.sas": "adam",
+   "ae.sas": "sdtm",
+   "dm.sas": "sdtm",
+   "ex.sas": "sdtm",
+   "l_ae.sas": "tlf",
+   "t_ae.sas": "tlf",
+   "ts.sas": "sdtm"
+  },
+  "classSources": {
+   "adae.sas": "folder",
+   "adsl.sas": "folder",
+   "adtte.sas": "folder",
+   "ae.sas": "folder",
+   "dm.sas": "folder",
+   "ex.sas": "folder",
+   "l_ae.sas": "folder",
+   "t_ae.sas": "folder",
+   "ts.sas": "folder"
+  },
+  "groups": {
+   "adae.sas": "OCCDS-AE",
+   "adsl.sas": "ADSL",
+   "adtte.sas": "BDS-TTE",
+   "ae.sas": "Events",
+   "dm.sas": "Special-Purpose",
+   "ex.sas": "Interventions",
+   "l_ae.sas": "TLF",
+   "t_ae.sas": "TLF",
+   "ts.sas": "Trial Design"
+  },
+  "waveOf": {
+   "adae.sas": 2,
+   "adsl.sas": 1,
+   "adtte.sas": 3,
+   "ae.sas": 0,
+   "dm.sas": 0,
+   "ex.sas": 0,
+   "l_ae.sas": 3,
+   "t_ae.sas": 3,
+   "ts.sas": 0
+  },
+  "violations": [],
+  "stale": [
+   "ts.sas",
+   "dm.sas",
+   "ex.sas",
+   "ae.sas",
+   "adsl.sas",
+   "adae.sas",
+   "adtte.sas",
+   "l_ae.sas",
+   "t_ae.sas"
+  ],
+  "scannedAt": "2026-10-16T15:21:31-04:00"
+ },
+ "programs": [
+  {
+   "name": "adae.sas",
+   "path": "/studies/xyz101-copy/pgm/adam/adae.sas",
+   "folder": "pgm/adam",
+   "class": "adam",
+   "classSource": "folder",
+   "domainGroup": "OCCDS-AE",
+   "domainRank": [
+    6,
+    32,
+    0
+   ],
+   "wave": 2,
+   "reads": [
+    {
+     "label": "ADAM.ADSL",
+     "key": "/studies/xyz101/data/adam/adsl",
+     "source": "source",
+     "line": 2
+    },
+    {
+     "label": "SDTM.AE",
+     "key": "/studies/xyz101/data/sdtm/ae",
+     "source": "source",
+     "line": 2
+    }
+   ],
+   "writes": [
+    {
+     "label": "ADAM.ADAE",
+     "key": "/studies/xyz101/data/adam/adae",
+     "source": "both",
+     "line": 2
+    }
+   ],
+   "log": {
+    "path": "/studies/xyz101-copy/pgm/adam/adae.log",
+    "state": "current",
+    "modifiedAt": "2026-10-16T15:21:36-0400",
+    "counts": {
+     "errors": 0,
+     "warnings": 0,
+     "notable": 0
+    },
+    "realTime": "0.02 seconds"
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "adsl.sas",
+   "path": "/studies/xyz101-copy/pgm/adam/adsl.sas",
+   "folder": "pgm/adam",
+   "class": "adam",
+   "classSource": "folder",
+   "domainGroup": "ADSL",
+   "domainRank": [
+    0,
+    0,
+    0
+   ],
+   "wave": 1,
+   "reads": [
+    {
+     "label": "SDTM.DM",
+     "key": "/studies/xyz101/data/sdtm/dm",
+     "source": "both",
+     "line": 2
+    },
+    {
+     "label": "SDTM.EX",
+     "key": "/studies/xyz101/data/sdtm/ex",
+     "source": "both",
+     "line": 2
+    }
+   ],
+   "writes": [
+    {
+     "label": "ADAM.ADSL",
+     "key": "/studies/xyz101/data/adam/adsl",
+     "source": "both",
+     "line": 1
+    }
+   ],
+   "log": {
+    "path": "/studies/xyz101-copy/pgm/adam/adsl.log",
+    "state": "current",
+    "modifiedAt": "2026-10-16T15:21:36-0400",
+    "counts": {
+     "errors": 0,
+     "warnings": 0,
+     "notable": 0
+    },
+    "realTime": "0.04 seconds"
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "adtte.sas",
+   "path": "/studies/xyz101-copy/pgm/adam/adtte.sas",
+   "folder": "pgm/adam",
+   "class": "adam",
+   "classSource": "folder",
+   "domainGroup": "BDS-TTE",
+   "domainRank": [
+    2,
+    19,
+    0
+   ],
+   "wave": 3,
+   "reads": [
+    {
+     "label": "ADAM.ADAE",
+     "key": "/studies/xyz101/data/adam/adae",
+     "source": "source",
+     "line": 2
+    },
+    {
+     "label": "ADAM.ADSL",
+     "key": "/studies/xyz101/data/adam/adsl",
+     "source": "source",
+     "line": 6
+    }
+   ],
+   "writes": [
+    {
+     "label": "ADAM.ADTTE",
+     "key": "/studies/xyz101/data/adam/adtte",
+     "source": "source",
+     "line": 5
+    }
+   ],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "ae.sas",
+   "path": "/studies/xyz101-copy/pgm/sdtm/ae.sas",
+   "folder": "pgm/sdtm",
+   "class": "sdtm",
+   "classSource": "folder",
+   "domainGroup": "Events",
+   "domainRank": [
+    3,
+    18,
+    0
+   ],
+   "wave": 0,
+   "reads": [
+    {
+     "label": "RAW.ADVERSE",
+     "key": "/studies/xyz101/data/raw/adverse",
+     "source": "source",
+     "line": 3
+    },
+    {
+     "label": "SDTM.AE",
+     "key": "/studies/xyz101/data/sdtm/ae",
+     "source": "source",
+     "line": 5
+    }
+   ],
+   "writes": [
+    {
+     "label": "SDTM.AE",
+     "key": "/studies/xyz101/data/sdtm/ae",
+     "source": "source",
+     "line": 2
+    }
+   ],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "dm.sas",
+   "path": "/studies/xyz101-copy/pgm/sdtm/dm.sas",
+   "folder": "pgm/sdtm",
+   "class": "sdtm",
+   "classSource": "folder",
+   "domainGroup": "Special-Purpose",
+   "domainRank": [
+    1,
+    7,
+    0
+   ],
+   "wave": 0,
+   "reads": [
+    {
+     "label": "RAW.DEMOG",
+     "key": "/studies/xyz101/data/raw/demog",
+     "source": "source",
+     "line": 2
+    },
+    {
+     "label": "RAW.RAND",
+     "key": "/studies/xyz101/data/raw/rand",
+     "source": "source",
+     "line": 4
+    }
+   ],
+   "writes": [
+    {
+     "label": "SDTM.DM",
+     "key": "/studies/xyz101/data/sdtm/dm",
+     "source": "source",
+     "line": 3
+    }
+   ],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "ex.sas",
+   "path": "/studies/xyz101-copy/pgm/sdtm/ex.sas",
+   "folder": "pgm/sdtm",
+   "class": "sdtm",
+   "classSource": "folder",
+   "domainGroup": "Interventions",
+   "domainRank": [
+    2,
+    14,
+    0
+   ],
+   "wave": 0,
+   "reads": [
+    {
+     "label": "RAW.DOSING",
+     "key": "/studies/xyz101/data/raw/dosing",
+     "source": "source",
+     "line": 2
+    }
+   ],
+   "writes": [
+    {
+     "label": "SDTM.EX",
+     "key": "/studies/xyz101/data/sdtm/ex",
+     "source": "source",
+     "line": 1
+    }
+   ],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "ts.sas",
+   "path": "/studies/xyz101-copy/pgm/sdtm/ts.sas",
+   "folder": "pgm/sdtm",
+   "class": "sdtm",
+   "classSource": "folder",
+   "domainGroup": "Trial Design",
+   "domainRank": [
+    0,
+    5,
+    0
+   ],
+   "wave": 0,
+   "reads": [
+    {
+     "label": "RAW.PROTOCOL",
+     "key": "/studies/xyz101/data/raw/protocol",
+     "source": "source",
+     "line": 2
+    }
+   ],
+   "writes": [
+    {
+     "label": "SDTM.TS",
+     "key": "/studies/xyz101/data/sdtm/ts",
+     "source": "source",
+     "line": 1
+    }
+   ],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "l_ae.sas",
+   "path": "/studies/xyz101-copy/pgm/tlf/l_ae.sas",
+   "folder": "pgm/tlf",
+   "class": "tlf",
+   "classSource": "folder",
+   "domainGroup": "TLF",
+   "domainRank": [
+    99,
+    0,
+    0
+   ],
+   "wave": 3,
+   "reads": [
+    {
+     "label": "ADAM.ADAE",
+     "key": "/studies/xyz101/data/adam/adae",
+     "source": "source",
+     "line": 1
+    }
+   ],
+   "writes": [],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  },
+  {
+   "name": "t_ae.sas",
+   "path": "/studies/xyz101-copy/pgm/tlf/t_ae.sas",
+   "folder": "pgm/tlf",
+   "class": "tlf",
+   "classSource": "folder",
+   "domainGroup": "TLF",
+   "domainRank": [
+    99,
+    0,
+    0
+   ],
+   "wave": 3,
+   "reads": [
+    {
+     "label": "AD.ADAE",
+     "key": "/studies/xyz101/data/adam/adae",
+     "source": "source",
+     "line": 2
+    },
+    {
+     "label": "AD.ADSL",
+     "key": "/studies/xyz101/data/adam/adsl",
+     "source": "source",
+     "line": 5
+    }
+   ],
+   "writes": [],
+   "log": {
+    "path": "",
+    "state": "none",
+    "modifiedAt": ""
+   },
+   "warnings": [],
+   "outputs": []
+  }
+ ]
+}

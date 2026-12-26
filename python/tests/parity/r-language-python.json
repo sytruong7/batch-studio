@@ -1,0 +1,841 @@
+{
+  "case": "r-language-python",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/py/raw.csv",
+      "text": "a,b\n1,2\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/py/make.py",
+      "text": "def read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\ndef to_csv(text, path):\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        handle.write(text)\n\n\nSOURCE = \"raw.csv\"\ndata = read_csv(SOURCE)  # read\nto_csv(data, \"dm.csv\")\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/py/use.py",
+      "text": "import warnings\n\n\ndef read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\ndata = read_csv(\"dm.csv\")\nwarnings.warn(\"careful\")\nopen(\"adsl.csv\", \"w\", encoding=\"utf-8\").write(data)\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/py/fail.py",
+      "text": "def read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\nread_csv(\"adsl.csv\")\nraise ValueError(\"boom\")\n"
+    },
+    {
+      "do": "env",
+      "name": "BATCH_STUDIO_R_CMD",
+      "value": "<rscript>"
+    },
+    {
+      "do": "env",
+      "name": "BATCH_STUDIO_PYTHON_CMD",
+      "value": "<python>"
+    },
+    {
+      "name": "scan as sas",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "language set",
+      "method": "POST",
+      "path": "/api/config/language",
+      "body": {
+        "language": "python"
+      },
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "language": "python"
+      }
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "fail.py",
+            "path": "<root>/py/fail.py",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "py",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "adsl.csv",
+                "key": "FILE.adsl.csv",
+                "source": "source",
+                "line": 5
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "make.py",
+            "path": "<root>/py/make.py",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "py",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "raw.csv",
+                "key": "FILE.raw.csv",
+                "source": "source",
+                "line": 11
+              }
+            ],
+            "writes": [
+              {
+                "label": "dm.csv",
+                "key": "FILE.dm.csv",
+                "source": "source",
+                "line": 12
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "use.py",
+            "path": "<root>/py/use.py",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "py",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "dm.csv",
+                "key": "FILE.dm.csv",
+                "source": "source",
+                "line": 8
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json",
+        "language": "python"
+      }
+    },
+    {
+      "name": "plan",
+      "method": "POST",
+      "path": "/api/plan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "mode": "dependency",
+        "order": [
+          "fail.py",
+          "make.py",
+          "use.py"
+        ],
+        "waves": [
+          [
+            "fail.py",
+            "make.py"
+          ],
+          [
+            "use.py"
+          ]
+        ],
+        "edges": [
+          {
+            "producer": "make.py",
+            "consumer": "use.py",
+            "datasets": [
+              "dm.csv"
+            ],
+            "evidence": "source",
+            "crossesClass": false
+          }
+        ],
+        "cycles": [],
+        "externalInputs": {
+          "fail.py": [
+            "adsl.csv"
+          ],
+          "make.py": [
+            "raw.csv"
+          ]
+        },
+        "classes": {
+          "fail.py": "other",
+          "make.py": "other",
+          "use.py": "other"
+        },
+        "classSources": {
+          "fail.py": "default",
+          "make.py": "default",
+          "use.py": "default"
+        },
+        "groups": {
+          "fail.py": "Other",
+          "make.py": "Other",
+          "use.py": "Other"
+        },
+        "waveOf": {
+          "fail.py": 0,
+          "make.py": 0,
+          "use.py": 1
+        },
+        "violations": [],
+        "stale": [
+          "fail.py",
+          "make.py",
+          "use.py"
+        ],
+        "scannedAt": "<ts>"
+      }
+    },
+    {
+      "name": "program",
+      "method": "GET",
+      "path": "/api/program",
+      "query": {
+        "path": "<root>/py/use.py"
+      },
+      "status": 200,
+      "json": {
+        "path": "<root>/py/use.py",
+        "name": "use.py",
+        "text": "import warnings\n\n\ndef read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\ndata = read_csv(\"dm.csv\")\nwarnings.warn(\"careful\")\nopen(\"adsl.csv\", \"w\", encoding=\"utf-8\").write(data)\n",
+        "io": [
+          {
+            "line": 8,
+            "kind": "read",
+            "label": "dm.csv",
+            "key": "FILE.dm.csv",
+            "producers": [
+              "make.py"
+            ]
+          }
+        ],
+        "class": "other",
+        "wave": 1,
+        "logState": "none",
+        "logPath": "",
+        "downstream": [
+          "use.py"
+        ],
+        "upstream": [
+          "make.py",
+          "use.py"
+        ]
+      }
+    },
+    {
+      "name": "export",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "make.py",
+          "use.py",
+          "fail.py"
+        ],
+        "os": "linux"
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "#!/bin/sh\nset -u\n# Batch Studio run script for <root>\n# Generated <ts> - programs run in dependency order\n# PROGRAM: make.py\n# PROGRAM: use.py\n# PROGRAM: fail.py\n\nmkdir -p <root>/.batchstudio\nbs_progress=<root>/.batchstudio/progress.log\nbs_finished=0\nprintf '%s|run-start|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' '' '' >> \"$bs_progress\"\nprintf '%s|start|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" make.py Running '' >> \"$bs_progress\"\ncd <root>/py && PYTHONPATH=<app>/trace\"${PYTHONPATH:+:$PYTHONPATH}\" <python> -u -X dev -W always -X tracemalloc=25 <root>/py/make.py > <root>/py/make.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" make.py \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" use.py Running '' >> \"$bs_progress\"\ncd <root>/py && PYTHONPATH=<app>/trace\"${PYTHONPATH:+:$PYTHONPATH}\" <python> -u -X dev -W always -X tracemalloc=25 <root>/py/use.py > <root>/py/use.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" use.py \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" fail.py Running '' >> \"$bs_progress\"\ncd <root>/py && PYTHONPATH=<app>/trace\"${PYTHONPATH:+:$PYTHONPATH}\" <python> -u -X dev -W always -X tracemalloc=25 <root>/py/fail.py > <root>/py/fail.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" fail.py \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|run-end|%s|3|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' finished '' >> \"$bs_progress\"\n"
+    },
+    {
+      "name": "export windows",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "make.py",
+          "use.py",
+          "fail.py"
+        ],
+        "os": "windows"
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "@echo off\nrem Batch Studio run script for <root>\nrem Generated <ts> - programs run in dependency order\nREM PROGRAM: make.py\nREM PROGRAM: use.py\nREM PROGRAM: fail.py\n\nif not exist \"<root>/.batchstudio\" mkdir \"<root>/.batchstudio\"\nset \"bs_progress=<root>/.batchstudio/progress.log\"\nset \"bs_finished=0\"\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|run-start^|%bs_finished%^|3^|^|^|^|^|\nset \"bs_original_pythonpath=%PYTHONPATH%\"\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|3^|make.py^|Running^|^|^|\nset \"PYTHONPATH=<app>/trace;%bs_original_pythonpath%\"\ncd /d \"<root>/py\"\n<python> -u -X dev -W always -X tracemalloc=25 <root>/py/make.py > <root>/py/make.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|3^|make.py^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|3^|use.py^|Running^|^|^|\nset \"PYTHONPATH=<app>/trace;%bs_original_pythonpath%\"\ncd /d \"<root>/py\"\n<python> -u -X dev -W always -X tracemalloc=25 <root>/py/use.py > <root>/py/use.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|3^|use.py^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|3^|fail.py^|Running^|^|^|\nset \"PYTHONPATH=<app>/trace;%bs_original_pythonpath%\"\ncd /d \"<root>/py\"\n<python> -u -X dev -W always -X tracemalloc=25 <root>/py/fail.py > <root>/py/fail.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|3^|fail.py^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|run-end^|%bs_finished%^|3^|^|finished^|^|^|\ngoto :eof\n\n:bs_timestamp\nfor /f \"delims=\" %%T in ('powershell -NoProfile -Command \"[DateTime]::UtcNow.ToString(\\\"o\\\")\"') do set \"bs_ts=%%T\"\nexit /b 0\n"
+    },
+    {
+      "name": "export no trace",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "make.py"
+        ],
+        "os": "linux",
+        "options": {
+          "rOptions": "--vanilla",
+          "pythonOptions": "-I"
+        }
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "#!/bin/sh\nset -u\n# Batch Studio run script for <root>\n# Generated <ts> - programs run in dependency order\n# PROGRAM: make.py\n\nmkdir -p <root>/.batchstudio\nbs_progress=<root>/.batchstudio/progress.log\nbs_finished=0\nprintf '%s|run-start|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' '' '' >> \"$bs_progress\"\nprintf '%s|start|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" make.py Running '' >> \"$bs_progress\"\ncd <root>/py && <python> -I <root>/py/make.py > <root>/py/make.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" make.py \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|run-end|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' finished '' >> \"$bs_progress\"\n"
+    },
+    {
+      "name": "run",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "make.py",
+          "use.py",
+          "fail.py"
+        ]
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "name": "record",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "project": "drop:command",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0,
+          "commandOptions": "-u -X dev -W always -X tracemalloc=25"
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "make.py",
+            "path": "<root>/py/make.py",
+            "folder": "<root>/py",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 1,
+              "notable": 0,
+              "notes": 1
+            },
+            "logPath": "<root>/py/make.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          },
+          {
+            "name": "use.py",
+            "path": "<root>/py/use.py",
+            "folder": "<root>/py",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 1,
+            "dependsOn": [
+              "make.py"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 3,
+              "notable": 0,
+              "notes": 1
+            },
+            "logPath": "<root>/py/use.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          },
+          {
+            "name": "fail.py",
+            "path": "<root>/py/fail.py",
+            "folder": "<root>/py",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Error",
+            "exitCode": 1,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 1,
+              "warnings": 1,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/py/fail.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 3,
+          "ran": 2,
+          "errors": 1,
+          "warnings": 2,
+          "skipped": 0,
+          "cancelled": 0,
+          "running": 0,
+          "finished": 3
+        },
+        "language": "python",
+        "traceDir": "<app>/trace",
+        "trace": true
+      }
+    },
+    {
+      "name": "scan after",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "fail.py",
+            "path": "<root>/py/fail.py",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "py",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 2,
+            "reads": [
+              {
+                "label": "adsl.csv",
+                "key": "FILE.adsl.csv",
+                "source": "source",
+                "line": 5
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "<root>/py/fail.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 1,
+                "warnings": 1,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "make.py",
+            "path": "<root>/py/make.py",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "py",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "raw.csv",
+                "key": "FILE.raw.csv",
+                "source": "source",
+                "line": 11
+              }
+            ],
+            "writes": [
+              {
+                "label": "dm.csv",
+                "key": "FILE.dm.csv",
+                "source": "both",
+                "line": 12
+              }
+            ],
+            "log": {
+              "path": "<root>/py/make.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 1,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "use.py",
+            "path": "<root>/py/use.py",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "py",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "dm.csv",
+                "key": "FILE.dm.csv",
+                "source": "source",
+                "line": 8
+              }
+            ],
+            "writes": [
+              {
+                "label": "adsl.csv",
+                "key": "FILE.adsl.csv",
+                "source": "log",
+                "line": 10
+              }
+            ],
+            "log": {
+              "path": "<root>/py/use.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 3,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json",
+        "language": "python"
+      }
+    },
+    {
+      "name": "log ok",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/py/use.log"
+      },
+      "project": "drop:lines",
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/py/use.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 17,
+        "counts": {
+          "errors": 0,
+          "warnings": 3,
+          "notes": 1,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 0,
+          "warnings": 3
+        },
+        "issues": [
+          {
+            "kind": "warning",
+            "line": 1,
+            "text": "<root>/py/use.py:5: ResourceWarning: unclosed file <_io.TextIOWrapper name='dm.csv' mode='r' encoding='utf-8'>",
+            "code": null,
+            "continuation": [],
+            "context": [
+              1,
+              1
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 8,
+            "text": "<root>/py/use.py:9: UserWarning: careful",
+            "code": null,
+            "continuation": [],
+            "context": [
+              8,
+              8
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 11,
+            "text": "<root>/py/use.py:10: ResourceWarning: unclosed file <_io.TextIOWrapper name='adsl.csv' mode='w' encoding='utf-8'>",
+            "code": null,
+            "continuation": [],
+            "context": [
+              11,
+              11
+            ],
+            "actionable": true
+          }
+        ],
+        "lineNumbers": {
+          "error": [],
+          "warning": [
+            1,
+            8,
+            11
+          ],
+          "note": [
+            10
+          ],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "",
+        "exempted": [],
+        "notableCriteria": [],
+        "tail": 0
+      }
+    },
+    {
+      "name": "log fail",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/py/fail.log"
+      },
+      "project": "drop:lines",
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/py/fail.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 13,
+        "counts": {
+          "errors": 1,
+          "warnings": 1,
+          "notes": 0,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 1,
+          "warnings": 1
+        },
+        "issues": [
+          {
+            "kind": "warning",
+            "line": 1,
+            "text": "<root>/py/fail.py:2: ResourceWarning: unclosed file <_io.TextIOWrapper name='adsl.csv' mode='r' encoding='utf-8'>",
+            "code": null,
+            "continuation": [],
+            "context": [
+              1,
+              1
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 8,
+            "text": "Traceback (most recent call last):",
+            "code": null,
+            "continuation": [],
+            "context": [
+              8,
+              8
+            ],
+            "actionable": true
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            8
+          ],
+          "warning": [
+            1
+          ],
+          "note": [],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "",
+        "exempted": [],
+        "notableCriteria": [],
+        "tail": 0
+      }
+    },
+    {
+      "name": "run list",
+      "method": "GET",
+      "path": "/api/runs",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "runs": [
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 3,
+              "ran": 2,
+              "errors": 1,
+              "warnings": 2,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 3
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0,
+              "commandOptions": "-u -X dev -W always -X tracemalloc=25"
+            },
+            "orderMode": "dependency"
+          }
+        ],
+        "active": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,598 @@
+{
+  "case": "r-server-roots",
+  "tz": "America/New_York",
+  "config": {
+    "server_roots": "<tmp>/allowed",
+    "admins": "carol"
+  },
+  "steps": [
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/setup.sas",
+      "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/sdtm/ts.sas",
+      "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/sdtm/dm.sas",
+      "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/sdtm/ex.sas",
+      "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/sdtm/ae.sas",
+      "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/adam/adsl.sas",
+      "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/adam/adae.sas",
+      "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/adam/adtte.sas",
+      "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/tlf/t_ae.sas",
+      "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/allowed/xyz101/pgm/tlf/l_ae.sas",
+      "text": "proc print data=adam.adae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<tmp>/outside/pgm/a.sas",
+      "text": "data a; run;\n"
+    },
+    {
+      "name": "whoami session",
+      "method": "GET",
+      "path": "/api/whoami",
+      "user": "alice",
+      "project": "drop:host",
+      "status": 200,
+      "json": {
+        "id": "alice",
+        "name": "alice",
+        "source": "session"
+      }
+    },
+    {
+      "name": "whoami os",
+      "method": "GET",
+      "path": "/api/whoami",
+      "project": "drop:host,id,name",
+      "status": 200,
+      "json": {
+        "source": "os"
+      }
+    },
+    {
+      "name": "browse default",
+      "method": "GET",
+      "path": "/api/browse",
+      "status": 200,
+      "json": {
+        "path": "<tmp>/allowed",
+        "parent": "",
+        "dirs": [
+          "xyz101"
+        ],
+        "hasSas": false
+      }
+    },
+    {
+      "name": "browse inside",
+      "method": "GET",
+      "path": "/api/browse",
+      "query": {
+        "path": "<tmp>/allowed/xyz101"
+      },
+      "status": 200,
+      "json": {
+        "path": "<tmp>/allowed/xyz101",
+        "parent": "<tmp>/allowed",
+        "dirs": [
+          "pgm"
+        ],
+        "hasSas": false
+      }
+    },
+    {
+      "name": "browse outside",
+      "method": "GET",
+      "path": "/api/browse",
+      "query": {
+        "path": "<tmp>/outside"
+      },
+      "status": 403,
+      "json": {
+        "ok": false,
+        "error": "path outside the server roots"
+      }
+    },
+    {
+      "name": "scan outside",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<tmp>/outside"
+      },
+      "status": 403,
+      "json": {
+        "ok": false,
+        "error": "path outside the server roots"
+      }
+    },
+    {
+      "name": "scan inside",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<tmp>/allowed/xyz101"
+      },
+      "status": 200,
+      "json": {
+        "root": "<tmp>/allowed/xyz101",
+        "name": "xyz101",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adae.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/adam/adae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "OCCDS-AE",
+            "domainRank": [
+              6,
+              32,
+              0
+            ],
+            "wave": 2,
+            "reads": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/adam/adsl.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/adam/adtte.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "BDS-TTE",
+            "domainRank": [
+              2,
+              19,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADTTE",
+                "key": "<data>/adam/adtte",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ae.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/sdtm/ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.ADVERSE",
+                "key": "<data>/raw/adverse",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "dm.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/sdtm/dm.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Special-Purpose",
+            "domainRank": [
+              1,
+              7,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DEMOG",
+                "key": "<data>/raw/demog",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "RAW.RAND",
+                "key": "<data>/raw/rand",
+                "source": "source",
+                "line": 4
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ex.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/sdtm/ex.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Interventions",
+            "domainRank": [
+              2,
+              14,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DOSING",
+                "key": "<data>/raw/dosing",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ts.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/sdtm/ts.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Trial Design",
+            "domainRank": [
+              0,
+              5,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.PROTOCOL",
+                "key": "<data>/raw/protocol",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.TS",
+                "key": "<data>/sdtm/ts",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/tlf/l_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<tmp>/allowed/xyz101/pgm/tlf/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "AD.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "settings by non-admin",
+      "method": "POST",
+      "path": "/api/config/settings",
+      "body": {
+        "maxWorkers": 3
+      },
+      "user": "bob",
+      "status": 403,
+      "json": {
+        "ok": false,
+        "error": "only an administrator can change Settings on this server"
+      }
+    },
+    {
+      "name": "language by non-admin",
+      "method": "POST",
+      "path": "/api/config/language",
+      "body": {
+        "language": "r"
+      },
+      "query": {
+        "root": "<tmp>/allowed/xyz101"
+      },
+      "user": "bob",
+      "status": 403,
+      "json": {
+        "ok": false,
+        "error": "only an administrator can change Settings on this server"
+      }
+    },
+    {
+      "name": "settings by admin",
+      "method": "POST",
+      "path": "/api/config/settings",
+      "body": {
+        "maxWorkers": 3
+      },
+      "user": "carol",
+      "project": "drop:rExecutable,rOptions,pythonExecutable,pythonOptions",
+      "status": 200,
+      "json": {
+        "sasExecutable": "sas",
+        "sasOptions": "",
+        "rTrace": true,
+        "pythonTrace": true,
+        "maxWorkers": 3,
+        "classMap": {},
+        "qcPrefixes": [
+          "v_",
+          "qc_"
+        ],
+        "setupNames": [
+          "setup.sas",
+          "autoexec.sas"
+        ],
+        "timeoutMinutes": 0
+      }
+    },
+    {
+      "name": "classes by non-admin",
+      "method": "POST",
+      "path": "/api/config/classes",
+      "body": {
+        "root": "<tmp>/allowed/xyz101",
+        "program": "ts.sas",
+        "class": "tlf"
+      },
+      "user": "bob",
+      "status": 200,
+      "json": {
+        "ts.sas": "tlf"
+      }
+    }
+  ]
+}

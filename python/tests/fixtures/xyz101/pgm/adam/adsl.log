@@ -1,0 +1,14 @@
+1          The SAS System
+NOTE: Libref SDTM was successfully assigned as follows:
+      Engine:        V9
+      Physical Name: /studies/xyz101/data/sdtm
+NOTE: Libref ADAM was successfully assigned as follows:
+      Engine:        V9
+      Physical Name: /studies/xyz101/data/adam
+5          data adam.adsl;
+6            merge sdtm.dm(in=a) sdtm.ex(keep=usubjid exstdtc);
+NOTE: There were 120 observations read from the data set SDTM.DM.
+NOTE: There were 118 observations read from the data set SDTM.EX.
+NOTE: The data set ADAM.ADSL has 120 observations and 58 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds

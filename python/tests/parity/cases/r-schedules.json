@@ -1,0 +1,455 @@
+{
+ "case": "r-schedules",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/dm.sas",
+   "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adtte.sas",
+   "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae;\nrun;\n"
+  },
+  {
+   "do": "fake_sas"
+  },
+  {
+   "name": "schedule unscanned",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "schedule weekly",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   },
+   "user": "dana"
+  },
+  {
+   "name": "schedule bad time",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "2pm",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule bad hour",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "25:00",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule weekly no days",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": []
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule past",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2001-01-01",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule end before start",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-01-07",
+     "endDate": "2030-01-01",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule bad date",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-13-01",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "SDTM"
+     ]
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule bad mode",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "all"
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule no programs",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "name": "Nightly SDTM",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:30",
+     "startDate": "2030-01-07",
+     "endDate": "2030-12-31",
+     "daysOfWeek": [
+      "mon",
+      "Friday",
+      "x"
+     ]
+    },
+    "selection": {
+     "mode": "programs"
+    },
+    "options": {
+     "maxWorkers": "3"
+    }
+   }
+  },
+  {
+   "name": "schedule monthly",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "monthly",
+     "time": "7:05",
+     "dayOfMonth": 31,
+     "startDate": "2030-02-01",
+     "endDate": "2031-02-01"
+    },
+    "programs": [
+     "adsl.sas",
+     "ts.sas"
+    ],
+    "missedRunPolicy": "run-once",
+    "enabled": false
+   }
+  },
+  {
+   "name": "schedule daily",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "23:59",
+     "interval": "3",
+     "startDate": "2030-03-01",
+     "endDate": "2030-04-01"
+    },
+    "selection": {
+     "mode": "stale",
+     "includeUpstream": true,
+     "replanAtRun": false
+    }
+   }
+  },
+  {
+   "name": "schedule weekdays",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "12:00",
+     "weekdaysOnly": true,
+     "startDate": "2030-03-01",
+     "endDate": "2030-04-01"
+    },
+    "selection": {
+     "mode": "programs",
+     "programs": [
+      "t_ae.sas"
+     ],
+     "includeUpstream": true
+    }
+   }
+  },
+  {
+   "name": "list",
+   "method": "GET",
+   "path": "/api/schedules",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "list all",
+   "method": "GET",
+   "path": "/api/schedules"
+  },
+  {
+   "name": "get unknown",
+   "method": "GET",
+   "path": "/api/schedules/s-00000000"
+  },
+  {
+   "name": "disable unknown",
+   "method": "POST",
+   "path": "/api/schedules/s-00000000/enable",
+   "body": {
+    "enabled": false
+   }
+  },
+  {
+   "name": "connect command",
+   "method": "GET",
+   "path": "/api/schedules/s-00000000/os-command",
+   "query": {
+    "os": "connect"
+   }
+  },
+  {
+   "name": "run-now unknown",
+   "method": "POST",
+   "path": "/api/schedules/s-00000000/run-now"
+  },
+  {
+   "name": "schedules unknown route",
+   "method": "PUT",
+   "path": "/api/schedules"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "path": "/studies/xyz101-copy/pgm/adam/adsl.sas",
+ "name": "adsl.sas",
+ "text": "data adam.adsl;\n  merge sdtm.dm(in=a) sdtm.ex(keep=usubjid exstdtc);\n  by usubjid;\n  if a;\nrun;\n",
+ "io": [
+  {
+   "line": 1,
+   "kind": "write",
+   "label": "ADAM.ADSL",
+   "key": "/studies/xyz101/data/adam/adsl",
+   "consumers": [
+    "adae.sas",
+    "adtte.sas",
+    "t_ae.sas"
+   ]
+  },
+  {
+   "line": 2,
+   "kind": "read",
+   "label": "SDTM.DM",
+   "key": "/studies/xyz101/data/sdtm/dm",
+   "producers": [
+    "dm.sas"
+   ]
+  },
+  {
+   "line": 2,
+   "kind": "read",
+   "label": "SDTM.EX",
+   "key": "/studies/xyz101/data/sdtm/ex",
+   "producers": [
+    "ex.sas"
+   ]
+  }
+ ],
+ "class": "adam",
+ "wave": 1,
+ "logState": "current",
+ "logPath": "/studies/xyz101-copy/pgm/adam/adsl.log",
+ "downstream": [
+  "adsl.sas",
+  "adae.sas",
+  "adtte.sas",
+  "l_ae.sas",
+  "t_ae.sas"
+ ],
+ "upstream": [
+  "dm.sas",
+  "ex.sas",
+  "adsl.sas"
+ ]
+}

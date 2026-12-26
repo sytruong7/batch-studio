@@ -1,0 +1,1068 @@
+{
+ "case": "macro-and-sql",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "libname raw \"/m/raw\";\nlibname sdtm '/m/SDTM/';\nlibname adam \"/m/adam\" access=readonly;\nlibname both (sdtm adam);\n%let study = m01;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/qs.sas",
+   "text": "%let lib = sdtm;\n%let dom = qs;\ndata &lib..&dom;\n  set raw.qs_raw(keep=usubjid qsorres rename=(qsorres=orres)) raw.qs_extra;\nrun;\ndata work.tmp;\n  set &unknown..thing;\nrun;\nproc sort data=sdtm.qs out=sdtm.qs_sorted nodupkey; by usubjid; run;\nproc append base=sdtm.qs_log data=work.tmp; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adqs.sas",
+   "text": "proc sql noprint;\n  create table adam.adqs as\n  select a.*, b.trt01a, c.visit\n  from sdtm.qs(where=(qsstat ne 'NOT DONE')) as a, adam.adsl b\n  inner join sdtm.sv as c on a.usubjid = c.usubjid\n  left join (select usubjid from sdtm.ds) as d on a.usubjid = d.usubjid;\n  insert into adam.adqs_log select * from adam.adqs;\nquit;\ndata _null_;\n  set adam.adqs end=eof;\n  put \"data adam.fake; set sdtm.fake;\";\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "/* comment with ; inside\n   data adam.commented; set sdtm.commented; */\n* statement comment data adam.alsocommented;\ndata adam.adsl(label=\"Subject; level\");\n  merge sdtm.dm(in=a) sdtm.ex end=last nobs=n;\n  by usubjid;\nrun;\nproc means data=adam.adsl noprint;\n  output out=adam.adsl_stats mean=;\nrun;\nproc freq data=adam.adsl;\n  tables sex / out=adam.adsl_freq;\nrun;\ndata x; set both.anything; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_qs.sas",
+   "text": "%include \"/m/macros/setup_tlf.sas\";\nproc report data=adam.adqs; run;\nproc sql;\n  select count(*) from adam.adqs, adam.adsl as s;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/qc/v_t_qs.sas",
+   "text": "proc compare base=adam.adqs compare=work.qc; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/qc/autoexec.sas",
+   "text": "libname qc \"/m/qc\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/debug/ignored.sas",
+   "text": "data adam.never; set sdtm.never; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/sub/adsl.sas",
+   "text": "data adam.adsl2;\n  set adam.adsl;\nrun;\n"
+  },
+  {
+   "name": "POST /api/scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "root": "<root>",
+    "name": "study",
+    "scannedAt": "<ts>",
+    "programs": [
+     {
+      "name": "adqs.sas",
+      "path": "<root>/pgm/adam/adqs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "BDS",
+      "domainRank": [
+       1,
+       5,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 7
+       },
+       {
+        "label": "SDTM.DS",
+        "key": "/m/sdtm/ds",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.QS",
+        "key": "/m/sdtm/qs",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.SV",
+        "key": "/m/sdtm/sv",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "ADAM.ADQS_LOG",
+        "key": "/m/adam/adqs_log",
+        "source": "source",
+        "line": 7
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "adam/adsl.sas",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "ADSL",
+      "domainRank": [
+       0,
+       0,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 8
+       },
+       {
+        "label": "BOTH.ANYTHING",
+        "key": "BOTH.ANYTHING",
+        "source": "source",
+        "line": 14
+       },
+       {
+        "label": "SDTM.DM",
+        "key": "/m/sdtm/dm",
+        "source": "source",
+        "line": 5
+       },
+       {
+        "label": "SDTM.EX",
+        "key": "/m/sdtm/ex",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 4
+       },
+       {
+        "label": "ADAM.ADSL_FREQ",
+        "key": "/m/adam/adsl_freq",
+        "source": "source",
+        "line": 12
+       },
+       {
+        "label": "ADAM.ADSL_STATS",
+        "key": "/m/adam/adsl_stats",
+        "source": "source",
+        "line": 9
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "sub/adsl.sas",
+      "path": "<root>/pgm/adam/sub/adsl.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam/sub",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "ADSL",
+      "domainRank": [
+       0,
+       0,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADSL2",
+        "key": "/m/adam/adsl2",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [
+       "duplicate program name in <root>/pgm/adam/sub; keyed as adsl.sas"
+      ],
+      "outputs": []
+     },
+     {
+      "name": "qs.sas",
+      "path": "<root>/pgm/sdtm/qs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "SDTM",
+      "domainRank": [
+       99,
+       999,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.QS_EXTRA",
+        "key": "/m/raw/qs_extra",
+        "source": "source",
+        "line": 4
+       },
+       {
+        "label": "RAW.QS_RAW",
+        "key": "/m/raw/qs_raw",
+        "source": "source",
+        "line": 4
+       },
+       {
+        "label": "SDTM.QS",
+        "key": "/m/sdtm/qs",
+        "source": "source",
+        "line": 9
+       },
+       {
+        "label": "SDTM.QS_LOG",
+        "key": "/m/sdtm/qs_log",
+        "source": "source",
+        "line": 10
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.QS",
+        "key": "/m/sdtm/qs",
+        "source": "source",
+        "line": 3
+       },
+       {
+        "label": "SDTM.QS_LOG",
+        "key": "/m/sdtm/qs_log",
+        "source": "source",
+        "line": 10
+       },
+       {
+        "label": "SDTM.QS_SORTED",
+        "key": "/m/sdtm/qs_sorted",
+        "source": "source",
+        "line": 9
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [
+       "line 7: unresolved macro reference, not parsed: set &unknown..thing"
+      ],
+      "outputs": []
+     },
+     {
+      "name": "t_qs.sas",
+      "path": "<root>/pgm/tlf/t_qs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 2,
+      "reads": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 4
+       }
+      ],
+      "writes": [],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "v_t_qs.sas",
+      "path": "<root>/pgm/tlf/qc/v_t_qs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf/qc",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     }
+    ],
+    "warnings": [
+     "duplicate program name in <root>/pgm/adam/sub; keyed as adsl.sas",
+     "line 7: unresolved macro reference, not parsed: set &unknown..thing"
+    ],
+    "domainOrderSource": "<app>/config/domain_order.json"
+   }
+  },
+  {
+   "name": "POST /api/plan",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "mode": "dependency",
+    "order": [
+     "qs.sas",
+     "adam/adsl.sas",
+     "sub/adsl.sas",
+     "adqs.sas",
+     "v_t_qs.sas",
+     "t_qs.sas"
+    ],
+    "waves": [
+     [
+      "qs.sas",
+      "adam/adsl.sas"
+     ],
+     [
+      "sub/adsl.sas",
+      "adqs.sas",
+      "v_t_qs.sas"
+     ],
+     [
+      "t_qs.sas"
+     ]
+    ],
+    "edges": [
+     {
+      "producer": "qs.sas",
+      "consumer": "adqs.sas",
+      "datasets": [
+       "SDTM.QS"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adam/adsl.sas",
+      "consumer": "sub/adsl.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adam/adsl.sas",
+      "consumer": "t_qs.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adqs.sas",
+      "consumer": "t_qs.sas",
+      "datasets": [
+       "ADAM.ADQS"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adqs.sas",
+      "consumer": "v_t_qs.sas",
+      "datasets": [
+       "ADAM.ADQS"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "v_t_qs.sas",
+      "consumer": "adqs.sas",
+      "datasets": [
+       "ADAM.ADQS"
+      ],
+      "evidence": "source",
+      "crossesClass": true
+     },
+     {
+      "producer": "v_t_qs.sas",
+      "consumer": "t_qs.sas",
+      "datasets": [
+       "ADAM.ADQS"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     }
+    ],
+    "cycles": [
+     [
+      "adqs.sas",
+      "v_t_qs.sas"
+     ]
+    ],
+    "externalInputs": {
+     "adam/adsl.sas": [
+      "BOTH.ANYTHING",
+      "SDTM.DM",
+      "SDTM.EX"
+     ],
+     "adqs.sas": [
+      "SDTM.DS",
+      "SDTM.SV"
+     ],
+     "qs.sas": [
+      "RAW.QS_EXTRA",
+      "RAW.QS_RAW"
+     ]
+    },
+    "classes": {
+     "adam/adsl.sas": "adam",
+     "adqs.sas": "adam",
+     "qs.sas": "sdtm",
+     "sub/adsl.sas": "adam",
+     "t_qs.sas": "tlf",
+     "v_t_qs.sas": "tlf"
+    },
+    "classSources": {
+     "adam/adsl.sas": "folder",
+     "adqs.sas": "folder",
+     "qs.sas": "folder",
+     "sub/adsl.sas": "folder",
+     "t_qs.sas": "folder",
+     "v_t_qs.sas": "folder"
+    },
+    "groups": {
+     "adam/adsl.sas": "ADSL",
+     "adqs.sas": "BDS",
+     "qs.sas": "SDTM",
+     "sub/adsl.sas": "ADSL",
+     "t_qs.sas": "TLF",
+     "v_t_qs.sas": "TLF"
+    },
+    "waveOf": {
+     "adam/adsl.sas": 0,
+     "adqs.sas": 1,
+     "qs.sas": 0,
+     "sub/adsl.sas": 1,
+     "t_qs.sas": 2,
+     "v_t_qs.sas": 1
+    },
+    "violations": [],
+    "stale": [
+     "qs.sas",
+     "adam/adsl.sas",
+     "sub/adsl.sas",
+     "adqs.sas",
+     "v_t_qs.sas",
+     "t_qs.sas"
+    ],
+    "scannedAt": "<ts>"
+   }
+  },
+  {
+   "name": "program adqs",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/adam/adqs.sas",
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "path": "<root>/pgm/adam/adqs.sas",
+    "name": "adqs.sas",
+    "text": "proc sql noprint;\n  create table adam.adqs as\n  select a.*, b.trt01a, c.visit\n  from sdtm.qs(where=(qsstat ne 'NOT DONE')) as a, adam.adsl b\n  inner join sdtm.sv as c on a.usubjid = c.usubjid\n  left join (select usubjid from sdtm.ds) as d on a.usubjid = d.usubjid;\n  insert into adam.adqs_log select * from adam.adqs;\nquit;\ndata _null_;\n  set adam.adqs end=eof;\n  put \"data adam.fake; set sdtm.fake;\";\nrun;\n",
+    "io": [
+     {
+      "line": 2,
+      "kind": "read",
+      "label": "SDTM.QS",
+      "key": "/m/sdtm/qs",
+      "producers": [
+       "qs.sas"
+      ]
+     },
+     {
+      "line": 2,
+      "kind": "read",
+      "label": "SDTM.SV",
+      "key": "/m/sdtm/sv",
+      "producers": []
+     },
+     {
+      "line": 2,
+      "kind": "read",
+      "label": "SDTM.DS",
+      "key": "/m/sdtm/ds",
+      "producers": []
+     },
+     {
+      "line": 2,
+      "kind": "write",
+      "label": "ADAM.ADQS",
+      "key": "/m/adam/adqs",
+      "consumers": [
+       "v_t_qs.sas",
+       "t_qs.sas"
+      ]
+     },
+     {
+      "line": 7,
+      "kind": "read",
+      "label": "ADAM.ADQS",
+      "key": "/m/adam/adqs",
+      "producers": [
+       "v_t_qs.sas"
+      ]
+     },
+     {
+      "line": 7,
+      "kind": "write",
+      "label": "ADAM.ADQS_LOG",
+      "key": "/m/adam/adqs_log",
+      "consumers": []
+     },
+     {
+      "line": 10,
+      "kind": "read",
+      "label": "ADAM.ADQS",
+      "key": "/m/adam/adqs",
+      "producers": [
+       "v_t_qs.sas"
+      ]
+     }
+    ],
+    "class": "adam",
+    "wave": 1,
+    "logState": "none",
+    "logPath": "",
+    "downstream": [
+     "adqs.sas",
+     "v_t_qs.sas",
+     "t_qs.sas"
+    ],
+    "upstream": [
+     "qs.sas",
+     "adqs.sas",
+     "v_t_qs.sas"
+    ]
+   }
+  },
+  {
+   "name": "program qs",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/sdtm/qs.sas",
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "path": "<root>/pgm/sdtm/qs.sas",
+    "name": "qs.sas",
+    "text": "%let lib = sdtm;\n%let dom = qs;\ndata &lib..&dom;\n  set raw.qs_raw(keep=usubjid qsorres rename=(qsorres=orres)) raw.qs_extra;\nrun;\ndata work.tmp;\n  set &unknown..thing;\nrun;\nproc sort data=sdtm.qs out=sdtm.qs_sorted nodupkey; by usubjid; run;\nproc append base=sdtm.qs_log data=work.tmp; run;\n",
+    "io": [
+     {
+      "line": 3,
+      "kind": "write",
+      "label": "SDTM.QS",
+      "key": "/m/sdtm/qs",
+      "consumers": [
+       "adqs.sas"
+      ]
+     },
+     {
+      "line": 4,
+      "kind": "read",
+      "label": "RAW.QS_RAW",
+      "key": "/m/raw/qs_raw",
+      "producers": []
+     },
+     {
+      "line": 4,
+      "kind": "read",
+      "label": "RAW.QS_EXTRA",
+      "key": "/m/raw/qs_extra",
+      "producers": []
+     },
+     {
+      "line": 9,
+      "kind": "read",
+      "label": "SDTM.QS",
+      "key": "/m/sdtm/qs",
+      "producers": []
+     },
+     {
+      "line": 9,
+      "kind": "write",
+      "label": "SDTM.QS_SORTED",
+      "key": "/m/sdtm/qs_sorted",
+      "consumers": []
+     },
+     {
+      "line": 10,
+      "kind": "read",
+      "label": "SDTM.QS_LOG",
+      "key": "/m/sdtm/qs_log",
+      "producers": []
+     },
+     {
+      "line": 10,
+      "kind": "write",
+      "label": "SDTM.QS_LOG",
+      "key": "/m/sdtm/qs_log",
+      "consumers": []
+     }
+    ],
+    "class": "sdtm",
+    "wave": 0,
+    "logState": "none",
+    "logPath": "",
+    "downstream": [
+     "qs.sas",
+     "adqs.sas",
+     "v_t_qs.sas",
+     "t_qs.sas"
+    ],
+    "upstream": [
+     "qs.sas"
+    ]
+   }
+  },
+  {
+   "name": "scan without logs",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>",
+    "useLogs": false
+   },
+   "status": 200,
+   "json": {
+    "root": "<root>",
+    "name": "study",
+    "scannedAt": "<ts>",
+    "programs": [
+     {
+      "name": "adqs.sas",
+      "path": "<root>/pgm/adam/adqs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "BDS",
+      "domainRank": [
+       1,
+       5,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 7
+       },
+       {
+        "label": "SDTM.DS",
+        "key": "/m/sdtm/ds",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.QS",
+        "key": "/m/sdtm/qs",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.SV",
+        "key": "/m/sdtm/sv",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "ADAM.ADQS_LOG",
+        "key": "/m/adam/adqs_log",
+        "source": "source",
+        "line": 7
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "adam/adsl.sas",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "ADSL",
+      "domainRank": [
+       0,
+       0,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 8
+       },
+       {
+        "label": "BOTH.ANYTHING",
+        "key": "BOTH.ANYTHING",
+        "source": "source",
+        "line": 14
+       },
+       {
+        "label": "SDTM.DM",
+        "key": "/m/sdtm/dm",
+        "source": "source",
+        "line": 5
+       },
+       {
+        "label": "SDTM.EX",
+        "key": "/m/sdtm/ex",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 4
+       },
+       {
+        "label": "ADAM.ADSL_FREQ",
+        "key": "/m/adam/adsl_freq",
+        "source": "source",
+        "line": 12
+       },
+       {
+        "label": "ADAM.ADSL_STATS",
+        "key": "/m/adam/adsl_stats",
+        "source": "source",
+        "line": 9
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "sub/adsl.sas",
+      "path": "<root>/pgm/adam/sub/adsl.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam/sub",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "ADSL",
+      "domainRank": [
+       0,
+       0,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADSL2",
+        "key": "/m/adam/adsl2",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [
+       "duplicate program name in <root>/pgm/adam/sub; keyed as adsl.sas"
+      ],
+      "outputs": []
+     },
+     {
+      "name": "qs.sas",
+      "path": "<root>/pgm/sdtm/qs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "SDTM",
+      "domainRank": [
+       99,
+       999,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.QS_EXTRA",
+        "key": "/m/raw/qs_extra",
+        "source": "source",
+        "line": 4
+       },
+       {
+        "label": "RAW.QS_RAW",
+        "key": "/m/raw/qs_raw",
+        "source": "source",
+        "line": 4
+       },
+       {
+        "label": "SDTM.QS",
+        "key": "/m/sdtm/qs",
+        "source": "source",
+        "line": 9
+       },
+       {
+        "label": "SDTM.QS_LOG",
+        "key": "/m/sdtm/qs_log",
+        "source": "source",
+        "line": 10
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.QS",
+        "key": "/m/sdtm/qs",
+        "source": "source",
+        "line": 3
+       },
+       {
+        "label": "SDTM.QS_LOG",
+        "key": "/m/sdtm/qs_log",
+        "source": "source",
+        "line": 10
+       },
+       {
+        "label": "SDTM.QS_SORTED",
+        "key": "/m/sdtm/qs_sorted",
+        "source": "source",
+        "line": 9
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [
+       "line 7: unresolved macro reference, not parsed: set &unknown..thing"
+      ],
+      "outputs": []
+     },
+     {
+      "name": "t_qs.sas",
+      "path": "<root>/pgm/tlf/t_qs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 2,
+      "reads": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "ADAM.ADSL",
+        "key": "/m/adam/adsl",
+        "source": "source",
+        "line": 4
+       }
+      ],
+      "writes": [],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "v_t_qs.sas",
+      "path": "<root>/pgm/tlf/qc/v_t_qs.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf/qc",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADQS",
+        "key": "/m/adam/adqs",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     }
+    ],
+    "warnings": [
+     "duplicate program name in <root>/pgm/adam/sub; keyed as adsl.sas",
+     "line 7: unresolved macro reference, not parsed: set &unknown..thing"
+    ],
+    "domainOrderSource": "<app>/config/domain_order.json"
+   }
+  }
+ ]
+}

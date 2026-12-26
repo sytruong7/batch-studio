@@ -1,0 +1,586 @@
+<!doctype html>
+<!--
+Batch Studio
+Look and feel from Migrate Studio (Copyright (c) 2026 Meta-Xceed, Inc.,
+SPDX-License-Identifier: Apache-2.0); batch logic after DoLoup.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{ headContent() }}
+<script>window.BATCH_STUDIO_EDITION = "r-shiny"; window.BATCH_STUDIO_ENGINE = "{{ engine }}";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch Studio</title>
+<meta name="description" content="Batch Studio: work out SAS program dependencies from logs and source, order the re-run SDTM to ADaM to TLF, run or schedule the batch, and read every log.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Theme: Migrate Studio's rule (light 06:00-17:59 Pacific, dark otherwise),
+     stamped before first paint. Settings can pin Light or Dark. -->
+<script>
+(function () {
+  'use strict';
+  var DAY_START = 6, DAY_END = 18;
+  function pacificHour(now) {
+    now = now || new Date();
+    try {
+      return parseInt(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false
+      }).format(now), 10) % 24;
+    } catch (e) {
+      return (now.getUTCHours() + 16) % 24;
+    }
+  }
+  function themeForHour(h) { return (h >= DAY_START && h < DAY_END) ? 'light' : 'dark'; }
+  function preference() {
+    try { return localStorage.getItem('bs-theme') || 'auto'; } catch (e) { return 'auto'; }
+  }
+  function apply() {
+    var pref = preference();
+    var theme = pref === 'light' || pref === 'dark' ? pref : themeForHour(pacificHour());
+    var root = document.documentElement;
+    if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme);
+    return theme;
+  }
+  apply();
+  window.MXTheme = { apply: apply, themeForHour: themeForHour, pacificHour: pacificHour, preference: preference };
+  if (window.setInterval) window.setInterval(apply, 60000);
+})();
+</script>
+
+<link rel="stylesheet" href="css/batch-studio.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/bs-shiny.css?v=2">
+</head>
+<body>
+<!-- ============================== top bar ============================== -->
+<nav>
+  <div class="nav-inner">
+    <button class="nav-burger" id="btnBurger" type="button" aria-label="Programs" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button type="button" class="logo" id="btnAbout" aria-label="About Batch Studio" title="About Batch Studio">
+      <img class="logo-img" src="favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+      <span class="logo-text">
+        <span class="logo-app">Batch Studio</span>
+        <span class="logo-sub">Batch Execution for SAS, R and Python</span>
+      </span>
+    </button>
+    <div class="nav-label-wrap">
+      <span class="nav-label-sep" aria-hidden="true">/</span>
+      <button type="button" class="nav-label is-empty" id="navLabel" title="Open a study folder">Open a study…</button>
+      <div class="menu-wrap">
+        <button class="nav-label-menu" id="btnStudyMenu" type="button" aria-haspopup="true" aria-expanded="false"
+                aria-controls="studyMenu" aria-label="Recent studies">▾</button>
+        <div class="menu" id="studyMenu" role="menu" aria-label="Recent studies" hidden></div>
+      </div>
+    </div>
+    <div class="nav-state">
+      <span id="runState" class="save-state mono" title="Batch state">no study</span>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-sm" id="btnSchedule" type="button" title="Schedule this selection" disabled>Schedule</button>
+      <button class="btn btn-sm btn-primary" id="btnRun" type="button" title="Run the selected programs in order" disabled>Run</button>
+      <button class="btn btn-sm btn-danger" id="btnCancelRun" type="button" hidden>Cancel run</button>
+      <div class="menu-wrap">
+        <button class="btn btn-sm btn-icon" id="btnMainMenu" type="button" aria-haspopup="true" aria-expanded="false" title="More">⋯</button>
+        <div class="menu" id="mainMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-action="open-study"><span class="menu-label">Open study…</span></button>
+          <button type="button" role="menuitem" data-action="save-script" hidden><span class="menu-label" id="saveScriptLabel">Save run script (.sh)</span></button>
+          <button type="button" role="menuitem" data-action="open-script" hidden><span class="menu-label" id="openScriptLabel">Open run script (.sh)</span></button>
+          <button type="button" role="menuitem" data-action="export-deps-pdf"><span class="menu-label">Export Dependencies (.pdf)</span></button>
+          <button type="button" role="menuitem" data-action="copy-plan"><span class="menu-label">Copy plan JSON</span></button>
+          <div class="menu-sep"></div>
+          <button type="button" role="menuitem" data-action="domain-order"><span class="menu-label">Domain order…</span></button>
+          <button type="button" role="menuitem" data-action="settings"><span class="menu-label">Settings…</span></button>
+          <button type="button" role="menuitem" data-action="about"><span class="menu-label">About Batch Studio</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="banner" id="banner" hidden>
+  <span class="banner-mark" id="bannerMark">note</span>
+  <span class="banner-text" id="bannerText"></span>
+  <span class="banner-actions" id="bannerActions"></span>
+</div>
+
+<div class="load-state bs-empty" id="emptyState">
+  <div class="bs-empty-card">
+    <img src="favicon.svg" width="56" height="56" alt="" aria-hidden="true">
+    <h1>Order, run and read a SAS batch</h1>
+    <p>Open a study folder. Batch Studio reads every program and its log, works out which datasets
+       each one reads and writes, and proposes a safe re-run order: SDTM, then ADaM, then TLF.</p>
+    <div class="bs-empty-actions">
+      <button class="btn btn-primary" type="button" id="btnOpenStudyEmpty">Open study folder</button>
+    </div>
+    <ul class="bs-recent" id="emptyRecent"></ul>
+  </div>
+</div>
+
+<div class="app-frame" id="appFrame" hidden>
+  <!-- ----------------------- left: program navigator ------------------ -->
+  <aside class="nav-rail" id="navRail" aria-label="Programs">
+    <div class="rail-head">
+      <div class="rail-title">
+        <button type="button" class="rail-select-link" id="btnSelectAll" aria-pressed="false">Select All</button>
+        <span class="rail-eyebrow">Programs</span>
+      </div>
+      <button class="btn btn-xs" id="btnPickFolder" type="button" title="Open a study folder">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <span>Folder</span>
+      </button>
+    </div>
+    <div class="rail-controls">
+      <input type="search" id="programFilter" class="rail-search" placeholder="Search program or folder…"
+             aria-label="Search programs by name or folder">
+      <div class="rail-subfolders" id="subfolderRow" hidden>
+        <span id="subfoldersLabel">Subfolders</span>
+        <button type="button" id="btnSubfolders" class="bs-pill-switch" role="switch" aria-checked="true" aria-labelledby="subfoldersLabel"><span id="subfoldersText">Show</span><span class="bs-pill-switch-knob" aria-hidden="true"></span></button>
+      </div>
+      <div class="bs-chips" id="classChips" role="group" aria-label="Classes in the run"></div>
+    </div>
+    <div class="rail-folder-path mono" id="folderPath" hidden></div>
+    <nav class="rail-tree" id="railTree" aria-label="Program list"></nav>
+    <div class="rail-foot">
+      <div class="rail-stat"><span class="k mono">programs</span><span class="v mono" id="statPrograms">0</span></div>
+      <div class="rail-stat"><span class="k mono">stale</span><span class="v mono" id="statStale">0</span></div>
+      <div class="rail-stat"><span class="k mono">failed</span><span class="v mono" id="statFailed">0</span></div>
+    </div>
+  </aside>
+
+  <!-- ----------------------- centre: the workspace -------------------- -->
+  <main class="work" id="work">
+    <header class="work-head">
+      <div class="work-title">
+        <div class="work-eyebrow" id="workEyebrow">Run Order</div>
+        <h1 id="workTitle">—</h1>
+        <div class="work-meta" id="workMeta"></div>
+      </div>
+      <div class="work-actions" id="refreshStudyActions" hidden>
+        <button class="btn btn-xs" id="btnRefreshStudy" type="button" title="Re-read the study folder for new or removed programs" aria-label="Refresh">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+      <div class="work-actions" id="workActions" hidden>
+        <button class="btn btn-xs" id="btnRunThis" type="button">Run this</button>
+        <button class="btn btn-xs" id="btnRunFromHere" type="button" title="This program and everything downstream of it">Run from here</button>
+      </div>
+    </header>
+
+    <div class="seg tab-seg" role="tablist" id="tabs">
+      <button class="seg-btn is-on" role="tab" data-tab="order" aria-selected="true">Run Order</button>
+      <button class="seg-btn" role="tab" data-tab="deps" aria-selected="false">Dependencies</button>
+      <button class="seg-btn" role="tab" data-tab="program" aria-selected="false">Program</button>
+      <button class="seg-btn" role="tab" data-tab="log" aria-selected="false">Log</button>
+      <button class="seg-btn" role="tab" data-tab="history" aria-selected="false">History</button>
+    </div>
+
+    <!-- Run Order -->
+    <section class="tab-panel is-on" data-panel="order" role="tabpanel">
+      <div class="grid-toolbar">
+        <div class="grid-toolbar-left">
+          <div class="menu-wrap">
+            <button id="btnOrderMode" class="btn btn-xs" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="orderMenu"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span><span id="orderModeLabel">Dependency Order</span></button>
+            <div class="menu menu-left" id="orderMenu" role="menu" hidden>
+              <button type="button" role="menuitemradio" aria-checked="true" data-order="dependency"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span><span class="menu-label">Dependency Order</span></button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-order="alphabetical"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/></svg></span><span class="menu-label">Alphabetical</span></button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-order="changed" title="Select new and modified programs and everything that depends on them"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/></svg></span><span class="menu-label">Modified + New</span></button>
+            </div>
+          </div>
+          <span class="bs-select-links">Select:
+            <button type="button" class="grid-select-link" data-select="all">All</button> ·
+            <button type="button" class="grid-select-link" data-select="none">None</button> ·
+            <button type="button" class="grid-select-link" data-select="changed" title="Select programs that are new or modified since they last ran">Modified + New</button>
+          </span>
+        </div>
+        <div class="grid-toolbar-right">
+          <span class="mono bs-count" id="selectionCount">0 of 0 selected</span>
+          <button class="btn btn-xs" id="btnUp" type="button" title="Move up (Alt+Up)" disabled>Up</button>
+          <button class="btn btn-xs" id="btnDown" type="button" title="Move down (Alt+Down)" disabled>Down</button>
+          <button class="btn btn-xs" id="btnFixOrder" type="button" hidden>Fix order</button>
+        </div>
+      </div>
+      <div class="bs-notices" id="orderNotices"></div>
+      <div class="table-scroll grid-scroll bs-run-scroll">
+        <table class="row-grid bs-run-table" id="runTable" aria-label="Run order"></table>
+      </div>
+      <div class="strip bs-run-bar" id="runBar">
+        <div class="seg bs-mode-seg" role="radiogroup" aria-label="Execution mode">
+          <button class="seg-btn is-on" type="button" role="radio" aria-checked="true" data-mode="sequential">Sequential</button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="false" data-mode="waves">Parallel Group</button>
+        </div>
+        <label class="mini-check">Simultaneous Jobs
+          <select id="optWorkers" class="mini-select mono" aria-label="Simultaneous jobs">
+            <option>1</option><option selected>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>8</option>
+          </select></label>
+        <label class="mini-check">On failure
+          <select id="optPolicy" class="mini-select mono" aria-label="Failure policy">
+            <option value="skip-dependents">Skip dependents</option>
+            <option value="stop">Stop</option>
+            <option value="continue">Continue</option>
+          </select></label>
+        <label class="mini-check"><input type="checkbox" id="optProduction"> Production programs only</label>
+        <label class="mini-check"><input type="checkbox" id="optDeleteLogs"> Delete old .log/.lst first</label>
+        <div class="strip-actions">
+          <button class="btn btn-sm btn-primary" id="btnRunBar" type="button" disabled>Run</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dependencies -->
+    <section class="tab-panel" data-panel="deps" role="tabpanel">
+      <div class="grid-toolbar">
+        <div class="grid-toolbar-left">
+          <div class="seg" role="tablist" aria-label="Dependencies view" id="depsViewSeg">
+            <button type="button" class="seg-btn is-on" role="tab" data-view="graph" aria-selected="true" tabindex="0">Graph</button>
+            <button type="button" class="seg-btn" role="tab" data-view="list" aria-selected="false" tabindex="-1">List</button>
+          </div>
+          <button class="btn btn-xs" id="btnGraphFit" type="button" aria-pressed="false" hidden>Fit</button>
+          <label class="mini-check" id="graphDatasetsControl" hidden><input type="checkbox" id="graphDatasets"> Show datasets</label>
+          <label class="mini-check"><input type="checkbox" id="graphSelectedOnly"> Selected programs only</label>
+        </div>
+        <div class="grid-toolbar-right">
+          <span class="bs-legend" id="graphLegend" hidden><i class="bs-key solid"></i>log + source <i class="bs-key dashed"></i>source only <i class="bs-key amber"></i>crosses class</span>
+          <button class="btn btn-xs" id="btnGraphExport" type="button">Export PDF</button>
+        </div>
+      </div>
+      <div class="bs-graph-wrap" id="graphWrap"></div>
+    </section>
+
+    <!-- Program -->
+    <section class="tab-panel" data-panel="program" role="tabpanel">
+      <div class="sas-panel" id="programPanel">
+        <div class="sas-panel-head">
+          <div class="strip-status mono" id="programStatus">Select a program in the list.</div>
+          <div class="sas-view-controls">
+            <button class="sas-icon-btn" id="btnSplit" type="button" aria-pressed="false" title="Program and log side by side">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M12 4v16"></path></svg></button>
+            <button class="sas-icon-btn" id="btnProgramSearch" type="button" title="Search (Ctrl/Cmd+F)">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.5-4.5"></path></svg></button>
+            <button class="sas-icon-btn" id="btnExpand" type="button" aria-pressed="false" title="Expand">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+          </div>
+        </div>
+        <div class="bs-search" id="programSearch" hidden>
+          <input type="search" class="mini-search" id="programSearchInput" placeholder="Search program" aria-label="Search program">
+          <span class="mono bs-counter" id="programSearchCounter"></span>
+          <button class="btn btn-xs" type="button" data-psearch="prev">Prev</button>
+          <button class="btn btn-xs" type="button" data-psearch="next">Next</button>
+        </div>
+        <div class="bs-split" id="programSplit">
+          <div class="code-view sas-code-view bs-program-view" id="programView" tabindex="0"><pre></pre></div>
+          <div class="code-view bs-log-view bs-split-log" id="splitLogView" tabindex="0" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Log -->
+    <section class="tab-panel" data-panel="log" role="tabpanel">
+      <div class="sas-panel" id="logPanel">
+        <div class="sas-panel-head bs-log-head">
+          <div class="bs-log-counts" id="logCounts"></div>
+          <div class="sas-view-controls">
+            <label class="mini-check"><input type="checkbox" id="logOnlyIssues"> Only issues</label>
+            <button type="button" class="excel-compact" id="btnLogExcel" data-export-xlsx="log" title="Download Excel (.xlsx)" aria-label="Download Excel" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Excel</span></button>
+            <button class="sas-icon-btn" id="btnLogSearch" type="button" title="Search (Ctrl/Cmd+F)">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.5-4.5"></path></svg></button>
+            <button class="sas-icon-btn" id="btnLogExpand" type="button" aria-pressed="false" title="Expand">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+          </div>
+        </div>
+        <div class="bs-log-nav" id="logNav">
+          <span class="bs-nav-group" data-kind="error">Error <button class="btn btn-xs" data-nav="prev" aria-label="Previous error">‹</button><button class="btn btn-xs" data-nav="next" aria-label="Next error (F8)">›</button><span class="mono bs-counter"></span></span>
+          <span class="bs-nav-group" data-kind="warning">Warning <button class="btn btn-xs" data-nav="prev" aria-label="Previous warning">‹</button><button class="btn btn-xs" data-nav="next" aria-label="Next warning (F7)">›</button><span class="mono bs-counter"></span></span>
+          <span class="bs-nav-group" data-kind="notable">Notable <button class="btn btn-xs" data-nav="prev" aria-label="Previous notable note">‹</button><button class="btn btn-xs" data-nav="next" aria-label="Next notable note">›</button><span class="mono bs-counter"></span></span>
+          <span class="bs-nav-group" data-kind="note">Note <button class="btn btn-xs" data-nav="prev" aria-label="Previous note">‹</button><button class="btn btn-xs" data-nav="next" aria-label="Next note">›</button><span class="mono bs-counter"></span></span>
+          <span class="mono bs-log-meta" id="logMeta"></span>
+        </div>
+        <div class="bs-search" id="logSearch" hidden>
+          <input type="search" class="mini-search" id="logSearchInput" placeholder="Search log" aria-label="Search log" autocomplete="off" spellcheck="false">
+          <span class="mono bs-counter" id="logSearchCounter"></span>
+          <button class="btn btn-xs" type="button" data-lsearch="prev">Prev</button>
+          <button class="btn btn-xs" type="button" data-lsearch="next">Next</button>
+          <button class="btn btn-xs" type="button" id="logCaseBtn" aria-pressed="false" title="Match case">Aa</button>
+          <button class="btn btn-xs" type="button" id="logRegexBtn" aria-pressed="false" title="Regular expression">.*</button>
+          <button class="btn btn-xs" type="button" data-lsearch="close">Close</button>
+        </div>
+        <div class="code-view bs-log-view" id="logView" tabindex="0" role="log" aria-live="off"></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="tab-panel" data-panel="history" role="tabpanel">
+      <div class="sas-panel-head history-head">
+        <div class="menu-wrap">
+          <button id="btnHistoryScope" class="btn btn-xs" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="historyScopeMenu"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><span id="historyScopeLabel">Current User</span></button>
+          <div class="menu menu-left" id="historyScopeMenu" role="menu" hidden>
+            <button type="button" role="menuitemradio" data-scope="mine" aria-checked="true"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><span class="menu-label">Current User</span></button>
+            <button type="button" role="menuitemradio" data-scope="all" aria-checked="false"><span class="menu-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg></span><span class="menu-label">All Users</span></button>
+          </div>
+        </div>
+        <div class="sas-view-controls">
+        <button type="button" class="excel-compact" data-export-xlsx="history" title="Download Excel (.xlsx)" aria-label="Download Excel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Excel</span></button>
+        <button class="sas-icon-btn" id="btnHistorySplit" type="button" aria-pressed="true" title="Run list and details side by side">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M12 4v16"></path></svg></button>
+        <button class="sas-icon-btn" id="btnHistorySearch" type="button" title="Search history (Ctrl/Cmd+F)" aria-expanded="false" aria-controls="historySearch">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.5-4.5"></path></svg></button>
+        <button class="sas-icon-btn" id="btnHistoryExpand" type="button" aria-pressed="false" title="Expand">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+      </div></div>
+      <div class="bs-search" id="historySearch" hidden>
+        <input type="search" class="mini-search" id="historySearchInput" placeholder="Search runs, programs, status" aria-label="Search runs, programs, status">
+        <span class="mono bs-counter" id="historySearchCounter" role="status" aria-live="polite"></span>
+        <button type="button" class="btn btn-xs" data-hsearch="prev">Prev</button>
+        <button type="button" class="btn btn-xs" data-hsearch="next">Next</button>
+      </div>
+      <div class="history-split">
+        <div class="history-col">
+          <div class="history-toolbar"><button type="button" class="btn btn-xs" id="btnHistoryExpandAll" aria-pressed="false">Expand all</button></div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+        <div class="history-detail" id="historyDetail"><div class="detail-note">Select a run to see its programs.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ----------------------- right: context ----------------------------- -->
+  <aside class="context-rail" id="contextRail" aria-label="Details">
+    <section class="ctx-card" id="summaryCard">
+      <header class="ctx-head"><span class="ctx-eyebrow">Summary</span><span class="ctx-badge" id="summaryBadge">no program</span></header>
+      <div class="ctx-body"><dl class="ctx-lines" id="summaryLines"></dl></div>
+    </section>
+    <section class="ctx-card" id="issuesCard">
+      <header class="ctx-head"><span class="ctx-eyebrow">Issues</span><span class="ctx-badge mono" id="issuesBadge">—</span></header>
+      <div class="ctx-body"><ul class="issue-list" id="issueList"><li class="issue-empty">No log yet.</li></ul></div>
+    </section>
+    <section class="ctx-card" id="depsCard">
+      <header class="ctx-head"><span class="ctx-eyebrow">Dependencies</span><span class="ctx-badge mono" id="depsBadge">—</span></header>
+      <div class="ctx-body"><dl class="ctx-lines" id="depsLines"></dl></div>
+    </section>
+    <section class="ctx-card" id="scheduleCard">
+      <header class="ctx-head"><span class="ctx-eyebrow">Schedules</span><span class="ctx-badge mono" id="scheduleBadge">0</span></header>
+      <div class="ctx-body">
+        <ul class="bs-schedule-list" id="scheduleList"><li class="issue-empty">No schedules.</li></ul>
+        <button class="btn btn-xs" id="btnNewSchedule" type="button">New schedule</button>
+      </div>
+    </section>
+    <section class="ctx-card" id="lastRunCard">
+      <header class="ctx-head"><span class="ctx-eyebrow">Last run</span><span class="ctx-badge mono" id="lastRunBadge">—</span></header>
+      <div class="ctx-body"><dl class="ctx-lines" id="lastRunLines"><div><dd class="none">No runs yet.</dd></div></dl></div>
+    </section>
+  </aside>
+</div>
+
+<!-- ============================== dialogs ============================== -->
+<dialog class="dialog bs-study-dialog" id="studyDialog" aria-labelledby="studyDialogTitle">
+  <form method="dialog" id="studyForm">
+    <h2 id="studyDialogTitle">Open a study folder</h2>
+    <p class="dialog-note">The folder that holds the study's programs (for example the one with <span class="mono">pgm/sdtm</span>, <span class="mono">pgm/adam</span> and <span class="mono">pgm/tlf</span>). Batch Studio reads the programs and logs below it; it never changes them unless you run them.</p>
+    <div class="field"><label for="studyBatchName">Batch Name</label><input type="text" id="studyBatchName" maxlength="80" autocomplete="off" spellcheck="false" placeholder="XYZ101 nightly batch"></div>
+    <div class="field">
+      <label for="studyPath">Folder path</label>
+      <input type="text" id="studyPath" class="mono" spellcheck="false" autocomplete="off" placeholder="/studies/xyz101">
+    </div>
+    <div class="bs-browse" id="studyBrowse" aria-label="Folders"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" value="open">Open study</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog bs-schedule-dialog" id="scheduleDialog" aria-labelledby="scheduleDialogTitle">
+  <form method="dialog" id="scheduleForm">
+    <h2 id="scheduleDialogTitle">Schedule batch run</h2>
+    <div class="field"><label for="schName">Name</label><input type="text" id="schName" placeholder="Nightly SDTM"></div>
+    <div class="seg bs-sch-type" role="radiogroup" aria-label="Repeat">
+      <button class="seg-btn is-on" type="button" data-type="daily" role="radio" aria-checked="true">Daily</button>
+      <button class="seg-btn" type="button" data-type="weekly" role="radio" aria-checked="false">Weekly</button>
+      <button class="seg-btn" type="button" data-type="monthly" role="radio" aria-checked="false">Monthly</button>
+    </div>
+    <div class="bs-sch-grid">
+      <div class="field" data-for="daily"><label for="schInterval">Every (days)</label><input type="number" id="schInterval" min="1" value="1"></div>
+      <label class="mini-check" data-for="daily"><input type="checkbox" id="schWeekdays"> Weekdays only</label>
+      <div class="field wide" data-for="weekly" hidden><label>Days</label>
+        <div class="bs-weekdays" id="schDays">
+          <button type="button" class="btn btn-xs" data-day="Sun" aria-pressed="false">Sun</button><button type="button" class="btn btn-xs" data-day="Mon" aria-pressed="false">Mon</button><button type="button" class="btn btn-xs" data-day="Tue" aria-pressed="false">Tue</button><button type="button" class="btn btn-xs" data-day="Wed" aria-pressed="false">Wed</button><button type="button" class="btn btn-xs" data-day="Thu" aria-pressed="false">Thu</button><button type="button" class="btn btn-xs" data-day="Fri" aria-pressed="false">Fri</button><button type="button" class="btn btn-xs" data-day="Sat" aria-pressed="false">Sat</button>
+        </div></div>
+      <div class="field" data-for="monthly" hidden><label for="schDayOfMonth">Day of month</label><select id="schDayOfMonth"></select></div>
+      <div class="field"><label for="schTime">Time</label><select id="schTime"></select></div>
+      <div class="field"><label for="schStart">Start date</label><input type="date" id="schStart"></div>
+      <div class="field"><label for="schEnd">End date</label><input type="date" id="schEnd"></div>
+      <div class="field"><label for="schSelection">Programs</label>
+        <select id="schSelection">
+          <option value="programs">The current selection</option>
+          <option value="classes">Whole classes (picked from the class chips)</option>
+          <option value="stale">Whatever is out of date at run time</option>
+        </select></div>
+      <div class="field"><label for="schMissed">If the app was closed at run time</label>
+        <select id="schMissed"><option value="skip">Skip it, record it as missed</option><option value="run-once">Run once when Batch Studio starts</option></select></div>
+    </div>
+    <p class="dialog-note bs-sch-summary" id="schSummary"></p>
+    <p class="dialog-warn" id="schError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-danger" type="button" id="schRemove" hidden>Remove</button>
+      <button class="btn btn-sm" type="button" id="schOsCommand" hidden>OS scheduler command…</button>
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" value="save">Schedule</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <form method="dialog" id="confirmForm">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <div class="dialog-note" id="confirmBody"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm" type="button" id="confirmAlt" hidden>Fix order</button>
+      <button class="btn btn-sm btn-dark" type="submit" id="confirmOk" value="ok">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog bs-wide-dialog" id="runSummaryDialog" aria-labelledby="runSummaryTitle" aria-describedby="runSummaryCounts">
+  <form method="dialog">
+    <h2 id="runSummaryTitle">Run finished with errors</h2>
+    <p class="dialog-note" id="runSummaryCounts"></p>
+    <div class="grid-scroll" id="runSummaryBody"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm btn-dark" type="submit" value="ok">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+  <form method="dialog" id="settingsForm">
+    <h2 id="settingsTitle">Settings</h2>
+    <div class="seg" role="tablist" aria-label="Study language" id="settingsLangSeg">
+      <button type="button" class="seg-btn is-on" role="tab" id="settingsLangSas" data-lang="sas" aria-selected="true" aria-controls="settingsPanelSas" tabindex="0">SAS</button>
+      <button type="button" class="seg-btn" role="tab" id="settingsLangR" data-lang="r" aria-selected="false" aria-controls="settingsPanelR" tabindex="-1">R</button>
+      <button type="button" class="seg-btn" role="tab" id="settingsLangPython" data-lang="python" aria-selected="false" aria-controls="settingsPanelPython" tabindex="-1">Python</button>
+    </div>
+    <div data-lang-panel="sas" role="tabpanel" id="settingsPanelSas" aria-labelledby="settingsLangSas">
+    <div class="field"><label for="setSas">SAS command</label><input type="text" id="setSas" class="mono" spellcheck="false">
+      <span class="hint">The SAS executable, e.g. <span class="mono">C:\Program Files\SASHome\SASFoundation\9.4\sas.exe</span> or <span class="mono">/opt/sas/sas</span>.</span></div>
+    <div class="field"><label for="setOptions">Extra SAS options</label><input type="text" id="setOptions" class="mono" spellcheck="false" placeholder="-memsize 4G"></div>
+    <div class="field"><label for="setSetup">Shared setup files</label><input type="text" id="setSetup" class="mono" spellcheck="false">
+      <span class="hint">Comma-separated. Their LIBNAMEs apply to every program; they are not run as batch rows.</span></div>
+    </div>
+    <div data-lang-panel="r" role="tabpanel" id="settingsPanelR" aria-labelledby="settingsLangR" hidden>
+      <div class="field"><label for="setR">R command</label><input type="text" id="setR" class="mono" spellcheck="false">
+        <span class="hint" id="setRInfo">Rscript or a full path to the Rscript executable.</span></div>
+      <div class="field"><label for="setROptions">Extra Rscript options</label><input type="text" id="setROptions" class="mono" spellcheck="false" placeholder="--verbose --no-echo">
+        <button class="btn btn-xs" id="btnROptionsDefault" type="button">Use default</button></div>
+      <label class="check-label"><input type="checkbox" id="setRTrace" checked> Log datasets read and created</label>
+    </div>
+    <div data-lang-panel="python" role="tabpanel" id="settingsPanelPython" aria-labelledby="settingsLangPython" hidden>
+      <div class="field"><label for="setPy">Python command</label><input type="text" id="setPy" class="mono" spellcheck="false">
+        <span class="hint" id="setPyInfo">python3 or a full path to the Python executable.</span></div>
+      <div class="field"><label for="setPyOptions">Extra Python options</label><input type="text" id="setPyOptions" class="mono" spellcheck="false" placeholder="-u -W always -X tracemalloc=25">
+        <button class="btn btn-xs" id="btnPyOptionsDefault" type="button">Use default</button></div>
+      <label class="check-label"><input type="checkbox" id="setPyTrace" checked> Log datasets read and created</label>
+    </div>
+    <div class="field"><label for="setTimeout">Per-program timeout (minutes, 0 = none)</label><input type="number" id="setTimeout" min="0"></div>
+    <div class="field"><label for="setTheme">Theme</label>
+      <select id="setTheme"><option value="auto">Auto (Pacific clock)</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" value="save">Save settings</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog bs-wide-dialog" id="domainDialog" aria-labelledby="domainTitle">
+  <form method="dialog" id="domainForm">
+    <h2 id="domainTitle">Domain order</h2>
+    <p class="dialog-note">CDISC order used to break ties between programs that are ready together. DoLoup's <span class="mono">domain_order.json</span> shape. Saved to <span class="mono">.batchstudio/domain_order.json</span> in the study, so the team shares it.</p>
+    <textarea class="spec-editor" id="domainText" spellcheck="false" aria-label="Domain order JSON"></textarea>
+    <p class="dialog-warn" id="domainError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" value="save">Save for this study</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog bs-wide-dialog" id="osDialog" aria-labelledby="osTitle">
+  <form method="dialog">
+    <h2 id="osTitle">Run this schedule with the OS scheduler</h2>
+    <p class="dialog-note">Batch Studio fires schedules only while it is running. To run when it is closed, add this command yourself; Batch Studio does not install anything.</p>
+    <div class="seg" role="radiogroup" aria-label="OS scheduler" id="osSeg">
+      <button class="seg-btn is-on" type="button" role="radio" aria-checked="true" data-os="linux">cron (Linux)</button>
+      <button class="seg-btn" type="button" role="radio" aria-checked="false" data-os="windows">Task Scheduler (Windows)</button>
+    </div>
+    <pre class="code-view bs-os-command" id="osCommand"></pre>
+    <p class="dialog-note" id="osNotes"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-sm" type="button" id="osCopy">Copy</button>
+      <button class="btn btn-sm btn-dark" type="submit" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+  <form method="dialog">
+    <div class="about-brand">
+      <img class="about-logo" src="favicon.svg" width="52" height="52" alt="" aria-hidden="true">
+      <div class="about-heading">
+        <h2 class="about-title" id="aboutTitle">Batch Studio</h2>
+        <p class="about-subtitle">Batch Execution for SAS, R and Python</p>
+      </div>
+    </div>
+    <div class="about-body">
+      <span class="about-badge" id="aboutVersion">Beta 0.3</span>
+      <p class="about-build" id="aboutBuild">Build date: 2026-12-26</p>
+      <ul class="about-features">
+        <li>First public release of the R Shiny and Python editions.</li>
+        <li>Run programs and open their logs or source directly from the Dependencies Graph and List.</li>
+        <li>See elapsed time beside running programs in both dependency views.</li>
+        <li>Play a short chime when a run started in this browser finishes.</li>
+        <li>Open each copy's own sample folder first, and remember the last study separately for each copy.</li>
+      </ul>
+      <div class="about-links"><button type="button" class="about-link" id="btnReleaseNotes" aria-haspopup="dialog">Release Notes</button></div>
+    </div>
+    <div class="dialog-actions"><button class="btn btn-sm btn-dark about-ok" type="submit" value="ok">OK</button></div>
+  </form>
+</dialog>
+
+<dialog class="dialog release-notes-dialog" id="releaseNotesDialog" aria-labelledby="releaseNotesTitle">
+  <form method="dialog">
+    <div class="release-notes-head">
+      <h2 id="releaseNotesTitle">Release Notes</h2>
+      <span class="about-badge" id="releaseNotesVersion"></span>
+    </div>
+    <div class="release-notes-body" id="releaseNotesBody" tabindex="0" aria-live="polite">
+      <p class="release-notes-status">Loading release notes…</p>
+    </div>
+    <div class="dialog-actions"><button class="btn btn-sm btn-dark" type="submit" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/bs-shiny-bridge.js"></script>
+<script src="js/bs-util.js"></script>
+<script src="js/bs-runlist.js"></script>
+<script src="js/bs-logview.js"></script>
+<script src="js/bs-program.js"></script>
+<script src="js/bs-pdf.js"></script>
+<script src="js/bs-xlsx.js"></script>
+<script src="js/bs-export.js"></script>
+<script src="js/bs-graph.js?v=2"></script>
+<script src="js/bs-schedule.js"></script>
+<script src="js/bs-history.js"></script>
+<script src="js/vendor/chart.umd.min.js"></script>
+<script src="js/bs-charts.js"></script>
+<script src="js/bs-app.js"></script>
+</body>
+</html>

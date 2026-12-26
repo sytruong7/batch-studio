@@ -1,0 +1,184 @@
+{
+ "case": "r-scripts",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/dm.sas",
+   "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adtte.sas",
+   "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/p%ct.sas",
+   "text": "data work.pct; x=1; run;\n"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_SAS_CMD",
+   "value": "sas"
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "export linux",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas",
+     "p%ct.sas"
+    ],
+    "os": "linux"
+   },
+   "fullText": true
+  },
+  {
+   "name": "export windows",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas",
+     "p%ct.sas"
+    ],
+    "os": "windows",
+    "options": {
+     "sasOptions": "-config 'my cfg.cfg'"
+    }
+   },
+   "fullText": true
+  },
+  {
+   "name": "export empty",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [],
+    "os": "linux"
+   },
+   "fullText": true
+  },
+  {
+   "name": "read missing script",
+   "method": "GET",
+   "path": "/api/run-script",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "save script",
+   "method": "POST",
+   "path": "/api/run-script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas"
+    ]
+   }
+  },
+  {
+   "name": "read script",
+   "method": "GET",
+   "path": "/api/run-script",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "do": "write",
+   "path": "<root>/batchsubmit.sh",
+   "text": "#!/bin/sh\n# PROGRAM: ts.sas\n# PROGRAM: gone.sas\n"
+  },
+  {
+   "name": "read edited script",
+   "method": "GET",
+   "path": "/api/run-script",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "export unscanned",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<tmp>/other",
+    "order": [],
+    "os": "linux"
+   }
+  }
+ ]
+}

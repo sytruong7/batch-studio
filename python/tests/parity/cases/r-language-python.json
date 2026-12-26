@@ -1,0 +1,182 @@
+{
+ "case": "r-language-python",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/py/raw.csv",
+   "text": "a,b\n1,2\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/py/make.py",
+   "text": "def read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\ndef to_csv(text, path):\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        handle.write(text)\n\n\nSOURCE = \"raw.csv\"\ndata = read_csv(SOURCE)  # read\nto_csv(data, \"dm.csv\")\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/py/use.py",
+   "text": "import warnings\n\n\ndef read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\ndata = read_csv(\"dm.csv\")\nwarnings.warn(\"careful\")\nopen(\"adsl.csv\", \"w\", encoding=\"utf-8\").write(data)\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/py/fail.py",
+   "text": "def read_csv(path):\n    return open(path, encoding=\"utf-8\").read()\n\n\nread_csv(\"adsl.csv\")\nraise ValueError(\"boom\")\n"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_R_CMD",
+   "value": "<rscript>"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_PYTHON_CMD",
+   "value": "<python>"
+  },
+  {
+   "name": "scan as sas",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "language set",
+   "method": "POST",
+   "path": "/api/config/language",
+   "body": {
+    "language": "python"
+   },
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "plan",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "program",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/py/use.py"
+   }
+  },
+  {
+   "name": "export",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "make.py",
+     "use.py",
+     "fail.py"
+    ],
+    "os": "linux"
+   },
+   "fullText": true
+  },
+  {
+   "name": "export windows",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "make.py",
+     "use.py",
+     "fail.py"
+    ],
+    "os": "windows"
+   },
+   "fullText": true
+  },
+  {
+   "name": "export no trace",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "make.py"
+    ],
+    "os": "linux",
+    "options": {
+     "rOptions": "--vanilla",
+     "pythonOptions": "-I"
+    }
+   },
+   "fullText": true
+  },
+  {
+   "name": "run",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "make.py",
+     "use.py",
+     "fail.py"
+    ]
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "name": "record",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>",
+   "project": "drop:command"
+  },
+  {
+   "name": "scan after",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "log ok",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/py/use.log"
+   },
+   "project": "drop:lines"
+  },
+  {
+   "name": "log fail",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/py/fail.log"
+   },
+   "project": "drop:lines"
+  },
+  {
+   "name": "run list",
+   "method": "GET",
+   "path": "/api/runs",
+   "query": {
+    "root": "<root>"
+   }
+  }
+ ]
+}

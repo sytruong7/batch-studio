@@ -1,0 +1,421 @@
+{
+ "case": "r-sas-runs",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/dm.sas",
+   "text": "/* fake: error=1 */\n* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adtte.sas",
+   "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae;\nrun;\n"
+  },
+  {
+   "do": "fake_sas"
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>",
+    "name": "  Study\tXYZ 101  "
+   }
+  },
+  {
+   "name": "studies",
+   "method": "GET",
+   "path": "/api/studies"
+  },
+  {
+   "name": "run skip dependents",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ]
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "do": "sleep",
+   "seconds": 1.1
+  },
+  {
+   "name": "record skip dependents",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>"
+  },
+  {
+   "name": "progress all",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>/progress",
+   "query": {
+    "offset": "0"
+   }
+  },
+  {
+   "name": "progress bad offset",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>/progress",
+   "query": {
+    "offset": "-1"
+   }
+  },
+  {
+   "name": "progress huge offset",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>/progress",
+   "query": {
+    "offset": "99999999999999999999"
+   }
+  },
+  {
+   "name": "run stop",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "options": {
+     "failurePolicy": "stop"
+    }
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "do": "sleep",
+   "seconds": 1.1
+  },
+  {
+   "name": "record stop",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>"
+  },
+  {
+   "name": "run continue waves",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "options": {
+     "failurePolicy": "continue",
+     "executionMode": "waves",
+     "maxWorkers": 3
+    }
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "do": "sleep",
+   "seconds": 1.1
+  },
+  {
+   "name": "record continue",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>"
+  },
+  {
+   "name": "bad policy",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "options": {
+     "failurePolicy": "x"
+    }
+   }
+  },
+  {
+   "name": "bad mode",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "options": {
+     "executionMode": "x"
+    }
+   }
+  },
+  {
+   "name": "no programs",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": []
+   }
+  },
+  {
+   "name": "unknown program",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "nope.sas"
+    ]
+   }
+  },
+  {
+   "name": "order violations",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "adsl.sas",
+     "dm.sas"
+    ]
+   }
+  },
+  {
+   "name": "confirmed violations",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "adsl.sas",
+     "dm.sas"
+    ],
+    "confirmViolations": true
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "do": "sleep",
+   "seconds": 1.1
+  },
+  {
+   "name": "record confirmed",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>"
+  },
+  {
+   "do": "write",
+   "path": "<root>/.batchstudio/status.json",
+   "text": "{\"ts.sas\": \"Production\", \"ex.sas\": \"QC\"}"
+  },
+  {
+   "name": "production only",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ts.sas",
+     "ex.sas"
+    ],
+    "options": {
+     "productionOnly": true
+    }
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "do": "sleep",
+   "seconds": 1.1
+  },
+  {
+   "name": "record production",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>"
+  },
+  {
+   "name": "production none",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "ex.sas"
+    ],
+    "options": {
+     "productionOnly": true
+    }
+   }
+  },
+  {
+   "name": "run list",
+   "method": "GET",
+   "path": "/api/runs",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "run list program",
+   "method": "GET",
+   "path": "/api/runs",
+   "query": {
+    "root": "<root>",
+    "program": "ts.sas",
+    "limit": "2"
+   }
+  },
+  {
+   "name": "run list user",
+   "method": "GET",
+   "path": "/api/runs",
+   "query": {
+    "root": "<root>",
+    "user": "nobody"
+   }
+  },
+  {
+   "name": "scan after runs",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "log dm",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/pgm/sdtm/dm.log"
+   }
+  },
+  {
+   "name": "log dm tail",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/pgm/sdtm/dm.log",
+    "tail": "3"
+   }
+  },
+  {
+   "name": "program-info",
+   "method": "GET",
+   "path": "/api/program-info",
+   "query": {
+    "root": "<root>"
+   },
+   "project": "drop:size"
+  },
+  {
+   "name": "unknown run",
+   "method": "GET",
+   "path": "/api/runs/r-00000000-000000-0000"
+  },
+  {
+   "name": "cancel unknown",
+   "method": "POST",
+   "path": "/api/runs/r-00000000-000000-0000/cancel"
+  },
+  {
+   "name": "runs unknown",
+   "method": "GET",
+   "path": "/api/runs/a/b/c"
+  }
+ ]
+}

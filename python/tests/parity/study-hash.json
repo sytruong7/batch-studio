@@ -1,0 +1,86 @@
+{
+ "case": "study-hash",
+ "tz": "America/New_York",
+ "steps": [],
+ "pure": [
+  {
+   "fn": "study_hash",
+   "path": "/studies/xyz101",
+   "windows": false,
+   "hash": "e27e6fdbe4",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "/studies/xyz101/",
+   "windows": false,
+   "hash": "e27e6fdbe4",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "/studies/My Study",
+   "windows": false,
+   "hash": "7aae4d1448",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "/studies/ünïcode/日本",
+   "windows": false,
+   "hash": "987e62e43f",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "/studies/./a/../xyz101",
+   "windows": false,
+   "hash": "e27e6fdbe4",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "//server/share/study",
+   "windows": false,
+   "hash": "c931a91b2f",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "/Studies/XYZ101",
+   "windows": false,
+   "hash": "f3d1bac8fa",
+   "same_as_store": true
+  },
+  {
+   "fn": "study_hash",
+   "path": "C:\\Studies\\XYZ101",
+   "windows": true,
+   "hash": "acbb4b66ee"
+  },
+  {
+   "fn": "study_hash",
+   "path": "C:/Studies/xyz101",
+   "windows": true,
+   "hash": "acbb4b66ee"
+  },
+  {
+   "fn": "study_hash",
+   "path": "c:\\studies\\xyz101\\",
+   "windows": true,
+   "hash": "acbb4b66ee"
+  },
+  {
+   "fn": "study_hash",
+   "path": "\\\\Server\\Share\\Study 1",
+   "windows": true,
+   "hash": "1541449ab0"
+  },
+  {
+   "fn": "study_hash",
+   "path": "D:\\Data\\Ünï\\..\\Study",
+   "windows": true,
+   "hash": "a7400e05dc"
+  }
+ ]
+}

@@ -1,0 +1,2050 @@
+{
+ "case": "schedules",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "/* Study setup: shared librefs */\nlibname raw  \"/studies/xyz101/data/raw\" access=readonly;\nlibname sdtm \"/studies/xyz101/data/sdtm\";\nlibname adam \"/studies/xyz101/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/dm.sas",
+   "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\nproc sort data=sdtm.ae; by usubjid aestdtc; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm(in=a) sdtm.ex(keep=usubjid exstdtc);\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select a.*, b.trt01a\n  from sdtm.ae as a\n  left join adam.adsl as b\n  on a.usubjid = b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adtte.sas",
+   "text": "proc sql;\n  create table work.first_ae as\n  select usubjid, min(astdt) as adt from adam.adae group by usubjid;\nquit;\ndata adam.adtte;\n  merge adam.adsl work.first_ae;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"/studies/xyz101/data/adam\";\nproc freq data=ad.adae;\n  tables aedecod / out=work.counts;\nrun;\nproc means data=ad.adsl noprint;\n  output out=work.bign n=n;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.log",
+   "text": "1          The SAS System\nNOTE: Libref SDTM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/sdtm\nNOTE: Libref ADAM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/adam\n5          data adam.adsl;\n6            merge sdtm.dm(in=a) sdtm.ex(keep=usubjid exstdtc);\nNOTE: There were 120 observations read from the data set SDTM.DM.\nNOTE: There were 118 observations read from the data set SDTM.EX.\nNOTE: The data set ADAM.ADSL has 120 observations and 58 variables.\nNOTE: DATA statement used (Total process time):\n      real time           0.04 seconds\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.log",
+   "text": "NOTE: Libref SDTM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/sdtm\nNOTE: Libref ADAM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/adam\nNOTE: Table ADAM.ADAE created, with 431 rows and 64 columns.\nNOTE: PROCEDURE SQL used (Total process time):\n      real time           0.02 seconds\n"
+  },
+  {
+   "do": "touch",
+   "path": "<root>/pgm/adam/adsl.log",
+   "ref": "<root>/pgm/adam/adsl.sas",
+   "seconds": 5
+  },
+  {
+   "do": "touch",
+   "path": "<root>/pgm/adam/adae.log",
+   "ref": "<root>/pgm/adam/adae.sas",
+   "seconds": 5
+  },
+  {
+   "name": "POST /api/scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "root": "<root>",
+    "name": "study",
+    "scannedAt": "<ts>",
+    "programs": [
+     {
+      "name": "adae.sas",
+      "path": "<root>/pgm/adam/adae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "OCCDS-AE",
+      "domainRank": [
+       6,
+       32,
+       0
+      ],
+      "wave": 2,
+      "reads": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.AE",
+        "key": "/studies/xyz101/data/sdtm/ae",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "both",
+        "line": 2
+       }
+      ],
+      "log": {
+       "path": "<root>/pgm/adam/adae.log",
+       "state": "current",
+       "modifiedAt": "<ts>",
+       "counts": {
+        "errors": 0,
+        "warnings": 0,
+        "notable": 0
+       },
+       "realTime": "0.02 seconds"
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "adsl.sas",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "ADSL",
+      "domainRank": [
+       0,
+       0,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "SDTM.DM",
+        "key": "/studies/xyz101/data/sdtm/dm",
+        "source": "both",
+        "line": 2
+       },
+       {
+        "label": "SDTM.EX",
+        "key": "/studies/xyz101/data/sdtm/ex",
+        "source": "both",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "both",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "<root>/pgm/adam/adsl.log",
+       "state": "current",
+       "modifiedAt": "<ts>",
+       "counts": {
+        "errors": 0,
+        "warnings": 0,
+        "notable": 0
+       },
+       "realTime": "0.04 seconds"
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "adtte.sas",
+      "path": "<root>/pgm/adam/adtte.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "BDS-TTE",
+      "domainRank": [
+       2,
+       19,
+       0
+      ],
+      "wave": 3,
+      "reads": [
+       {
+        "label": "ADAM.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "ADAM.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "source",
+        "line": 6
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADTTE",
+        "key": "/studies/xyz101/data/adam/adtte",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "ae.sas",
+      "path": "<root>/pgm/sdtm/ae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Events",
+      "domainRank": [
+       3,
+       18,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.ADVERSE",
+        "key": "/studies/xyz101/data/raw/adverse",
+        "source": "source",
+        "line": 3
+       },
+       {
+        "label": "SDTM.AE",
+        "key": "/studies/xyz101/data/sdtm/ae",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.AE",
+        "key": "/studies/xyz101/data/sdtm/ae",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "dm.sas",
+      "path": "<root>/pgm/sdtm/dm.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Special-Purpose",
+      "domainRank": [
+       1,
+       7,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.DEMOG",
+        "key": "/studies/xyz101/data/raw/demog",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "RAW.RAND",
+        "key": "/studies/xyz101/data/raw/rand",
+        "source": "source",
+        "line": 4
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.DM",
+        "key": "/studies/xyz101/data/sdtm/dm",
+        "source": "source",
+        "line": 3
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "ex.sas",
+      "path": "<root>/pgm/sdtm/ex.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Interventions",
+      "domainRank": [
+       2,
+       14,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.DOSING",
+        "key": "/studies/xyz101/data/raw/dosing",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.EX",
+        "key": "/studies/xyz101/data/sdtm/ex",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "ts.sas",
+      "path": "<root>/pgm/sdtm/ts.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Trial Design",
+      "domainRank": [
+       0,
+       5,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.PROTOCOL",
+        "key": "/studies/xyz101/data/raw/protocol",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.TS",
+        "key": "/studies/xyz101/data/sdtm/ts",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "l_ae.sas",
+      "path": "<root>/pgm/tlf/l_ae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 3,
+      "reads": [
+       {
+        "label": "ADAM.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "writes": [],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "t_ae.sas",
+      "path": "<root>/pgm/tlf/t_ae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 3,
+      "reads": [
+       {
+        "label": "AD.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "AD.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "writes": [],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     }
+    ],
+    "warnings": [],
+    "domainOrderSource": "<app>/config/domain_order.json"
+   }
+  },
+  {
+   "name": "save daily",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Nightly",
+    "enabled": true,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "interval": 1,
+     "weekdaysOnly": false,
+     "daysOfWeek": [],
+     "dayOfMonth": 1,
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "classes",
+     "programs": [],
+     "classes": [
+      "sdtm"
+     ],
+     "includeUpstream": false,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "sequential",
+     "maxWorkers": 2,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": false
+    },
+    "missedRunPolicy": "skip",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs every day at 2:00 AM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-01T02:00:00<off>"
+   }
+  },
+  {
+   "name": "save daily interval",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "7:05",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "interval": 3
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Nightly",
+    "enabled": true,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "interval": 3,
+     "weekdaysOnly": false,
+     "daysOfWeek": [],
+     "dayOfMonth": 1,
+     "time": "07:05",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "classes",
+     "programs": [],
+     "classes": [
+      "sdtm"
+     ],
+     "includeUpstream": false,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "sequential",
+     "maxWorkers": 2,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": false
+    },
+    "missedRunPolicy": "skip",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs every 3 days at 7:05 AM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-01T07:05:00<off>"
+   }
+  },
+  {
+   "name": "save daily weekdays",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "23:59",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "weekdaysOnly": true
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Nightly",
+    "enabled": true,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "interval": 1,
+     "weekdaysOnly": true,
+     "daysOfWeek": [],
+     "dayOfMonth": 1,
+     "time": "23:59",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "classes",
+     "programs": [],
+     "classes": [
+      "sdtm"
+     ],
+     "includeUpstream": false,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "sequential",
+     "maxWorkers": 2,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": false
+    },
+    "missedRunPolicy": "skip",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs every weekday at 11:59 PM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-01T23:59:00<off>"
+   }
+  },
+  {
+   "name": "save weekly",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "weekly",
+     "time": "12:30",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "daysOfWeek": [
+      "thursday",
+      "Mon",
+      "sun"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Nightly",
+    "enabled": true,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "weekly",
+     "interval": 1,
+     "weekdaysOnly": false,
+     "daysOfWeek": [
+      "Sun",
+      "Mon",
+      "Thu"
+     ],
+     "dayOfMonth": 1,
+     "time": "12:30",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "classes",
+     "programs": [],
+     "classes": [
+      "sdtm"
+     ],
+     "includeUpstream": false,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "sequential",
+     "maxWorkers": 2,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": false
+    },
+    "missedRunPolicy": "skip",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs every Sunday, Monday, and Thursday at 12:30 PM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-01T12:30:00<off>"
+   }
+  },
+  {
+   "name": "save monthly",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "monthly",
+     "time": "00:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "dayOfMonth": 31
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Nightly",
+    "enabled": true,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "monthly",
+     "interval": 1,
+     "weekdaysOnly": false,
+     "daysOfWeek": [],
+     "dayOfMonth": 28,
+     "time": "00:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "classes",
+     "programs": [],
+     "classes": [
+      "sdtm"
+     ],
+     "includeUpstream": false,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "sequential",
+     "maxWorkers": 2,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": false
+    },
+    "missedRunPolicy": "skip",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs on the 28th of every month at 12:00 AM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-28T00:00:00<off>"
+   }
+  },
+  {
+   "name": "save programs",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "  ",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "programs",
+     "programs": [
+      "adsl.sas"
+     ],
+     "includeUpstream": true
+    },
+    "options": {
+     "executionMode": "waves",
+     "maxWorkers": "3",
+     "productionOnly": 1
+    },
+    "missedRunPolicy": "run-once"
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Scheduled run",
+    "enabled": true,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "interval": 1,
+     "weekdaysOnly": false,
+     "daysOfWeek": [],
+     "dayOfMonth": 1,
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "programs",
+     "programs": [
+      "adsl.sas"
+     ],
+     "classes": [],
+     "includeUpstream": true,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "waves",
+     "maxWorkers": 3,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": true
+    },
+    "missedRunPolicy": "run-once",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs every day at 2:00 AM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-01T02:00:00<off>"
+   }
+  },
+  {
+   "name": "save stale",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "Weekly",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "daysOfWeek": [
+      "Fri"
+     ]
+    },
+    "selection": {
+     "mode": "stale"
+    },
+    "enabled": false
+   },
+   "status": 200,
+   "json": {
+    "id": "<sched>",
+    "name": "Nightly",
+    "enabled": false,
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "weekly",
+     "interval": 1,
+     "weekdaysOnly": false,
+     "daysOfWeek": [
+      "Fri"
+     ],
+     "dayOfMonth": 1,
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "timezone": "<tz>"
+    },
+    "selection": {
+     "mode": "stale",
+     "programs": [],
+     "classes": [],
+     "includeUpstream": false,
+     "replanAtRun": true
+    },
+    "options": {
+     "executionMode": "sequential",
+     "maxWorkers": 2,
+     "failurePolicy": "skip-dependents",
+     "productionOnly": false
+    },
+    "missedRunPolicy": "skip",
+    "createdAt": "<ts>",
+    "user": "<user>",
+    "lastRunAt": "",
+    "lastRunId": "",
+    "history": [],
+    "summaryText": "Runs every Friday at 2:00 AM. Starts on January 1 to December 31, 2099.",
+    "nextRunAt": "2099-01-02T02:00:00<off>"
+   }
+  },
+  {
+   "name": "invalid end before start",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-02-01",
+     "endDate": "2099-01-01"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "End Date must be after Start Date"
+   }
+  },
+  {
+   "name": "invalid weekly no days",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31",
+     "daysOfWeek": []
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "At least one day of week must be selected for a weekly schedule"
+   }
+  },
+  {
+   "name": "invalid bad time",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "25:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "time must be a valid 24-hour time"
+   }
+  },
+  {
+   "name": "invalid bad time format",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "2pm",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "time must be in HH:MM format"
+   }
+  },
+  {
+   "name": "invalid bad date",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "01/02/2099",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "startDate must be in YYYY-MM-DD format"
+   }
+  },
+  {
+   "name": "invalid past start",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2000-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "Start Date and Time must be after the current date and time"
+   }
+  },
+  {
+   "name": "invalid no classes",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": []
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "Select at least one class for this schedule"
+   }
+  },
+  {
+   "name": "invalid no programs",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "programs"
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "Select at least one program for this schedule"
+   }
+  },
+  {
+   "name": "invalid bad mode",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "<root>",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "random"
+    }
+   },
+   "status": 400,
+   "json": {
+    "ok": false,
+    "error": "selection.mode must be programs, classes or stale"
+   }
+  },
+  {
+   "name": "invalid outside root",
+   "method": "POST",
+   "path": "/api/schedules",
+   "body": {
+    "name": "Nightly",
+    "studyRoot": "/elsewhere",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2099-01-01",
+     "endDate": "2099-12-31"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "status": 403,
+   "json": {
+    "ok": false,
+    "error": "study root not scanned; POST /api/scan first"
+   }
+  },
+  {
+   "name": "list for root",
+   "method": "GET",
+   "path": "/api/schedules",
+   "query": {
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "schedules": [
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "02:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every day at 2:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T02:00:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 3,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "07:05",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every 3 days at 7:05 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T07:05:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 1,
+       "weekdaysOnly": true,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "23:59",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every weekday at 11:59 PM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T23:59:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "weekly",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [
+        "Sun",
+        "Mon",
+        "Thu"
+       ],
+       "dayOfMonth": 1,
+       "time": "12:30",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every Sunday, Monday, and Thursday at 12:30 PM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T12:30:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "monthly",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 28,
+       "time": "00:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs on the 28th of every month at 12:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-28T00:00:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Scheduled run",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "02:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "programs",
+       "programs": [
+        "adsl.sas"
+       ],
+       "classes": [],
+       "includeUpstream": true,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "waves",
+       "maxWorkers": 3,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": true
+      },
+      "missedRunPolicy": "run-once",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every day at 2:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T02:00:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": false,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "weekly",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [
+        "Fri"
+       ],
+       "dayOfMonth": 1,
+       "time": "02:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "stale",
+       "programs": [],
+       "classes": [],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every Friday at 2:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-02T02:00:00<off>"
+     }
+    ]
+   }
+  },
+  {
+   "name": "list all",
+   "method": "GET",
+   "path": "/api/schedules",
+   "status": 200,
+   "json": {
+    "schedules": [
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "02:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every day at 2:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T02:00:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 3,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "07:05",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every 3 days at 7:05 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T07:05:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 1,
+       "weekdaysOnly": true,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "23:59",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every weekday at 11:59 PM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T23:59:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "weekly",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [
+        "Sun",
+        "Mon",
+        "Thu"
+       ],
+       "dayOfMonth": 1,
+       "time": "12:30",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every Sunday, Monday, and Thursday at 12:30 PM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T12:30:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "monthly",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 28,
+       "time": "00:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "classes",
+       "programs": [],
+       "classes": [
+        "sdtm"
+       ],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs on the 28th of every month at 12:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-28T00:00:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Scheduled run",
+      "enabled": true,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "daily",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [],
+       "dayOfMonth": 1,
+       "time": "02:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "programs",
+       "programs": [
+        "adsl.sas"
+       ],
+       "classes": [],
+       "includeUpstream": true,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "waves",
+       "maxWorkers": 3,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": true
+      },
+      "missedRunPolicy": "run-once",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every day at 2:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-01T02:00:00<off>"
+     },
+     {
+      "id": "<sched>",
+      "name": "Nightly",
+      "enabled": false,
+      "studyRoot": "<root>",
+      "recurrence": {
+       "type": "weekly",
+       "interval": 1,
+       "weekdaysOnly": false,
+       "daysOfWeek": [
+        "Fri"
+       ],
+       "dayOfMonth": 1,
+       "time": "02:00",
+       "startDate": "2099-01-01",
+       "endDate": "2099-12-31",
+       "timezone": "<tz>"
+      },
+      "selection": {
+       "mode": "stale",
+       "programs": [],
+       "classes": [],
+       "includeUpstream": false,
+       "replanAtRun": true
+      },
+      "options": {
+       "executionMode": "sequential",
+       "maxWorkers": 2,
+       "failurePolicy": "skip-dependents",
+       "productionOnly": false
+      },
+      "missedRunPolicy": "skip",
+      "createdAt": "<ts>",
+      "user": "<user>",
+      "lastRunAt": "",
+      "lastRunId": "",
+      "history": [],
+      "summaryText": "Runs every Friday at 2:00 AM. Starts on January 1 to December 31, 2099.",
+      "nextRunAt": "2099-01-02T02:00:00<off>"
+     }
+    ]
+   }
+  },
+  {
+   "name": "get missing",
+   "method": "GET",
+   "path": "/api/schedules/s-00000000",
+   "status": 404,
+   "json": {
+    "ok": false,
+    "error": "schedule not found"
+   }
+  }
+ ],
+ "pure": [
+  {
+   "fn": "schedule",
+   "name": "weekly mon thu",
+   "now": "2026-10-19T12:00:00",
+   "payload": {
+    "name": "Nightly",
+    "studyRoot": "/studies/xyz101",
+    "recurrence": {
+     "type": "weekly",
+     "time": "02:00",
+     "startDate": "2026-10-20",
+     "endDate": "2026-12-31",
+     "daysOfWeek": [
+      "Thu",
+      "Mon"
+     ]
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "summaryText": "Runs every Monday and Thursday at 2:00 AM. Starts on October 20 to December 31, 2026.",
+   "recurrence": {
+    "type": "weekly",
+    "interval": 1,
+    "weekdaysOnly": false,
+    "daysOfWeek": [
+     "Mon",
+     "Thu"
+    ],
+    "dayOfMonth": 1,
+    "time": "02:00",
+    "startDate": "2026-10-20",
+    "endDate": "2026-12-31",
+    "timezone": "<tz>"
+   },
+   "nextRunAt": "2026-10-22T02:00:00-04:00",
+   "fires": [
+    "2026-10-22T02:00:00-04:00",
+    "2026-10-26T02:00:00-04:00",
+    "2026-10-29T02:00:00-04:00",
+    "2026-11-02T02:00:00-04:00",
+    "2026-11-05T02:00:00-04:00",
+    "2026-11-09T02:00:00-04:00"
+   ]
+  },
+  {
+   "fn": "schedule",
+   "name": "monthly 31",
+   "now": "2026-10-19T12:00:00",
+   "payload": {
+    "name": "Nightly",
+    "studyRoot": "/studies/xyz101",
+    "recurrence": {
+     "type": "monthly",
+     "time": "02:00",
+     "startDate": "2026-10-20",
+     "endDate": "2027-03-31",
+     "dayOfMonth": 31
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "summaryText": "Runs on the 28th of every month at 2:00 AM. Starts on October 20 to March 31, 2027.",
+   "recurrence": {
+    "type": "monthly",
+    "interval": 1,
+    "weekdaysOnly": false,
+    "daysOfWeek": [],
+    "dayOfMonth": 28,
+    "time": "02:00",
+    "startDate": "2026-10-20",
+    "endDate": "2027-03-31",
+    "timezone": "<tz>"
+   },
+   "nextRunAt": "2026-10-28T02:00:00-04:00",
+   "fires": [
+    "2026-10-28T02:00:00-04:00",
+    "2026-11-28T02:00:00-04:00",
+    "2026-12-28T02:00:00-04:00",
+    "2027-01-28T02:00:00-04:00",
+    "2027-02-28T02:00:00-04:00",
+    "2027-03-28T02:00:00-04:00"
+   ]
+  },
+  {
+   "fn": "schedule",
+   "name": "interval 3",
+   "now": "2026-10-19T12:00:00",
+   "payload": {
+    "name": "Nightly",
+    "studyRoot": "/studies/xyz101",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2026-10-20",
+     "endDate": "2026-12-31",
+     "interval": 3
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "summaryText": "Runs every 3 days at 2:00 AM. Starts on October 20 to December 31, 2026.",
+   "recurrence": {
+    "type": "daily",
+    "interval": 3,
+    "weekdaysOnly": false,
+    "daysOfWeek": [],
+    "dayOfMonth": 1,
+    "time": "02:00",
+    "startDate": "2026-10-20",
+    "endDate": "2026-12-31",
+    "timezone": "<tz>"
+   },
+   "nextRunAt": "2026-10-20T02:00:00-04:00",
+   "fires": [
+    "2026-10-20T02:00:00-04:00",
+    "2026-10-23T02:00:00-04:00",
+    "2026-10-26T02:00:00-04:00",
+    "2026-10-29T02:00:00-04:00",
+    "2026-11-01T02:00:00-04:00",
+    "2026-11-04T02:00:00-04:00"
+   ]
+  },
+  {
+   "fn": "schedule",
+   "name": "weekdays",
+   "now": "2026-10-19T12:00:00",
+   "payload": {
+    "name": "Nightly",
+    "studyRoot": "/studies/xyz101",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2026-10-20",
+     "endDate": "2026-12-31",
+     "weekdaysOnly": true
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "summaryText": "Runs every weekday at 2:00 AM. Starts on October 20 to December 31, 2026.",
+   "recurrence": {
+    "type": "daily",
+    "interval": 1,
+    "weekdaysOnly": true,
+    "daysOfWeek": [],
+    "dayOfMonth": 1,
+    "time": "02:00",
+    "startDate": "2026-10-20",
+    "endDate": "2026-12-31",
+    "timezone": "<tz>"
+   },
+   "nextRunAt": "2026-10-20T02:00:00-04:00",
+   "fires": [
+    "2026-10-20T02:00:00-04:00",
+    "2026-10-21T02:00:00-04:00",
+    "2026-10-22T02:00:00-04:00",
+    "2026-10-23T02:00:00-04:00",
+    "2026-10-26T02:00:00-04:00",
+    "2026-10-27T02:00:00-04:00"
+   ]
+  },
+  {
+   "fn": "schedule",
+   "name": "daily dst",
+   "now": "2026-10-19T12:00:00",
+   "payload": {
+    "name": "Nightly",
+    "studyRoot": "/studies/xyz101",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:30",
+     "startDate": "2026-10-30",
+     "endDate": "2026-11-05"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "summaryText": "Runs every day at 2:30 AM. Starts on October 30 to November 5, 2026.",
+   "recurrence": {
+    "type": "daily",
+    "interval": 1,
+    "weekdaysOnly": false,
+    "daysOfWeek": [],
+    "dayOfMonth": 1,
+    "time": "02:30",
+    "startDate": "2026-10-30",
+    "endDate": "2026-11-05",
+    "timezone": "<tz>"
+   },
+   "nextRunAt": "2026-10-30T02:30:00-04:00",
+   "fires": [
+    "2026-10-30T02:30:00-04:00",
+    "2026-10-31T02:30:00-04:00",
+    "2026-11-01T02:30:00-04:00",
+    "2026-11-02T02:30:00-04:00",
+    "2026-11-03T02:30:00-04:00",
+    "2026-11-04T02:30:00-04:00"
+   ]
+  },
+  {
+   "fn": "schedule",
+   "name": "short window",
+   "now": "2026-10-19T12:00:00",
+   "payload": {
+    "name": "Nightly",
+    "studyRoot": "/studies/xyz101",
+    "recurrence": {
+     "type": "daily",
+     "time": "02:00",
+     "startDate": "2026-10-20",
+     "endDate": "2026-10-22"
+    },
+    "selection": {
+     "mode": "classes",
+     "classes": [
+      "sdtm"
+     ]
+    }
+   },
+   "summaryText": "Runs every day at 2:00 AM. Starts on October 20 to October 22, 2026.",
+   "recurrence": {
+    "type": "daily",
+    "interval": 1,
+    "weekdaysOnly": false,
+    "daysOfWeek": [],
+    "dayOfMonth": 1,
+    "time": "02:00",
+    "startDate": "2026-10-20",
+    "endDate": "2026-10-22",
+    "timezone": "<tz>"
+   },
+   "nextRunAt": "2026-10-20T02:00:00-04:00",
+   "fires": [
+    "2026-10-20T02:00:00-04:00",
+    "2026-10-21T02:00:00-04:00",
+    "2026-10-22T02:00:00-04:00"
+   ]
+  }
+ ]
+}

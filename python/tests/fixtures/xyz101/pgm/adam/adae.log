@@ -1,0 +1,9 @@
+NOTE: Libref SDTM was successfully assigned as follows:
+      Engine:        V9
+      Physical Name: /studies/xyz101/data/sdtm
+NOTE: Libref ADAM was successfully assigned as follows:
+      Engine:        V9
+      Physical Name: /studies/xyz101/data/adam
+NOTE: Table ADAM.ADAE created, with 431 rows and 64 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds

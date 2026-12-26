@@ -1,0 +1,26 @@
+* text=auto
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.R text eol=lf
+*.r text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.yml text eol=lf
+
+*.png binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.rtf binary
+
+*.log text eol=lf
+r/tests/fixtures/sas_rtf_windows.log -text !eol
+python/tests/fixtures/sas_rtf_windows.log -text !eol

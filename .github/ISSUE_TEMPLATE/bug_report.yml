@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Batch Studio does not work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options: [R Shiny edition, Python edition, Both]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Batch Studio version
+      description: Shown in ⋯ → About.
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system, and R or Python version
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can, reproduce it with python/sample/ or tests/fixtures/sample_study and fake SAS. Do not attach real study data.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or error messages
+      render: text

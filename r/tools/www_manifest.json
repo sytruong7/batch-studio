@@ -1,0 +1,17 @@
+{
+  "css/batch-studio.css": "2877239fb829cc6cd8f9fd572e8fc847df7787896d782540f650a30758e4558f",
+  "css/theme.css": "1878c767321267789802eee287cddb323c2ae41dfbaa25034e16507b89c32376",
+  "favicon.svg": "952983564ee47f83f77dd94fc57dcbb507732325d578d81c679942aa85e58068",
+  "index.html": "281b3151b9d3aa0962302aa1d1af3ea7d7bc3035727afc9fd47ebbe7b9ab44b3",
+  "js/bs-app.js": "50ad18aa85d4738606f606ea2c0687297699c27faa136a6f849837535066a4f5",
+  "js/bs-export.js": "f0e60e00eac436f6cb5e824f302a791574ef8c80f7f1d9665c38f7a550a96c74",
+  "js/bs-graph.js": "6b880302a6adf95f57990ce96dd4ac3e86df78befb3325eda1f443ad030b67b7",
+  "js/bs-history.js": "98ba11eb6962a3bf57bbf2eb3d90bb02a9b5d7c662514e9eb20771cae234314a",
+  "js/bs-logview.js": "811039f38a7b1c94f36c3e2e7983d92cfbe6a560cfbc81076cda0949255cc37a",
+  "js/bs-pdf.js": "4f57e632f2354dc74b9fc71d690ff879f045b21f025cadcb55be39436f369455",
+  "js/bs-program.js": "d42ba29c8a699dc3efa0475b1f1f8acda2b39d403e82a6b777df12bb94131deb",
+  "js/bs-runlist.js": "ff13b59a822e58883b6a5ff3a42918f87fc0a0f89f41e463557793c1e8b40ae1",
+  "js/bs-schedule.js": "ce6f7f1a8eef2fe9f049cf72d6abea63a689d69bb847fd9da2b6801aceabf05b",
+  "js/bs-util.js": "b5bbf3c8379dadbb5a03e0035d95b4a071543c3305a696511a854f56d1268d75",
+  "js/bs-xlsx.js": "2523e6d044e5d99d651620d590c8ccdfa9d82c923887bca7d72ea25f9f426cf3"
+}

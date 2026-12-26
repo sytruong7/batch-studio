@@ -1,0 +1,2858 @@
+{
+  "case": "r-logs",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/pgm/t_ae.sas",
+      "text": "proc print data=sashelp.class; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/t_ae.log",
+      "text": "1                                    The SAS System\nNOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA.\n12         data work.a; set sashelp.class; run;\nERROR: Variable X is uninitialized.\n       continuation line one\n\nERROR 22-322: Syntax error, expecting one of the following: a name.\nWARNING: Unable to copy SASUSER registry to WORK registry.\nWARNING: The data set WORK.A may be incomplete.\n  \"WARNING: quoted in text\"\nNOTE: Variable Y is uninitialized.\nNOTE: Division by zero detected at line 3.\nNOTE: MERGE statement has more than one data set with repeats of BY values.\n%put ERROR: this is an echo;\nERROR: Insufficient authorization to access /x.\nERROR: Errors printed on pages 1,2.\n_ERROR_=1 _N_=3\nNOTE: Writing RTF Body file: /out/t_ae.rtf\nNOTE: Writing ODS PDF output to DISK: /out/t_ae.pdf\nNOTE: Writing TAGSETS.RTF Body file:\n      /out/long name.rtf\n      real time           0.05 seconds\nNOTE: The SAS System used:\n      real time           1:02.03\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nünïcödé NOTE: not a head\n  NOTE: indented head has 0 observations\ntail without newline"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/crlf.sas",
+      "text": "data a; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/crlf.log",
+      "text": "NOTE: a\r\nERROR: b\r\n  more\r\nplain\r\n"
+    },
+    {
+      "do": "biglog",
+      "path": "<root>/pgm/big.log",
+      "lines": 60010
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/big.sas",
+      "text": "data c; run;\n"
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "big.sas",
+            "path": "<root>/pgm/big.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "<root>/pgm/big.log",
+              "state": "stale",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 60,
+                "warnings": 77,
+                "notable": 51
+              },
+              "realTime": ""
+            },
+            "warnings": [
+              "log is older than the program; log evidence may be stale"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "crlf.sas",
+            "path": "<root>/pgm/crlf.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "<root>/pgm/crlf.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 1,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "tlf",
+            "classSource": "name",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "long name.rtf",
+                "key": "OUTPUT.long name.rtf",
+                "source": "log",
+                "line": 20
+              },
+              {
+                "label": "t_ae.rtf",
+                "key": "OUTPUT.t_ae.rtf",
+                "source": "log",
+                "line": 18
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/t_ae.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 3,
+                "warnings": 1,
+                "notable": 4
+              },
+              "realTime": "1:02.03"
+            },
+            "warnings": [],
+            "outputs": [
+              {
+                "kind": "rtf",
+                "path": "/out/t_ae.rtf"
+              },
+              {
+                "kind": "pdf",
+                "path": "/out/t_ae.pdf"
+              },
+              {
+                "kind": "rtf",
+                "path": "/out/long name.rtf"
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          "log is older than the program; log evidence may be stale"
+        ],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "log",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/t_ae.log"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/t_ae.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 28,
+        "counts": {
+          "errors": 4,
+          "warnings": 2,
+          "notes": 9,
+          "notable": 4
+        },
+        "actionable": {
+          "errors": 3,
+          "warnings": 1
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 4,
+            "text": "ERROR: Variable X is uninitialized.",
+            "code": null,
+            "continuation": [
+              "continuation line one"
+            ],
+            "context": [
+              3,
+              6
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 7,
+            "text": "ERROR 22-322: Syntax error, expecting one of the following: a name.",
+            "code": "22-322",
+            "continuation": [],
+            "context": [
+              3,
+              9
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 8,
+            "text": "WARNING: Unable to copy SASUSER registry to WORK registry.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              10
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "warning",
+            "line": 9,
+            "text": "WARNING: The data set WORK.A may be incomplete.",
+            "code": null,
+            "continuation": [
+              "\"WARNING: quoted in text\""
+            ],
+            "context": [
+              3,
+              11
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 11,
+            "text": "NOTE: Variable Y is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              11,
+              11
+            ]
+          },
+          {
+            "kind": "notable",
+            "line": 12,
+            "text": "NOTE: Division by zero detected at line 3.",
+            "criterion": "SAS-04",
+            "condition": "Division by zero",
+            "criteria": [
+              "SAS-04"
+            ],
+            "context": [
+              12,
+              12
+            ]
+          },
+          {
+            "kind": "notable",
+            "line": 13,
+            "text": "NOTE: MERGE statement has more than one data set with repeats of BY values.",
+            "criterion": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "criteria": [
+              "SAS-06",
+              "SAS-07"
+            ],
+            "context": [
+              13,
+              13
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 15,
+            "text": "ERROR: Insufficient authorization to access /x.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              17
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "error",
+            "line": 16,
+            "text": "ERROR: Errors printed on pages 1,2.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              18
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "notable",
+            "line": 27,
+            "text": "  NOTE: indented head has 0 observations",
+            "criterion": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "criteria": [
+              "SAS-14"
+            ],
+            "context": [
+              27,
+              27
+            ]
+          }
+        ],
+        "lines": [
+          {
+            "n": 1,
+            "t": "1                                    The SAS System",
+            "l": "plain"
+          },
+          {
+            "n": 2,
+            "t": "NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA.",
+            "l": "note"
+          },
+          {
+            "n": 3,
+            "t": "12         data work.a; set sashelp.class; run;",
+            "l": "plain"
+          },
+          {
+            "n": 4,
+            "t": "ERROR: Variable X is uninitialized.",
+            "l": "error"
+          },
+          {
+            "n": 5,
+            "t": "       continuation line one",
+            "l": "error"
+          },
+          {
+            "n": 6,
+            "t": "",
+            "l": "error"
+          },
+          {
+            "n": 7,
+            "t": "ERROR 22-322: Syntax error, expecting one of the following: a name.",
+            "l": "error"
+          },
+          {
+            "n": 8,
+            "t": "WARNING: Unable to copy SASUSER registry to WORK registry.",
+            "l": "warning"
+          },
+          {
+            "n": 9,
+            "t": "WARNING: The data set WORK.A may be incomplete.",
+            "l": "warning"
+          },
+          {
+            "n": 10,
+            "t": "  \"WARNING: quoted in text\"",
+            "l": "warning"
+          },
+          {
+            "n": 11,
+            "t": "NOTE: Variable Y is uninitialized.",
+            "l": "note_flagged",
+            "spans": [
+              [
+                20,
+                26,
+                "SAS-01"
+              ]
+            ]
+          },
+          {
+            "n": 12,
+            "t": "NOTE: Division by zero detected at line 3.",
+            "l": "note_flagged",
+            "spans": [
+              [
+                6,
+                22,
+                "SAS-04"
+              ]
+            ]
+          },
+          {
+            "n": 13,
+            "t": "NOTE: MERGE statement has more than one data set with repeats of BY values.",
+            "l": "note_flagged",
+            "spans": [
+              [
+                6,
+                21,
+                "SAS-06"
+              ],
+              [
+                26,
+                61,
+                "SAS-07"
+              ]
+            ]
+          },
+          {
+            "n": 14,
+            "t": "%put ERROR: this is an echo;",
+            "l": "plain"
+          },
+          {
+            "n": 15,
+            "t": "ERROR: Insufficient authorization to access /x.",
+            "l": "error"
+          },
+          {
+            "n": 16,
+            "t": "ERROR: Errors printed on pages 1,2.",
+            "l": "error"
+          },
+          {
+            "n": 17,
+            "t": "_ERROR_=1 _N_=3",
+            "l": "plain"
+          },
+          {
+            "n": 18,
+            "t": "NOTE: Writing RTF Body file: /out/t_ae.rtf",
+            "l": "note"
+          },
+          {
+            "n": 19,
+            "t": "NOTE: Writing ODS PDF output to DISK: /out/t_ae.pdf",
+            "l": "note"
+          },
+          {
+            "n": 20,
+            "t": "NOTE: Writing TAGSETS.RTF Body file:",
+            "l": "note"
+          },
+          {
+            "n": 21,
+            "t": "      /out/long name.rtf",
+            "l": "note"
+          },
+          {
+            "n": 22,
+            "t": "      real time           0.05 seconds",
+            "l": "note"
+          },
+          {
+            "n": 23,
+            "t": "NOTE: The SAS System used:",
+            "l": "note"
+          },
+          {
+            "n": 24,
+            "t": "      real time           1:02.03",
+            "l": "note"
+          },
+          {
+            "n": 25,
+            "t": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated, 50 more characters]",
+            "l": "plain",
+            "cut": true
+          },
+          {
+            "n": 26,
+            "t": "ünïcödé NOTE: not a head",
+            "l": "plain"
+          },
+          {
+            "n": 27,
+            "t": "  NOTE: indented head has 0 observations",
+            "l": "note_flagged",
+            "spans": [
+              [
+                22,
+                31,
+                "SAS-14"
+              ]
+            ]
+          },
+          {
+            "n": 28,
+            "t": "tail without newline",
+            "l": "plain"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            4,
+            7,
+            15,
+            16
+          ],
+          "warning": [
+            8,
+            9
+          ],
+          "note": [
+            2,
+            11,
+            12,
+            13,
+            18,
+            19,
+            20,
+            23,
+            27
+          ],
+          "notable": [
+            11,
+            12,
+            13,
+            27
+          ]
+        },
+        "truncated": true,
+        "truncationNote": "One or more log lines were truncated above 10,000 characters.",
+        "outputs": [
+          {
+            "kind": "rtf",
+            "path": "/out/t_ae.rtf",
+            "exists": false
+          },
+          {
+            "kind": "pdf",
+            "path": "/out/t_ae.pdf",
+            "exists": false
+          },
+          {
+            "kind": "rtf",
+            "path": "/out/long name.rtf",
+            "exists": false
+          }
+        ],
+        "realTime": "1:02.03",
+        "exempted": [
+          {
+            "line": 8,
+            "reason": "ignored: SASUSER registry warning"
+          },
+          {
+            "line": 14,
+            "reason": "%put ERROR: echo"
+          },
+          {
+            "line": 15,
+            "reason": "exempt: insufficient authorization"
+          },
+          {
+            "line": 16,
+            "reason": "ignored: errors printed on pages"
+          }
+        ],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 0
+      }
+    },
+    {
+      "name": "log tail",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/t_ae.log",
+        "tail": "4"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/t_ae.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 28,
+        "counts": {
+          "errors": 4,
+          "warnings": 2,
+          "notes": 9,
+          "notable": 4
+        },
+        "actionable": {
+          "errors": 3,
+          "warnings": 1
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 4,
+            "text": "ERROR: Variable X is uninitialized.",
+            "code": null,
+            "continuation": [
+              "continuation line one"
+            ],
+            "context": [
+              3,
+              6
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 7,
+            "text": "ERROR 22-322: Syntax error, expecting one of the following: a name.",
+            "code": "22-322",
+            "continuation": [],
+            "context": [
+              3,
+              9
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 8,
+            "text": "WARNING: Unable to copy SASUSER registry to WORK registry.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              10
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "warning",
+            "line": 9,
+            "text": "WARNING: The data set WORK.A may be incomplete.",
+            "code": null,
+            "continuation": [
+              "\"WARNING: quoted in text\""
+            ],
+            "context": [
+              3,
+              11
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 11,
+            "text": "NOTE: Variable Y is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              11,
+              11
+            ]
+          },
+          {
+            "kind": "notable",
+            "line": 12,
+            "text": "NOTE: Division by zero detected at line 3.",
+            "criterion": "SAS-04",
+            "condition": "Division by zero",
+            "criteria": [
+              "SAS-04"
+            ],
+            "context": [
+              12,
+              12
+            ]
+          },
+          {
+            "kind": "notable",
+            "line": 13,
+            "text": "NOTE: MERGE statement has more than one data set with repeats of BY values.",
+            "criterion": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "criteria": [
+              "SAS-06",
+              "SAS-07"
+            ],
+            "context": [
+              13,
+              13
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 15,
+            "text": "ERROR: Insufficient authorization to access /x.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              17
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "error",
+            "line": 16,
+            "text": "ERROR: Errors printed on pages 1,2.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              18
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "notable",
+            "line": 27,
+            "text": "  NOTE: indented head has 0 observations",
+            "criterion": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "criteria": [
+              "SAS-14"
+            ],
+            "context": [
+              27,
+              27
+            ]
+          }
+        ],
+        "lines": [
+          {
+            "n": 25,
+            "t": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated, 50 more characters]",
+            "l": "plain",
+            "cut": true
+          },
+          {
+            "n": 26,
+            "t": "ünïcödé NOTE: not a head",
+            "l": "plain"
+          },
+          {
+            "n": 27,
+            "t": "  NOTE: indented head has 0 observations",
+            "l": "note_flagged",
+            "spans": [
+              [
+                22,
+                31,
+                "SAS-14"
+              ]
+            ]
+          },
+          {
+            "n": 28,
+            "t": "tail without newline",
+            "l": "plain"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            4,
+            7,
+            15,
+            16
+          ],
+          "warning": [
+            8,
+            9
+          ],
+          "note": [
+            2,
+            11,
+            12,
+            13,
+            18,
+            19,
+            20,
+            23,
+            27
+          ],
+          "notable": [
+            11,
+            12,
+            13,
+            27
+          ]
+        },
+        "truncated": true,
+        "truncationNote": "One or more log lines were truncated above 10,000 characters.",
+        "outputs": [
+          {
+            "kind": "rtf",
+            "path": "/out/t_ae.rtf",
+            "exists": false
+          },
+          {
+            "kind": "pdf",
+            "path": "/out/t_ae.pdf",
+            "exists": false
+          },
+          {
+            "kind": "rtf",
+            "path": "/out/long name.rtf",
+            "exists": false
+          }
+        ],
+        "realTime": "1:02.03",
+        "exempted": [
+          {
+            "line": 8,
+            "reason": "ignored: SASUSER registry warning"
+          },
+          {
+            "line": 14,
+            "reason": "%put ERROR: echo"
+          },
+          {
+            "line": 15,
+            "reason": "exempt: insufficient authorization"
+          },
+          {
+            "line": 16,
+            "reason": "ignored: errors printed on pages"
+          }
+        ],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 4
+      }
+    },
+    {
+      "name": "log crlf",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/crlf.log"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/crlf.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 4,
+        "counts": {
+          "errors": 1,
+          "warnings": 0,
+          "notes": 1,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 1,
+          "warnings": 0
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 2,
+            "text": "ERROR: b",
+            "code": null,
+            "continuation": [
+              "more"
+            ],
+            "context": [
+              1,
+              4
+            ],
+            "actionable": true
+          }
+        ],
+        "lines": [
+          {
+            "n": 1,
+            "t": "NOTE: a",
+            "l": "note"
+          },
+          {
+            "n": 2,
+            "t": "ERROR: b",
+            "l": "error"
+          },
+          {
+            "n": 3,
+            "t": "  more",
+            "l": "error"
+          },
+          {
+            "n": 4,
+            "t": "plain",
+            "l": "plain"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            2
+          ],
+          "warning": [],
+          "note": [
+            1
+          ],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "",
+        "exempted": [],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 0
+      }
+    },
+    {
+      "name": "log big",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/big.log"
+      },
+      "project": "log-summary",
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/big.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 60010,
+        "counts": {
+          "errors": 60,
+          "warnings": 77,
+          "notes": 1063,
+          "notable": 51
+        },
+        "actionable": {
+          "errors": 60,
+          "warnings": 77
+        },
+        "issues": [
+          {
+            "kind": "warning",
+            "line": 700,
+            "text": "WARNING: Synthetic warning 700.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              693,
+              702
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 900,
+            "text": "NOTE: Variable V900 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              900,
+              900
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 1000,
+            "text": "ERROR: Synthetic failure 1000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 1000"
+            ],
+            "context": [
+              994,
+              1002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 1400,
+            "text": "WARNING: Synthetic warning 1400.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              1393,
+              1402
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 1800,
+            "text": "NOTE: Variable V1800 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              1800,
+              1800
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 2000,
+            "text": "ERROR: Synthetic failure 2000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 2000"
+            ],
+            "context": [
+              1995,
+              2002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 2100,
+            "text": "WARNING: Synthetic warning 2100.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              2093,
+              2102
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 2700,
+            "text": "NOTE: Variable V2700 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              2700,
+              2700
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 2800,
+            "text": "WARNING: Synthetic warning 2800.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              2793,
+              2802
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 3000,
+            "text": "ERROR: Synthetic failure 3000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 3000"
+            ],
+            "context": [
+              2996,
+              3002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 3500,
+            "text": "WARNING: Synthetic warning 3500.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3493,
+              3502
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 3600,
+            "text": "NOTE: Variable V3600 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              3600,
+              3600
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 4000,
+            "text": "ERROR: Synthetic failure 4000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 4000"
+            ],
+            "context": [
+              3997,
+              4002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 4200,
+            "text": "WARNING: Synthetic warning 4200.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              4193,
+              4202
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 4500,
+            "text": "NOTE: Variable V4500 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              4500,
+              4500
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 4900,
+            "text": "WARNING: Synthetic warning 4900.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              4893,
+              4902
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 5000,
+            "text": "ERROR: Synthetic failure 5000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 5000"
+            ],
+            "context": [
+              4998,
+              5002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 5400,
+            "text": "NOTE: Variable V5400 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              5400,
+              5400
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 5600,
+            "text": "WARNING: Synthetic warning 5600.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              5593,
+              5602
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 6000,
+            "text": "ERROR: Synthetic failure 6000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 6000"
+            ],
+            "context": [
+              5999,
+              6002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 6300,
+            "text": "WARNING: Synthetic warning 6300.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              6293,
+              6302
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 7000,
+            "text": "ERROR: Synthetic failure 7000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 7000"
+            ],
+            "context": [
+              6993,
+              7002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 7200,
+            "text": "NOTE: Variable V7200 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              7200,
+              7200
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 7700,
+            "text": "WARNING: Synthetic warning 7700.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              7693,
+              7702
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 8000,
+            "text": "ERROR: Synthetic failure 8000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 8000"
+            ],
+            "context": [
+              7994,
+              8002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 8100,
+            "text": "NOTE: Variable V8100 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              8100,
+              8100
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 8400,
+            "text": "WARNING: Synthetic warning 8400.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              8393,
+              8402
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 9000,
+            "text": "ERROR: Synthetic failure 9000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 9000"
+            ],
+            "context": [
+              8995,
+              9002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 9100,
+            "text": "WARNING: Synthetic warning 9100.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              9093,
+              9102
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 9800,
+            "text": "WARNING: Synthetic warning 9800.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              9793,
+              9802
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 9900,
+            "text": "NOTE: Variable V9900 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              9900,
+              9900
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 10000,
+            "text": "ERROR: Synthetic failure 10000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 10000"
+            ],
+            "context": [
+              9996,
+              10002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 10500,
+            "text": "WARNING: Synthetic warning 10500.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              10493,
+              10502
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 10800,
+            "text": "NOTE: Variable V10800 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              10800,
+              10800
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 11000,
+            "text": "ERROR: Synthetic failure 11000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 11000"
+            ],
+            "context": [
+              10997,
+              11002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 11200,
+            "text": "WARNING: Synthetic warning 11200.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              11193,
+              11202
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 11700,
+            "text": "NOTE: Variable V11700 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              11700,
+              11700
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 11900,
+            "text": "WARNING: Synthetic warning 11900.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              11893,
+              11902
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 12000,
+            "text": "ERROR: Synthetic failure 12000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 12000"
+            ],
+            "context": [
+              11998,
+              12002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 12600,
+            "text": "WARNING: Synthetic warning 12600.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              12593,
+              12602
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 13000,
+            "text": "ERROR: Synthetic failure 13000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 13000"
+            ],
+            "context": [
+              12999,
+              13002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 13300,
+            "text": "WARNING: Synthetic warning 13300.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              13293,
+              13302
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 13500,
+            "text": "NOTE: Variable V13500 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              13500,
+              13500
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 14000,
+            "text": "ERROR: Synthetic failure 14000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 14000"
+            ],
+            "context": [
+              13993,
+              14002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 14400,
+            "text": "NOTE: Variable V14400 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              14400,
+              14400
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 14700,
+            "text": "WARNING: Synthetic warning 14700.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              14693,
+              14702
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 15000,
+            "text": "ERROR: Synthetic failure 15000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 15000"
+            ],
+            "context": [
+              14994,
+              15002
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 15300,
+            "text": "NOTE: Variable V15300 is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              15300,
+              15300
+            ]
+          },
+          {
+            "kind": "warning",
+            "line": 15400,
+            "text": "WARNING: Synthetic warning 15400.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              15393,
+              15402
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 16000,
+            "text": "ERROR: Synthetic failure 16000.",
+            "code": null,
+            "continuation": [
+              "continuation of error 16000"
+            ],
+            "context": [
+              15995,
+              16002
+            ],
+            "actionable": true
+          }
+        ],
+        "lines": [
+          {
+            "n": 1,
+            "t": "line 1 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 2,
+            "t": "line 2 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 3,
+            "t": "line 3 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 4,
+            "t": "line 4 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 5,
+            "t": "line 5 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 60006,
+            "t": "line 60006 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 60007,
+            "t": "line 60007 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 60008,
+            "t": "line 60008 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 60009,
+            "t": "line 60009 plain text",
+            "l": "plain"
+          },
+          {
+            "n": 60010,
+            "t": "line 60010 plain text",
+            "l": "plain"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            1000,
+            2000,
+            3000,
+            4000,
+            5000,
+            6000,
+            7000,
+            8000,
+            9000,
+            10000,
+            11000,
+            12000,
+            13000,
+            14000,
+            15000,
+            16000,
+            17000,
+            18000,
+            19000,
+            20000,
+            21000,
+            22000,
+            23000,
+            24000,
+            25000,
+            26000,
+            27000,
+            28000,
+            29000,
+            30000,
+            31000,
+            32000,
+            33000,
+            34000,
+            35000,
+            36000,
+            37000,
+            38000,
+            39000,
+            40000,
+            41000,
+            42000,
+            43000,
+            44000,
+            45000,
+            46000,
+            47000,
+            48000,
+            49000,
+            50000
+          ],
+          "warning": [
+            700,
+            1400,
+            2100,
+            2800,
+            3500,
+            4200,
+            4900,
+            5600,
+            6300,
+            7700,
+            8400,
+            9100,
+            9800,
+            10500,
+            11200,
+            11900,
+            12600,
+            13300,
+            14700,
+            15400,
+            16100,
+            16800,
+            17500,
+            18200,
+            18900,
+            19600,
+            20300,
+            21700,
+            22400,
+            23100,
+            23800,
+            24500,
+            25200,
+            25900,
+            26600,
+            27300,
+            28700,
+            29400,
+            30100,
+            30800,
+            31500,
+            32200,
+            32900,
+            33600,
+            34300,
+            35700,
+            36400,
+            37100,
+            37800,
+            38500
+          ],
+          "note": [
+            50,
+            100,
+            150,
+            200,
+            250,
+            300,
+            350,
+            400,
+            450,
+            500,
+            550,
+            600,
+            650,
+            750,
+            800,
+            850,
+            900,
+            950,
+            1050,
+            1100,
+            1150,
+            1200,
+            1250,
+            1300,
+            1350,
+            1450,
+            1500,
+            1550,
+            1600,
+            1650,
+            1700,
+            1750,
+            1800,
+            1850,
+            1900,
+            1950,
+            2050,
+            2150,
+            2200,
+            2250,
+            2300,
+            2350,
+            2400,
+            2450,
+            2500,
+            2550,
+            2600,
+            2650,
+            2700,
+            2750
+          ],
+          "notable": [
+            900,
+            1800,
+            2700,
+            3600,
+            4500,
+            5400,
+            7200,
+            8100,
+            9900,
+            10800,
+            11700,
+            13500,
+            14400,
+            15300,
+            16200,
+            17100,
+            19800,
+            20700,
+            21600,
+            22500,
+            23400,
+            24300,
+            26100,
+            27900,
+            28800,
+            29700,
+            30600,
+            32400,
+            33300,
+            34200,
+            35100,
+            36900,
+            38700,
+            39600,
+            40500,
+            41400,
+            42300,
+            43200,
+            45900,
+            46800,
+            47700,
+            48600,
+            49500,
+            51300,
+            52200,
+            53100,
+            54900,
+            55800,
+            57600,
+            58500
+          ]
+        },
+        "truncated": true,
+        "truncationNote": "Displayed the first 25,000 and last 25,000 lines; 10,010 middle lines are omitted.",
+        "outputs": [],
+        "realTime": "",
+        "exempted": [],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 0
+      }
+    },
+    {
+      "do": "append",
+      "path": "<root>/pgm/t_ae.log",
+      "text": "\n  appended continuation\nERROR: appended\n"
+    },
+    {
+      "name": "log appended",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/t_ae.log"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/t_ae.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 30,
+        "counts": {
+          "errors": 5,
+          "warnings": 2,
+          "notes": 9,
+          "notable": 4
+        },
+        "actionable": {
+          "errors": 4,
+          "warnings": 1
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 4,
+            "text": "ERROR: Variable X is uninitialized.",
+            "code": null,
+            "continuation": [
+              "continuation line one"
+            ],
+            "context": [
+              3,
+              6
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "error",
+            "line": 7,
+            "text": "ERROR 22-322: Syntax error, expecting one of the following: a name.",
+            "code": "22-322",
+            "continuation": [],
+            "context": [
+              3,
+              9
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "warning",
+            "line": 8,
+            "text": "WARNING: Unable to copy SASUSER registry to WORK registry.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              10
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "warning",
+            "line": 9,
+            "text": "WARNING: The data set WORK.A may be incomplete.",
+            "code": null,
+            "continuation": [
+              "\"WARNING: quoted in text\""
+            ],
+            "context": [
+              3,
+              11
+            ],
+            "actionable": true
+          },
+          {
+            "kind": "notable",
+            "line": 11,
+            "text": "NOTE: Variable Y is uninitialized.",
+            "criterion": "SAS-01",
+            "condition": "Uninitialized variable",
+            "criteria": [
+              "SAS-01"
+            ],
+            "context": [
+              11,
+              11
+            ]
+          },
+          {
+            "kind": "notable",
+            "line": 12,
+            "text": "NOTE: Division by zero detected at line 3.",
+            "criterion": "SAS-04",
+            "condition": "Division by zero",
+            "criteria": [
+              "SAS-04"
+            ],
+            "context": [
+              12,
+              12
+            ]
+          },
+          {
+            "kind": "notable",
+            "line": 13,
+            "text": "NOTE: MERGE statement has more than one data set with repeats of BY values.",
+            "criterion": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "criteria": [
+              "SAS-06",
+              "SAS-07"
+            ],
+            "context": [
+              13,
+              13
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 15,
+            "text": "ERROR: Insufficient authorization to access /x.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              17
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "error",
+            "line": 16,
+            "text": "ERROR: Errors printed on pages 1,2.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              18
+            ],
+            "actionable": false
+          },
+          {
+            "kind": "notable",
+            "line": 27,
+            "text": "  NOTE: indented head has 0 observations",
+            "criterion": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "criteria": [
+              "SAS-14"
+            ],
+            "context": [
+              27,
+              27
+            ]
+          },
+          {
+            "kind": "error",
+            "line": 30,
+            "text": "ERROR: appended",
+            "code": null,
+            "continuation": [],
+            "context": [
+              3,
+              30
+            ],
+            "actionable": true
+          }
+        ],
+        "lines": [
+          {
+            "n": 1,
+            "t": "1                                    The SAS System",
+            "l": "plain"
+          },
+          {
+            "n": 2,
+            "t": "NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA.",
+            "l": "note"
+          },
+          {
+            "n": 3,
+            "t": "12         data work.a; set sashelp.class; run;",
+            "l": "plain"
+          },
+          {
+            "n": 4,
+            "t": "ERROR: Variable X is uninitialized.",
+            "l": "error"
+          },
+          {
+            "n": 5,
+            "t": "       continuation line one",
+            "l": "error"
+          },
+          {
+            "n": 6,
+            "t": "",
+            "l": "error"
+          },
+          {
+            "n": 7,
+            "t": "ERROR 22-322: Syntax error, expecting one of the following: a name.",
+            "l": "error"
+          },
+          {
+            "n": 8,
+            "t": "WARNING: Unable to copy SASUSER registry to WORK registry.",
+            "l": "warning"
+          },
+          {
+            "n": 9,
+            "t": "WARNING: The data set WORK.A may be incomplete.",
+            "l": "warning"
+          },
+          {
+            "n": 10,
+            "t": "  \"WARNING: quoted in text\"",
+            "l": "warning"
+          },
+          {
+            "n": 11,
+            "t": "NOTE: Variable Y is uninitialized.",
+            "l": "note_flagged",
+            "spans": [
+              [
+                20,
+                26,
+                "SAS-01"
+              ]
+            ]
+          },
+          {
+            "n": 12,
+            "t": "NOTE: Division by zero detected at line 3.",
+            "l": "note_flagged",
+            "spans": [
+              [
+                6,
+                22,
+                "SAS-04"
+              ]
+            ]
+          },
+          {
+            "n": 13,
+            "t": "NOTE: MERGE statement has more than one data set with repeats of BY values.",
+            "l": "note_flagged",
+            "spans": [
+              [
+                6,
+                21,
+                "SAS-06"
+              ],
+              [
+                26,
+                61,
+                "SAS-07"
+              ]
+            ]
+          },
+          {
+            "n": 14,
+            "t": "%put ERROR: this is an echo;",
+            "l": "plain"
+          },
+          {
+            "n": 15,
+            "t": "ERROR: Insufficient authorization to access /x.",
+            "l": "error"
+          },
+          {
+            "n": 16,
+            "t": "ERROR: Errors printed on pages 1,2.",
+            "l": "error"
+          },
+          {
+            "n": 17,
+            "t": "_ERROR_=1 _N_=3",
+            "l": "plain"
+          },
+          {
+            "n": 18,
+            "t": "NOTE: Writing RTF Body file: /out/t_ae.rtf",
+            "l": "note"
+          },
+          {
+            "n": 19,
+            "t": "NOTE: Writing ODS PDF output to DISK: /out/t_ae.pdf",
+            "l": "note"
+          },
+          {
+            "n": 20,
+            "t": "NOTE: Writing TAGSETS.RTF Body file:",
+            "l": "note"
+          },
+          {
+            "n": 21,
+            "t": "      /out/long name.rtf",
+            "l": "note"
+          },
+          {
+            "n": 22,
+            "t": "      real time           0.05 seconds",
+            "l": "note"
+          },
+          {
+            "n": 23,
+            "t": "NOTE: The SAS System used:",
+            "l": "note"
+          },
+          {
+            "n": 24,
+            "t": "      real time           1:02.03",
+            "l": "note"
+          },
+          {
+            "n": 25,
+            "t": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated, 50 more characters]",
+            "l": "plain",
+            "cut": true
+          },
+          {
+            "n": 26,
+            "t": "ünïcödé NOTE: not a head",
+            "l": "plain"
+          },
+          {
+            "n": 27,
+            "t": "  NOTE: indented head has 0 observations",
+            "l": "note_flagged",
+            "spans": [
+              [
+                22,
+                31,
+                "SAS-14"
+              ]
+            ]
+          },
+          {
+            "n": 28,
+            "t": "tail without newline",
+            "l": "plain"
+          },
+          {
+            "n": 29,
+            "t": "  appended continuation",
+            "l": "plain"
+          },
+          {
+            "n": 30,
+            "t": "ERROR: appended",
+            "l": "error"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            4,
+            7,
+            15,
+            16,
+            30
+          ],
+          "warning": [
+            8,
+            9
+          ],
+          "note": [
+            2,
+            11,
+            12,
+            13,
+            18,
+            19,
+            20,
+            23,
+            27
+          ],
+          "notable": [
+            11,
+            12,
+            13,
+            27
+          ]
+        },
+        "truncated": true,
+        "truncationNote": "One or more log lines were truncated above 10,000 characters.",
+        "outputs": [
+          {
+            "kind": "rtf",
+            "path": "/out/t_ae.rtf",
+            "exists": false
+          },
+          {
+            "kind": "pdf",
+            "path": "/out/t_ae.pdf",
+            "exists": false
+          },
+          {
+            "kind": "rtf",
+            "path": "/out/long name.rtf",
+            "exists": false
+          }
+        ],
+        "realTime": "1:02.03",
+        "exempted": [
+          {
+            "line": 8,
+            "reason": "ignored: SASUSER registry warning"
+          },
+          {
+            "line": 14,
+            "reason": "%put ERROR: echo"
+          },
+          {
+            "line": 15,
+            "reason": "exempt: insufficient authorization"
+          },
+          {
+            "line": 16,
+            "reason": "ignored: errors printed on pages"
+          }
+        ],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 0
+      }
+    },
+    {
+      "name": "scan again",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "big.sas",
+            "path": "<root>/pgm/big.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "<root>/pgm/big.log",
+              "state": "stale",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 60,
+                "warnings": 77,
+                "notable": 51
+              },
+              "realTime": ""
+            },
+            "warnings": [
+              "log is older than the program; log evidence may be stale"
+            ],
+            "outputs": []
+          },
+          {
+            "name": "crlf.sas",
+            "path": "<root>/pgm/crlf.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "<root>/pgm/crlf.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 1,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "tlf",
+            "classSource": "name",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [
+              {
+                "label": "long name.rtf",
+                "key": "OUTPUT.long name.rtf",
+                "source": "log",
+                "line": 20
+              },
+              {
+                "label": "t_ae.rtf",
+                "key": "OUTPUT.t_ae.rtf",
+                "source": "log",
+                "line": 18
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/t_ae.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 4,
+                "warnings": 1,
+                "notable": 4
+              },
+              "realTime": "1:02.03"
+            },
+            "warnings": [],
+            "outputs": [
+              {
+                "kind": "rtf",
+                "path": "/out/t_ae.rtf"
+              },
+              {
+                "kind": "pdf",
+                "path": "/out/t_ae.pdf"
+              },
+              {
+                "kind": "rtf",
+                "path": "/out/long name.rtf"
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          "log is older than the program; log evidence may be stale"
+        ],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    }
+  ]
+}

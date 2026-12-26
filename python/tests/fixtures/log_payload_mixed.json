@@ -1,0 +1,319 @@
+{
+ "found": true,
+ "logPath": "mixed.log",
+ "modifiedAt": "2026-10-16T15:05:27.641108-04:00",
+ "lineCount": 25,
+ "counts": {
+  "errors": 1,
+  "warnings": 2,
+  "notes": 5,
+  "notable": 1
+ },
+ "actionable": {
+  "errors": 2,
+  "warnings": 1
+ },
+ "issues": [
+  {
+   "kind": "warning",
+   "line": 4,
+   "text": "WARNING: Unable to copy SASUSER registry to WORK registry. Because of this, you will not see registry customizations during this",
+   "code": null,
+   "continuation": [
+    "session."
+   ],
+   "context": [
+    1,
+    6
+   ],
+   "actionable": false
+  },
+  {
+   "kind": "notable",
+   "line": 16,
+   "text": "NOTE: Variable X is uninitialized.",
+   "criterion": "SAS-01",
+   "condition": "Uninitialized variable",
+   "criteria": [
+    "SAS-01"
+   ],
+   "context": [
+    16,
+    16
+   ]
+  },
+  {
+   "kind": "error",
+   "line": 17,
+   "text": "ERROR: Variable TRT01A not found.",
+   "code": null,
+   "continuation": [
+    "The variable may be misspelled",
+    "or not on the input data set."
+   ],
+   "context": [
+    10,
+    19
+   ],
+   "actionable": true
+  },
+  {
+   "kind": "warning",
+   "line": 20,
+   "text": "WARNING: The variable AGEU in the DROP, KEEP, or RENAME list has never been referenced.",
+   "code": null,
+   "continuation": [],
+   "context": [
+    10,
+    22
+   ],
+   "actionable": true
+  }
+ ],
+ "lines": [
+  {
+   "n": 1,
+   "t": "1                                                          The SAS System                       08:01 Friday, October 16, 2026",
+   "l": "sas_system"
+  },
+  {
+   "n": 2,
+   "t": "",
+   "l": "plain"
+  },
+  {
+   "n": 3,
+   "t": "NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA.",
+   "l": "note"
+  },
+  {
+   "n": 4,
+   "t": "WARNING: Unable to copy SASUSER registry to WORK registry. Because of this, you will not see registry customizations during this",
+   "l": "warning"
+  },
+  {
+   "n": 5,
+   "t": "         session.",
+   "l": "warning"
+  },
+  {
+   "n": 6,
+   "t": "1          libname adam \"/studies/xyz101/data/adam\";",
+   "l": "plain"
+  },
+  {
+   "n": 7,
+   "t": "NOTE: Libref ADAM was successfully assigned as follows:",
+   "l": "note"
+  },
+  {
+   "n": 8,
+   "t": "      Engine:        V9",
+   "l": "note"
+  },
+  {
+   "n": 9,
+   "t": "      Physical Name: /studies/xyz101/data/adam",
+   "l": "note"
+  },
+  {
+   "n": 10,
+   "t": "2          data adam.adsl;",
+   "l": "plain"
+  },
+  {
+   "n": 11,
+   "t": "3            merge sdtm.dm(in=a) sdtm.ex;",
+   "l": "plain"
+  },
+  {
+   "n": 12,
+   "t": "4            by usubjid;",
+   "l": "plain"
+  },
+  {
+   "n": 13,
+   "t": "5            trtsdt = put(exstdtc, 8.);",
+   "l": "plain"
+  },
+  {
+   "n": 14,
+   "t": "6          run;",
+   "l": "plain"
+  },
+  {
+   "n": 15,
+   "t": "",
+   "l": "plain"
+  },
+  {
+   "n": 16,
+   "t": "NOTE: Variable X is uninitialized.",
+   "l": "note_flagged",
+   "spans": [
+    [
+     20,
+     26,
+     "SAS-01"
+    ]
+   ]
+  },
+  {
+   "n": 17,
+   "t": "ERROR: Variable TRT01A not found.",
+   "l": "error"
+  },
+  {
+   "n": 18,
+   "t": "       The variable may be misspelled",
+   "l": "error"
+  },
+  {
+   "n": 19,
+   "t": "       or not on the input data set.",
+   "l": "error"
+  },
+  {
+   "n": 20,
+   "t": "WARNING: The variable AGEU in the DROP, KEEP, or RENAME list has never been referenced.",
+   "l": "warning"
+  },
+  {
+   "n": 21,
+   "t": "a=1 _ERROR_=1 _N_=1",
+   "l": "plain"
+  },
+  {
+   "n": 22,
+   "t": "NOTE: The SAS System stopped processing this step because of errors.",
+   "l": "note"
+  },
+  {
+   "n": 23,
+   "t": "NOTE: DATA statement used (Total process time):",
+   "l": "note"
+  },
+  {
+   "n": 24,
+   "t": "      real time           0.04 seconds",
+   "l": "note"
+  },
+  {
+   "n": 25,
+   "t": "      cpu time            0.01 seconds",
+   "l": "note"
+  }
+ ],
+ "lineNumbers": {
+  "error": [
+   17
+  ],
+  "warning": [
+   4,
+   20
+  ],
+  "note": [
+   3,
+   7,
+   16,
+   22,
+   23
+  ],
+  "notable": [
+   16
+  ]
+ },
+ "truncated": false,
+ "truncationNote": "",
+ "outputs": [],
+ "realTime": "0.04 seconds",
+ "exempted": [
+  {
+   "line": 4,
+   "reason": "ignored: SASUSER registry warning"
+  }
+ ],
+ "notableCriteria": [
+  {
+   "criterionId": "SAS-01",
+   "condition": "Uninitialized variable",
+   "pattern": "uninit"
+  },
+  {
+   "criterionId": "SAS-02",
+   "condition": "Invalid argument",
+   "pattern": "invalid"
+  },
+  {
+   "criterionId": "SAS-03",
+   "condition": "Mathematical operation failure",
+   "pattern": "mathematical operations could not"
+  },
+  {
+   "criterionId": "SAS-04",
+   "condition": "Division by zero",
+   "pattern": "division by zero"
+  },
+  {
+   "criterionId": "SAS-05",
+   "condition": "Type conversion",
+   "pattern": "values have been converted to"
+  },
+  {
+   "criterionId": "SAS-06",
+   "condition": "Merge repeat BY values",
+   "pattern": "merge statement"
+  },
+  {
+   "criterionId": "SAS-07",
+   "condition": "Merge repeat BY values",
+   "pattern": "more than one data set with repeats"
+  },
+  {
+   "criterionId": "SAS-08",
+   "condition": "Duplicate key deletion",
+   "pattern": "observations with duplicate key values were deleted"
+  },
+  {
+   "criterionId": "SAS-09",
+   "condition": "Unresolved symbolic reference",
+   "pattern": "not resolved"
+  },
+  {
+   "criterionId": "SAS-10",
+   "condition": "Precision loss on conversion",
+   "pattern": "will be lost"
+  },
+  {
+   "criterionId": "SAS-11",
+   "condition": "Truncated record",
+   "pattern": "truncated"
+  },
+  {
+   "criterionId": "SAS-12",
+   "condition": "Lost card in input",
+   "pattern": "lost card"
+  },
+  {
+   "criterionId": "SAS-13",
+   "condition": "Past end of line",
+   "pattern": "past the end of the line"
+  },
+  {
+   "criterionId": "SAS-14",
+   "condition": "Empty dataset \u2014 zero observations",
+   "pattern": "has 0 obs"
+  },
+  {
+   "criterionId": "SAS-15",
+   "condition": "Empty dataset",
+   "pattern": "is empty"
+  },
+  {
+   "criterionId": "SAS-16",
+   "condition": "No observations",
+   "pattern": "no observ"
+  }
+ ],
+ "tail": 0
+}

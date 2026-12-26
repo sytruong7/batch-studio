@@ -1,0 +1,190 @@
+{
+ "case": "r-language-r",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/prog/raw.R",
+   "text": "source_file <- \"raw.csv\"\nx <- read.csv(file = source_file)\nsaveRDS(x, \"dm.rds\")\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/prog/raw.csv",
+   "text": "a,b\n1,2\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/prog/adsl.R",
+   "text": "# reads dm\ndm <- readRDS(\"dm.rds\") # comment \"x.csv\"\nwrite.csv(dm, \"adsl.csv\", row.names = FALSE)\ncat(\"done\\n\")\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/prog/fail.R",
+   "text": "x <- readRDS(\"adsl.rds\")\nstop(\"boom\")\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/prog/warn.R",
+   "text": "warning(\"careful\")\nwriteLines(\"x\", \"out.txt\")\n"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_R_CMD",
+   "value": "<rscript>"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_PYTHON_CMD",
+   "value": "<python>"
+  },
+  {
+   "name": "scan as sas",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "language set",
+   "method": "POST",
+   "path": "/api/config/language",
+   "body": {
+    "language": "r"
+   },
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "plan",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "program",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/prog/adsl.R"
+   }
+  },
+  {
+   "name": "export",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "raw.R",
+     "adsl.R",
+     "fail.R",
+     "warn.R"
+    ],
+    "os": "linux"
+   },
+   "fullText": true
+  },
+  {
+   "name": "export windows",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "raw.R",
+     "adsl.R",
+     "fail.R",
+     "warn.R"
+    ],
+    "os": "windows"
+   },
+   "fullText": true
+  },
+  {
+   "name": "export no trace",
+   "method": "POST",
+   "path": "/api/export/script",
+   "body": {
+    "root": "<root>",
+    "order": [
+     "raw.R"
+    ],
+    "os": "linux",
+    "options": {
+     "rOptions": "--vanilla",
+     "pythonOptions": "-I"
+    }
+   },
+   "fullText": true
+  },
+  {
+   "name": "run",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "raw.R",
+     "adsl.R",
+     "fail.R",
+     "warn.R"
+    ]
+   }
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "name": "record",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>",
+   "project": "drop:command"
+  },
+  {
+   "name": "scan after",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "log ok",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/prog/adsl.log"
+   },
+   "project": "drop:lines"
+  },
+  {
+   "name": "log fail",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/prog/fail.log"
+   },
+   "project": "drop:lines"
+  },
+  {
+   "name": "run list",
+   "method": "GET",
+   "path": "/api/runs",
+   "query": {
+    "root": "<root>"
+   }
+  }
+ ]
+}

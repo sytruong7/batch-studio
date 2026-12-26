@@ -1,0 +1,635 @@
+{
+  "case": "r-scripts",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/pgm/setup.sas",
+      "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ts.sas",
+      "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/dm.sas",
+      "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ex.sas",
+      "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ae.sas",
+      "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adae.sas",
+      "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adtte.sas",
+      "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/t_ae.sas",
+      "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/l_ae.sas",
+      "text": "proc print data=adam.adae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/p%ct.sas",
+      "text": "data work.pct; x=1; run;\n"
+    },
+    {
+      "do": "env",
+      "name": "BATCH_STUDIO_SAS_CMD",
+      "value": "sas"
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "OCCDS-AE",
+            "domainRank": [
+              6,
+              32,
+              0
+            ],
+            "wave": 2,
+            "reads": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "BDS-TTE",
+            "domainRank": [
+              2,
+              19,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADTTE",
+                "key": "<data>/adam/adtte",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.ADVERSE",
+                "key": "<data>/raw/adverse",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Special-Purpose",
+            "domainRank": [
+              1,
+              7,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DEMOG",
+                "key": "<data>/raw/demog",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "RAW.RAND",
+                "key": "<data>/raw/rand",
+                "source": "source",
+                "line": 4
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Interventions",
+            "domainRank": [
+              2,
+              14,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DOSING",
+                "key": "<data>/raw/dosing",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Trial Design",
+            "domainRank": [
+              0,
+              5,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.PROTOCOL",
+                "key": "<data>/raw/protocol",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.TS",
+                "key": "<data>/sdtm/ts",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "p%ct.sas",
+            "path": "<root>/pgm/tlf/p%ct.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "AD.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "export linux",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas",
+          "p%ct.sas"
+        ],
+        "os": "linux"
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "#!/bin/sh\nset -u\n# Batch Studio run script for <root>\n# Generated <ts> - programs run in dependency order\n# PROGRAM: ts.sas\n# PROGRAM: dm.sas\n# PROGRAM: ex.sas\n# PROGRAM: ae.sas\n# PROGRAM: adsl.sas\n# PROGRAM: adae.sas\n# PROGRAM: adtte.sas\n# PROGRAM: l_ae.sas\n# PROGRAM: t_ae.sas\n# PROGRAM: p%ct.sas\n\nmkdir -p <root>/.batchstudio\nbs_progress=<root>/.batchstudio/progress.log\nbs_finished=0\nprintf '%s|run-start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' '' '' >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" ts.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/sdtm && sas -sysin <root>/pgm/sdtm/ts.sas -log <root>/pgm/sdtm/ts.log -print <root>/pgm/sdtm/ts.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" ts.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" dm.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/sdtm && sas -sysin <root>/pgm/sdtm/dm.sas -log <root>/pgm/sdtm/dm.log -print <root>/pgm/sdtm/dm.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" dm.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" ex.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/sdtm && sas -sysin <root>/pgm/sdtm/ex.sas -log <root>/pgm/sdtm/ex.log -print <root>/pgm/sdtm/ex.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" ex.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" ae.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/sdtm && sas -sysin <root>/pgm/sdtm/ae.sas -log <root>/pgm/sdtm/ae.log -print <root>/pgm/sdtm/ae.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" ae.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adsl.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/adam && sas -sysin <root>/pgm/adam/adsl.sas -log <root>/pgm/adam/adsl.log -print <root>/pgm/adam/adsl.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adsl.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adae.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/adam && sas -sysin <root>/pgm/adam/adae.sas -log <root>/pgm/adam/adae.log -print <root>/pgm/adam/adae.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adae.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adtte.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/adam && sas -sysin <root>/pgm/adam/adtte.sas -log <root>/pgm/adam/adtte.log -print <root>/pgm/adam/adtte.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adtte.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" l_ae.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/tlf && sas -sysin <root>/pgm/tlf/l_ae.sas -log <root>/pgm/tlf/l_ae.log -print <root>/pgm/tlf/l_ae.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" l_ae.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" t_ae.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/tlf && sas -sysin <root>/pgm/tlf/t_ae.sas -log <root>/pgm/tlf/t_ae.log -print <root>/pgm/tlf/t_ae.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" t_ae.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" p%25ct.sas Running '' >> \"$bs_progress\"\ncd <root>/pgm/tlf && sas -sysin <root>/pgm/tlf/p%ct.sas -log <root>/pgm/tlf/p%ct.log -print <root>/pgm/tlf/p%ct.lst -noterminal\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 2 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" p%25ct.sas \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|run-end|%s|10|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' finished '' >> \"$bs_progress\"\n"
+    },
+    {
+      "name": "export windows",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas",
+          "p%ct.sas"
+        ],
+        "os": "windows",
+        "options": {
+          "sasOptions": "-config 'my cfg.cfg'"
+        }
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "@echo off\nrem Batch Studio run script for <root>\nrem Generated <ts> - programs run in dependency order\nREM PROGRAM: ts.sas\nREM PROGRAM: dm.sas\nREM PROGRAM: ex.sas\nREM PROGRAM: ae.sas\nREM PROGRAM: adsl.sas\nREM PROGRAM: adae.sas\nREM PROGRAM: adtte.sas\nREM PROGRAM: l_ae.sas\nREM PROGRAM: t_ae.sas\nREM PROGRAM: p%%ct.sas\n\nif not exist \"<root>/.batchstudio\" mkdir \"<root>/.batchstudio\"\nset \"bs_progress=<root>/.batchstudio/progress.log\"\nset \"bs_finished=0\"\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|run-start^|%bs_finished%^|10^|^|^|^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|ts.sas^|Running^|^|^|\ncd /d \"<root>/pgm/sdtm\"\nsas -sysin <root>/pgm/sdtm/ts.sas -log <root>/pgm/sdtm/ts.log -print <root>/pgm/sdtm/ts.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|ts.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|dm.sas^|Running^|^|^|\ncd /d \"<root>/pgm/sdtm\"\nsas -sysin <root>/pgm/sdtm/dm.sas -log <root>/pgm/sdtm/dm.log -print <root>/pgm/sdtm/dm.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|dm.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|ex.sas^|Running^|^|^|\ncd /d \"<root>/pgm/sdtm\"\nsas -sysin <root>/pgm/sdtm/ex.sas -log <root>/pgm/sdtm/ex.log -print <root>/pgm/sdtm/ex.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|ex.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|ae.sas^|Running^|^|^|\ncd /d \"<root>/pgm/sdtm\"\nsas -sysin <root>/pgm/sdtm/ae.sas -log <root>/pgm/sdtm/ae.log -print <root>/pgm/sdtm/ae.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|ae.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|adsl.sas^|Running^|^|^|\ncd /d \"<root>/pgm/adam\"\nsas -sysin <root>/pgm/adam/adsl.sas -log <root>/pgm/adam/adsl.log -print <root>/pgm/adam/adsl.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|adsl.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|adae.sas^|Running^|^|^|\ncd /d \"<root>/pgm/adam\"\nsas -sysin <root>/pgm/adam/adae.sas -log <root>/pgm/adam/adae.log -print <root>/pgm/adam/adae.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|adae.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|adtte.sas^|Running^|^|^|\ncd /d \"<root>/pgm/adam\"\nsas -sysin <root>/pgm/adam/adtte.sas -log <root>/pgm/adam/adtte.log -print <root>/pgm/adam/adtte.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|adtte.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|l_ae.sas^|Running^|^|^|\ncd /d \"<root>/pgm/tlf\"\nsas -sysin <root>/pgm/tlf/l_ae.sas -log <root>/pgm/tlf/l_ae.log -print <root>/pgm/tlf/l_ae.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|l_ae.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|t_ae.sas^|Running^|^|^|\ncd /d \"<root>/pgm/tlf\"\nsas -sysin <root>/pgm/tlf/t_ae.sas -log <root>/pgm/tlf/t_ae.log -print <root>/pgm/tlf/t_ae.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|t_ae.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|10^|p%%25ct.sas^|Running^|^|^|\ncd /d \"<root>/pgm/tlf\"\nsas -sysin <root>/pgm/tlf/p%%ct.sas -log <root>/pgm/tlf/p%%ct.log -print <root>/pgm/tlf/p%%ct.lst -config \"my cfg.cfg\" -noterminal\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 2 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|10^|p%%25ct.sas^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|run-end^|%bs_finished%^|10^|^|finished^|^|^|\ngoto :eof\n\n:bs_timestamp\nfor /f \"delims=\" %%T in ('powershell -NoProfile -Command \"[DateTime]::UtcNow.ToString(\\\"o\\\")\"') do set \"bs_ts=%%T\"\nexit /b 0\n"
+    },
+    {
+      "name": "export empty",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [],
+        "os": "linux"
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "#!/bin/sh\nset -u\n# Batch Studio run script for <root>\n# Generated <ts> - programs run in dependency order\n\nmkdir -p <root>/.batchstudio\nbs_progress=<root>/.batchstudio/progress.log\nbs_finished=0\nprintf '%s|run-start|%s|0|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' '' '' >> \"$bs_progress\"\nprintf '%s|run-end|%s|0|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' finished '' >> \"$bs_progress\"\n"
+    },
+    {
+      "name": "read missing script",
+      "method": "GET",
+      "path": "/api/run-script",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "found": false
+      }
+    },
+    {
+      "name": "save script",
+      "method": "POST",
+      "path": "/api/run-script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas"
+        ]
+      },
+      "status": 200,
+      "json": {
+        "path": "<root>/batchsubmit.sh",
+        "name": "batchsubmit.sh",
+        "os": "linux",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas"
+        ]
+      }
+    },
+    {
+      "name": "read script",
+      "method": "GET",
+      "path": "/api/run-script",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "path": "<root>/batchsubmit.sh",
+        "name": "batchsubmit.sh",
+        "os": "linux",
+        "modifiedAt": "<ts>",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "do": "write",
+      "path": "<root>/batchsubmit.sh",
+      "text": "#!/bin/sh\n# PROGRAM: ts.sas\n# PROGRAM: gone.sas\n"
+    },
+    {
+      "name": "read edited script",
+      "method": "GET",
+      "path": "/api/run-script",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "path": "<root>/batchsubmit.sh",
+        "name": "batchsubmit.sh",
+        "os": "linux",
+        "modifiedAt": "<ts>",
+        "programs": [
+          "ts.sas",
+          "gone.sas"
+        ],
+        "missing": [
+          "gone.sas"
+        ]
+      }
+    },
+    {
+      "name": "export unscanned",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<tmp>/other",
+        "order": [],
+        "os": "linux"
+      },
+      "status": 403,
+      "json": {
+        "ok": false,
+        "error": "study root not scanned; POST /api/scan first"
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+ "case": "r-server-roots",
+ "tz": "America/New_York",
+ "config": {
+  "server_roots": "<tmp>/allowed",
+  "admins": "carol"
+ },
+ "steps": [
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/setup.sas",
+   "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/sdtm/dm.sas",
+   "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/adam/adtte.sas",
+   "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/allowed/xyz101/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<tmp>/outside/pgm/a.sas",
+   "text": "data a; run;\n"
+  },
+  {
+   "name": "whoami session",
+   "method": "GET",
+   "path": "/api/whoami",
+   "user": "alice",
+   "project": "drop:host"
+  },
+  {
+   "name": "whoami os",
+   "method": "GET",
+   "path": "/api/whoami",
+   "project": "drop:host,id,name"
+  },
+  {
+   "name": "browse default",
+   "method": "GET",
+   "path": "/api/browse"
+  },
+  {
+   "name": "browse inside",
+   "method": "GET",
+   "path": "/api/browse",
+   "query": {
+    "path": "<tmp>/allowed/xyz101"
+   }
+  },
+  {
+   "name": "browse outside",
+   "method": "GET",
+   "path": "/api/browse",
+   "query": {
+    "path": "<tmp>/outside"
+   }
+  },
+  {
+   "name": "scan outside",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<tmp>/outside"
+   }
+  },
+  {
+   "name": "scan inside",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<tmp>/allowed/xyz101"
+   }
+  },
+  {
+   "name": "settings by non-admin",
+   "method": "POST",
+   "path": "/api/config/settings",
+   "body": {
+    "maxWorkers": 3
+   },
+   "user": "bob"
+  },
+  {
+   "name": "language by non-admin",
+   "method": "POST",
+   "path": "/api/config/language",
+   "body": {
+    "language": "r"
+   },
+   "query": {
+    "root": "<tmp>/allowed/xyz101"
+   },
+   "user": "bob"
+  },
+  {
+   "name": "settings by admin",
+   "method": "POST",
+   "path": "/api/config/settings",
+   "body": {
+    "maxWorkers": 3
+   },
+   "user": "carol",
+   "project": "drop:rExecutable,rOptions,pythonExecutable,pythonOptions"
+  },
+  {
+   "name": "classes by non-admin",
+   "method": "POST",
+   "path": "/api/config/classes",
+   "body": {
+    "root": "<tmp>/allowed/xyz101",
+    "program": "ts.sas",
+    "class": "tlf"
+   },
+   "user": "bob"
+  }
+ ]
+}

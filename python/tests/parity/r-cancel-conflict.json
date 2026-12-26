@@ -1,0 +1,283 @@
+{
+  "case": "r-cancel-conflict",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/pgm/a.sas",
+      "text": "/* fake: sleep=6 */\ndata work.a; x=1; run;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/b.sas",
+      "text": "data work.b; set work.a; run;\n"
+    },
+    {
+      "do": "fake_sas"
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "a.sas",
+            "path": "<root>/pgm/a.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "b.sas",
+            "path": "<root>/pgm/b.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "start",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "a.sas",
+          "b.sas"
+        ]
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "sleep",
+      "seconds": 3
+    },
+    {
+      "name": "conflict",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "b.sas"
+        ]
+      },
+      "project": "drop:activeRunId",
+      "status": 409,
+      "json": {
+        "ok": false,
+        "error": "a run is already active for this study: <run>"
+      }
+    },
+    {
+      "name": "cancel",
+      "method": "POST",
+      "path": "/api/runs/<lastRun>/cancel",
+      "status": 200,
+      "json": {
+        "ok": true,
+        "status": "running"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "name": "record cancelled",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "a.sas",
+            "path": "<root>/pgm/a.sas",
+            "folder": "<root>/pgm",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Cancelled",
+            "exitCode": -15,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 1
+            },
+            "logPath": "<root>/pgm/a.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "cancelled",
+            "console": ""
+          },
+          {
+            "name": "b.sas",
+            "path": "<root>/pgm/b.sas",
+            "folder": "<root>/pgm",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/b.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "cancelled",
+            "console": ""
+          }
+        ],
+        "status": "cancelled",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 2,
+          "ran": 0,
+          "errors": 0,
+          "warnings": 0,
+          "skipped": 0,
+          "cancelled": 2,
+          "running": 0,
+          "finished": 2
+        }
+      }
+    },
+    {
+      "name": "cancel finished",
+      "method": "POST",
+      "path": "/api/runs/<lastRun>/cancel",
+      "status": 200,
+      "json": {
+        "ok": true,
+        "status": "cancelled"
+      }
+    },
+    {
+      "name": "list",
+      "method": "GET",
+      "path": "/api/runs",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "runs": [
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "cancelled",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 2,
+              "ran": 0,
+              "errors": 0,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 2,
+              "running": 0,
+              "finished": 2
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          }
+        ],
+        "active": null
+      }
+    }
+  ]
+}

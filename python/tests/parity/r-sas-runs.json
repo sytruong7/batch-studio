@@ -1,0 +1,3154 @@
+{
+  "case": "r-sas-runs",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/pgm/setup.sas",
+      "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ts.sas",
+      "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/dm.sas",
+      "text": "/* fake: error=1 */\n* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ex.sas",
+      "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ae.sas",
+      "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adae.sas",
+      "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adtte.sas",
+      "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/t_ae.sas",
+      "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/l_ae.sas",
+      "text": "proc print data=adam.adae;\nrun;\n"
+    },
+    {
+      "do": "fake_sas"
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>",
+        "name": "  Study\tXYZ 101  "
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "Study XYZ 101",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "OCCDS-AE",
+            "domainRank": [
+              6,
+              32,
+              0
+            ],
+            "wave": 2,
+            "reads": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "BDS-TTE",
+            "domainRank": [
+              2,
+              19,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADTTE",
+                "key": "<data>/adam/adtte",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.ADVERSE",
+                "key": "<data>/raw/adverse",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Special-Purpose",
+            "domainRank": [
+              1,
+              7,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DEMOG",
+                "key": "<data>/raw/demog",
+                "source": "source",
+                "line": 3
+              },
+              {
+                "label": "RAW.RAND",
+                "key": "<data>/raw/rand",
+                "source": "source",
+                "line": 5
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 4
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Interventions",
+            "domainRank": [
+              2,
+              14,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DOSING",
+                "key": "<data>/raw/dosing",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Trial Design",
+            "domainRank": [
+              0,
+              5,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.PROTOCOL",
+                "key": "<data>/raw/protocol",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.TS",
+                "key": "<data>/sdtm/ts",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "AD.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "studies",
+      "method": "GET",
+      "path": "/api/studies",
+      "status": 200,
+      "json": [
+        {
+          "root": "<root>",
+          "name": "Study XYZ 101",
+          "lastOpened": "<ts>"
+        }
+      ]
+    },
+    {
+      "name": "run skip dependents",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas"
+        ]
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "do": "sleep",
+      "seconds": 1.1
+    },
+    {
+      "name": "record skip dependents",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Trial Design",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/sdtm/ts.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ts.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Special-Purpose",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Error",
+            "exitCode": 2,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 1,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 9
+            },
+            "logPath": "<root>/pgm/sdtm/dm.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/dm.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Interventions",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/sdtm/ex.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ex.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Events",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 6
+            },
+            "logPath": "<root>/pgm/sdtm/ae.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ae.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "ADSL",
+            "wave": 1,
+            "dependsOn": [
+              "dm.sas",
+              "ex.sas"
+            ],
+            "status": "Skipped",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/adam/adsl.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "upstream failed: dm.sas",
+            "console": ""
+          },
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "OCCDS-AE",
+            "wave": 2,
+            "dependsOn": [
+              "ae.sas",
+              "adsl.sas"
+            ],
+            "status": "Skipped",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/adam/adae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "upstream failed: dm.sas",
+            "console": ""
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "BDS-TTE",
+            "wave": 3,
+            "dependsOn": [
+              "adsl.sas",
+              "adae.sas"
+            ],
+            "status": "Skipped",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/adam/adtte.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "upstream failed: dm.sas",
+            "console": ""
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "folder": "<root>/pgm/tlf",
+            "programModifiedAt": "<ts>",
+            "class": "tlf",
+            "group": "TLF",
+            "wave": 3,
+            "dependsOn": [
+              "adae.sas"
+            ],
+            "status": "Skipped",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/tlf/l_ae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "upstream failed: dm.sas",
+            "console": ""
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "folder": "<root>/pgm/tlf",
+            "programModifiedAt": "<ts>",
+            "class": "tlf",
+            "group": "TLF",
+            "wave": 3,
+            "dependsOn": [
+              "adae.sas"
+            ],
+            "status": "Skipped",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/tlf/t_ae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "upstream failed: dm.sas",
+            "console": ""
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 9,
+          "ran": 3,
+          "errors": 1,
+          "warnings": 0,
+          "skipped": 5,
+          "cancelled": 0,
+          "running": 0,
+          "finished": 9
+        }
+      }
+    },
+    {
+      "name": "progress all",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>/progress",
+      "query": {
+        "offset": "0"
+      },
+      "status": 200,
+      "json": {
+        "offset": 807,
+        "lines": [
+          "<ts>|run-start|0|9|||||",
+          "<ts>|start|0|9|ts.sas|Running||0|0",
+          "<ts>|end|1|9|ts.sas|Ran|0|0|0",
+          "<ts>|start|1|9|dm.sas|Running||0|0",
+          "<ts>|end|2|9|dm.sas|Error|2|1|0",
+          "<ts>|start|2|9|ex.sas|Running||0|0",
+          "<ts>|end|3|9|ex.sas|Ran|0|0|0",
+          "<ts>|start|3|9|ae.sas|Running||0|0",
+          "<ts>|end|4|9|ae.sas|Ran|0|0|0",
+          "<ts>|end|5|9|adsl.sas|Skipped||0|0",
+          "<ts>|end|6|9|adae.sas|Skipped||0|0",
+          "<ts>|end|7|9|adtte.sas|Skipped||0|0",
+          "<ts>|end|8|9|l_ae.sas|Skipped||0|0",
+          "<ts>|end|9|9|t_ae.sas|Skipped||0|0",
+          "<ts>|run-end|9|9||finished|||"
+        ],
+        "exists": true
+      }
+    },
+    {
+      "name": "progress bad offset",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>/progress",
+      "query": {
+        "offset": "-1"
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "offset must be a non-negative integer"
+      }
+    },
+    {
+      "name": "progress huge offset",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>/progress",
+      "query": {
+        "offset": "99999999999999999999"
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "offset is too large"
+      }
+    },
+    {
+      "name": "run stop",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas"
+        ],
+        "options": {
+          "failurePolicy": "stop"
+        }
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "do": "sleep",
+      "seconds": 1.1
+    },
+    {
+      "name": "record stop",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "stop",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Trial Design",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/sdtm/ts.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ts.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Special-Purpose",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Error",
+            "exitCode": 2,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 1,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 9
+            },
+            "logPath": "<root>/pgm/sdtm/dm.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/dm.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Interventions",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/sdtm/ex.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Events",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/sdtm/ae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "ADSL",
+            "wave": 1,
+            "dependsOn": [
+              "dm.sas",
+              "ex.sas"
+            ],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/adam/adsl.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          },
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "OCCDS-AE",
+            "wave": 2,
+            "dependsOn": [
+              "ae.sas",
+              "adsl.sas"
+            ],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/adam/adae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "BDS-TTE",
+            "wave": 3,
+            "dependsOn": [
+              "adsl.sas",
+              "adae.sas"
+            ],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/adam/adtte.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "folder": "<root>/pgm/tlf",
+            "programModifiedAt": "<ts>",
+            "class": "tlf",
+            "group": "TLF",
+            "wave": 3,
+            "dependsOn": [
+              "adae.sas"
+            ],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/tlf/l_ae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "folder": "<root>/pgm/tlf",
+            "programModifiedAt": "<ts>",
+            "class": "tlf",
+            "group": "TLF",
+            "wave": 3,
+            "dependsOn": [
+              "adae.sas"
+            ],
+            "status": "Cancelled",
+            "exitCode": null,
+            "startedAt": "",
+            "endedAt": "",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/pgm/tlf/t_ae.log",
+            "logUpdated": false,
+            "outputs": [],
+            "skipReason": "stopped after a failure",
+            "console": ""
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 9,
+          "ran": 1,
+          "errors": 1,
+          "warnings": 0,
+          "skipped": 0,
+          "cancelled": 7,
+          "running": 0,
+          "finished": 9
+        }
+      }
+    },
+    {
+      "name": "run continue waves",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas"
+        ],
+        "options": {
+          "failurePolicy": "continue",
+          "executionMode": "waves",
+          "maxWorkers": 3
+        }
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "do": "sleep",
+      "seconds": 1.1
+    },
+    {
+      "name": "record continue",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "waves",
+          "maxWorkers": 3,
+          "failurePolicy": "continue",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Trial Design",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/sdtm/ts.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ts.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Special-Purpose",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Error",
+            "exitCode": 2,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 1,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 9
+            },
+            "logPath": "<root>/pgm/sdtm/dm.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/dm.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Interventions",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/sdtm/ex.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ex.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Events",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 6
+            },
+            "logPath": "<root>/pgm/sdtm/ae.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ae.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "ADSL",
+            "wave": 1,
+            "dependsOn": [
+              "dm.sas",
+              "ex.sas"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/adam/adsl.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/adam/adsl.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "OCCDS-AE",
+            "wave": 2,
+            "dependsOn": [
+              "ae.sas",
+              "adsl.sas"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 8
+            },
+            "logPath": "<root>/pgm/adam/adae.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/adam/adae.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "BDS-TTE",
+            "wave": 3,
+            "dependsOn": [
+              "adsl.sas",
+              "adae.sas"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/adam/adtte.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/adam/adtte.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "folder": "<root>/pgm/tlf",
+            "programModifiedAt": "<ts>",
+            "class": "tlf",
+            "group": "TLF",
+            "wave": 3,
+            "dependsOn": [
+              "adae.sas"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 6
+            },
+            "logPath": "<root>/pgm/tlf/l_ae.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/tlf/l_ae.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "folder": "<root>/pgm/tlf",
+            "programModifiedAt": "<ts>",
+            "class": "tlf",
+            "group": "TLF",
+            "wave": 3,
+            "dependsOn": [
+              "adae.sas"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/tlf/t_ae.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/tlf/t_ae.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 9,
+          "ran": 8,
+          "errors": 1,
+          "warnings": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "running": 0,
+          "finished": 9
+        }
+      }
+    },
+    {
+      "name": "bad policy",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas"
+        ],
+        "options": {
+          "failurePolicy": "x"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "failurePolicy must be one of ['continue', 'skip-dependents', 'stop']"
+      }
+    },
+    {
+      "name": "bad mode",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ts.sas",
+          "dm.sas",
+          "ex.sas",
+          "ae.sas",
+          "adsl.sas",
+          "adae.sas",
+          "adtte.sas",
+          "l_ae.sas",
+          "t_ae.sas"
+        ],
+        "options": {
+          "executionMode": "x"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "executionMode must be one of ['sequential', 'waves']"
+      }
+    },
+    {
+      "name": "no programs",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": []
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "At least one program must be selected."
+      }
+    },
+    {
+      "name": "unknown program",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "nope.sas"
+        ]
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "unknown programs: nope.sas"
+      }
+    },
+    {
+      "name": "order violations",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "adsl.sas",
+          "dm.sas"
+        ]
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "order violations",
+        "violations": [
+          {
+            "consumer": "adsl.sas",
+            "producer": "dm.sas"
+          }
+        ]
+      }
+    },
+    {
+      "name": "confirmed violations",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "adsl.sas",
+          "dm.sas"
+        ],
+        "confirmViolations": true
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "do": "sleep",
+      "seconds": 1.1
+    },
+    {
+      "name": "record confirmed",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [
+          {
+            "consumer": "adsl.sas",
+            "producer": "dm.sas"
+          }
+        ],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "folder": "<root>/pgm/adam",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "ADSL",
+            "wave": 1,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/adam/adsl.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/adam/adsl.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Special-Purpose",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Error",
+            "exitCode": 2,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 1,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 9
+            },
+            "logPath": "<root>/pgm/sdtm/dm.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/dm.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 2,
+          "ran": 1,
+          "errors": 1,
+          "warnings": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "running": 0,
+          "finished": 2
+        }
+      }
+    },
+    {
+      "do": "write",
+      "path": "<root>/.batchstudio/status.json",
+      "text": "{\"ts.sas\": \"Production\", \"ex.sas\": \"QC\"}"
+    },
+    {
+      "name": "production only",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ts.sas",
+          "ex.sas"
+        ],
+        "options": {
+          "productionOnly": true
+        }
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "do": "sleep",
+      "seconds": 1.1
+    },
+    {
+      "name": "record production",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": true,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [
+          {
+            "name": "ex.sas",
+            "status": "QC",
+            "reason": "Production Run only executes Production programs"
+          }
+        ],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "folder": "<root>/pgm/sdtm",
+            "programModifiedAt": "<ts>",
+            "class": "sdtm",
+            "group": "Trial Design",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "0.00 seconds",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 7
+            },
+            "logPath": "<root>/pgm/sdtm/ts.log",
+            "logUpdated": true,
+            "outputs": [
+              {
+                "kind": "lst",
+                "path": "<root>/pgm/sdtm/ts.lst",
+                "exists": true
+              }
+            ],
+            "skipReason": "",
+            "console": ""
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 1,
+          "ran": 1,
+          "errors": 0,
+          "warnings": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "running": 0,
+          "finished": 1
+        }
+      }
+    },
+    {
+      "name": "production none",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "ex.sas"
+        ],
+        "options": {
+          "productionOnly": true
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "No selected programs have Production status. Production Run was not started."
+      }
+    },
+    {
+      "name": "run list",
+      "method": "GET",
+      "path": "/api/runs",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "runs": [
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 1,
+              "ran": 1,
+              "errors": 0,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 1
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": true,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          },
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 2,
+              "ran": 1,
+              "errors": 1,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 2
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          },
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 9,
+              "ran": 8,
+              "errors": 1,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 9
+            },
+            "options": {
+              "executionMode": "waves",
+              "maxWorkers": 3,
+              "failurePolicy": "continue",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          },
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 9,
+              "ran": 1,
+              "errors": 1,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 7,
+              "running": 0,
+              "finished": 9
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "stop",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          },
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 9,
+              "ran": 3,
+              "errors": 1,
+              "warnings": 0,
+              "skipped": 5,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 9
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          }
+        ],
+        "active": null
+      }
+    },
+    {
+      "name": "run list program",
+      "method": "GET",
+      "path": "/api/runs",
+      "query": {
+        "root": "<root>",
+        "program": "ts.sas",
+        "limit": "2"
+      },
+      "status": 200,
+      "json": {
+        "runs": [
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 1,
+              "ran": 1,
+              "errors": 0,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 1
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": true,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          },
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 9,
+              "ran": 8,
+              "errors": 1,
+              "warnings": 0,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 9
+            },
+            "options": {
+              "executionMode": "waves",
+              "maxWorkers": 3,
+              "failurePolicy": "continue",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0
+            },
+            "orderMode": "dependency"
+          }
+        ],
+        "active": null
+      }
+    },
+    {
+      "name": "run list user",
+      "method": "GET",
+      "path": "/api/runs",
+      "query": {
+        "root": "<root>",
+        "user": "nobody"
+      },
+      "status": 200,
+      "json": {
+        "runs": [],
+        "active": null
+      }
+    },
+    {
+      "name": "scan after runs",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "Study XYZ 101",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "OCCDS-AE",
+            "domainRank": [
+              6,
+              32,
+              0
+            ],
+            "wave": 2,
+            "reads": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "both",
+                "line": 2
+              },
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/adam/adae.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "both",
+                "line": 2
+              },
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "both",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/adam/adsl.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "BDS-TTE",
+            "domainRank": [
+              2,
+              19,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADTTE",
+                "key": "<data>/adam/adtte",
+                "source": "both",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/adam/adtte.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.ADVERSE",
+                "key": "<data>/raw/adverse",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/sdtm/ae.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Special-Purpose",
+            "domainRank": [
+              1,
+              7,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DEMOG",
+                "key": "<data>/raw/demog",
+                "source": "both",
+                "line": 3
+              },
+              {
+                "label": "RAW.RAND",
+                "key": "<data>/raw/rand",
+                "source": "source",
+                "line": 5
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "both",
+                "line": 4
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/sdtm/dm.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 1,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Interventions",
+            "domainRank": [
+              2,
+              14,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DOSING",
+                "key": "<data>/raw/dosing",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "both",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/sdtm/ex.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Trial Design",
+            "domainRank": [
+              0,
+              5,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.PROTOCOL",
+                "key": "<data>/raw/protocol",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.TS",
+                "key": "<data>/sdtm/ts",
+                "source": "both",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "<root>/pgm/sdtm/ts.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "both",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "<root>/pgm/tlf/l_ae.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "AD.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "<root>/pgm/tlf/t_ae.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": "0.00 seconds"
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "log dm",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/sdtm/dm.log"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/sdtm/dm.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 29,
+        "counts": {
+          "errors": 1,
+          "warnings": 0,
+          "notes": 9,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 1,
+          "warnings": 0
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 25,
+            "text": "ERROR: Fake failure requested by the program header.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              17,
+              27
+            ],
+            "actionable": true
+          }
+        ],
+        "lines": [
+          {
+            "n": 1,
+            "t": "1                                    The SAS System",
+            "l": "plain"
+          },
+          {
+            "n": 2,
+            "t": "",
+            "l": "plain"
+          },
+          {
+            "n": 3,
+            "t": "NOTE: Fake SAS 9.4 for Batch Studio tests.",
+            "l": "note"
+          },
+          {
+            "n": 4,
+            "t": "",
+            "l": "note"
+          },
+          {
+            "n": 5,
+            "t": "NOTE: Libref RAW was successfully assigned as follows:",
+            "l": "note"
+          },
+          {
+            "n": 6,
+            "t": "      Engine:        V9",
+            "l": "note"
+          },
+          {
+            "n": 7,
+            "t": "      Physical Name: <data>/raw",
+            "l": "note"
+          },
+          {
+            "n": 8,
+            "t": "NOTE: Libref SDTM was successfully assigned as follows:",
+            "l": "note"
+          },
+          {
+            "n": 9,
+            "t": "      Engine:        V9",
+            "l": "note"
+          },
+          {
+            "n": 10,
+            "t": "      Physical Name: <data>/sdtm",
+            "l": "note"
+          },
+          {
+            "n": 11,
+            "t": "NOTE: Libref ADAM was successfully assigned as follows:",
+            "l": "note"
+          },
+          {
+            "n": 12,
+            "t": "      Engine:        V9",
+            "l": "note"
+          },
+          {
+            "n": 13,
+            "t": "      Physical Name: <data>/adam",
+            "l": "note"
+          },
+          {
+            "n": 14,
+            "t": "1          /* fake: error=1 */",
+            "l": "plain"
+          },
+          {
+            "n": 15,
+            "t": "2          * Demographics;",
+            "l": "plain"
+          },
+          {
+            "n": 16,
+            "t": "3          proc sort data=raw.demog out=work.demog; by usubjid; run;",
+            "l": "plain"
+          },
+          {
+            "n": 17,
+            "t": "4          data sdtm.dm(label=\"Demographics\");",
+            "l": "plain"
+          },
+          {
+            "n": 18,
+            "t": "5            merge work.demog(in=a) raw.rand;",
+            "l": "plain"
+          },
+          {
+            "n": 19,
+            "t": "6            by usubjid;",
+            "l": "plain"
+          },
+          {
+            "n": 20,
+            "t": "7            if a;",
+            "l": "plain"
+          },
+          {
+            "n": 21,
+            "t": "8          run;",
+            "l": "plain"
+          },
+          {
+            "n": 22,
+            "t": "NOTE: There were 10 observations read from the data set RAW.DEMOG.",
+            "l": "note"
+          },
+          {
+            "n": 23,
+            "t": "NOTE: There were 10 observations read from the data set WORK.DEMOG.",
+            "l": "note"
+          },
+          {
+            "n": 24,
+            "t": "NOTE: The data set SDTM.DM has 10 observations and 5 variables.",
+            "l": "note"
+          },
+          {
+            "n": 25,
+            "t": "ERROR: Fake failure requested by the program header.",
+            "l": "error"
+          },
+          {
+            "n": 26,
+            "t": "NOTE: The SAS System stopped processing this step because of errors.",
+            "l": "note"
+          },
+          {
+            "n": 27,
+            "t": "NOTE: DATA statement used (Total process time):",
+            "l": "note"
+          },
+          {
+            "n": 28,
+            "t": "      real time           0.00 seconds",
+            "l": "note"
+          },
+          {
+            "n": 29,
+            "t": "      cpu time            0.01 seconds",
+            "l": "note"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            25
+          ],
+          "warning": [],
+          "note": [
+            3,
+            5,
+            8,
+            11,
+            22,
+            23,
+            24,
+            26,
+            27
+          ],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "0.00 seconds",
+        "exempted": [],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 0
+      }
+    },
+    {
+      "name": "log dm tail",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/pgm/sdtm/dm.log",
+        "tail": "3"
+      },
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/pgm/sdtm/dm.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 29,
+        "counts": {
+          "errors": 1,
+          "warnings": 0,
+          "notes": 9,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 1,
+          "warnings": 0
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 25,
+            "text": "ERROR: Fake failure requested by the program header.",
+            "code": null,
+            "continuation": [],
+            "context": [
+              17,
+              27
+            ],
+            "actionable": true
+          }
+        ],
+        "lines": [
+          {
+            "n": 27,
+            "t": "NOTE: DATA statement used (Total process time):",
+            "l": "note"
+          },
+          {
+            "n": 28,
+            "t": "      real time           0.00 seconds",
+            "l": "note"
+          },
+          {
+            "n": 29,
+            "t": "      cpu time            0.01 seconds",
+            "l": "note"
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            25
+          ],
+          "warning": [],
+          "note": [
+            3,
+            5,
+            8,
+            11,
+            22,
+            23,
+            24,
+            26,
+            27
+          ],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "0.00 seconds",
+        "exempted": [],
+        "notableCriteria": [
+          {
+            "criterionId": "SAS-01",
+            "condition": "Uninitialized variable",
+            "pattern": "uninit"
+          },
+          {
+            "criterionId": "SAS-02",
+            "condition": "Invalid argument",
+            "pattern": "invalid"
+          },
+          {
+            "criterionId": "SAS-03",
+            "condition": "Mathematical operation failure",
+            "pattern": "mathematical operations could not"
+          },
+          {
+            "criterionId": "SAS-04",
+            "condition": "Division by zero",
+            "pattern": "division by zero"
+          },
+          {
+            "criterionId": "SAS-05",
+            "condition": "Type conversion",
+            "pattern": "values have been converted to"
+          },
+          {
+            "criterionId": "SAS-06",
+            "condition": "Merge repeat BY values",
+            "pattern": "merge statement"
+          },
+          {
+            "criterionId": "SAS-07",
+            "condition": "Merge repeat BY values",
+            "pattern": "more than one data set with repeats"
+          },
+          {
+            "criterionId": "SAS-08",
+            "condition": "Duplicate key deletion",
+            "pattern": "observations with duplicate key values were deleted"
+          },
+          {
+            "criterionId": "SAS-09",
+            "condition": "Unresolved symbolic reference",
+            "pattern": "not resolved"
+          },
+          {
+            "criterionId": "SAS-10",
+            "condition": "Precision loss on conversion",
+            "pattern": "will be lost"
+          },
+          {
+            "criterionId": "SAS-11",
+            "condition": "Truncated record",
+            "pattern": "truncated"
+          },
+          {
+            "criterionId": "SAS-12",
+            "condition": "Lost card in input",
+            "pattern": "lost card"
+          },
+          {
+            "criterionId": "SAS-13",
+            "condition": "Past end of line",
+            "pattern": "past the end of the line"
+          },
+          {
+            "criterionId": "SAS-14",
+            "condition": "Empty dataset — zero observations",
+            "pattern": "has 0 obs"
+          },
+          {
+            "criterionId": "SAS-15",
+            "condition": "Empty dataset",
+            "pattern": "is empty"
+          },
+          {
+            "criterionId": "SAS-16",
+            "condition": "No observations",
+            "pattern": "no observ"
+          }
+        ],
+        "tail": 3
+      }
+    },
+    {
+      "name": "program-info",
+      "method": "GET",
+      "path": "/api/program-info",
+      "query": {
+        "root": "<root>"
+      },
+      "project": "drop:size",
+      "status": 200,
+      "json": {
+        "programs": [
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "modifiedAt": "<ts>"
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "modifiedAt": "<ts>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown run",
+      "method": "GET",
+      "path": "/api/runs/r-00000000-000000-0000",
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "run not found"
+      }
+    },
+    {
+      "name": "cancel unknown",
+      "method": "POST",
+      "path": "/api/runs/r-00000000-000000-0000/cancel",
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "run not found"
+      }
+    },
+    {
+      "name": "runs unknown",
+      "method": "GET",
+      "path": "/api/runs/a/b/c",
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "unknown runs endpoint"
+      }
+    }
+  ]
+}

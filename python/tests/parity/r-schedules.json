@@ -1,0 +1,1396 @@
+{
+  "case": "r-schedules",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/pgm/setup.sas",
+      "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ts.sas",
+      "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/dm.sas",
+      "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ex.sas",
+      "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/sdtm/ae.sas",
+      "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adae.sas",
+      "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/adam/adtte.sas",
+      "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/t_ae.sas",
+      "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/pgm/tlf/l_ae.sas",
+      "text": "proc print data=adam.adae;\nrun;\n"
+    },
+    {
+      "do": "fake_sas"
+    },
+    {
+      "name": "schedule unscanned",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 403,
+      "json": {
+        "ok": false,
+        "error": "study root not scanned; POST /api/scan first"
+      }
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adae.sas",
+            "path": "<root>/pgm/adam/adae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "OCCDS-AE",
+            "domainRank": [
+              6,
+              32,
+              0
+            ],
+            "wave": 2,
+            "reads": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adsl.sas",
+            "path": "<root>/pgm/adam/adsl.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "adtte.sas",
+            "path": "<root>/pgm/adam/adtte.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/adam",
+            "class": "adam",
+            "classSource": "folder",
+            "domainGroup": "BDS-TTE",
+            "domainRank": [
+              2,
+              19,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "ADAM.ADSL",
+                "key": "<data>/adam/adsl",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "ADAM.ADTTE",
+                "key": "<data>/adam/adtte",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ae.sas",
+            "path": "<root>/pgm/sdtm/ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Events",
+            "domainRank": [
+              3,
+              18,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.ADVERSE",
+                "key": "<data>/raw/adverse",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.AE",
+                "key": "<data>/sdtm/ae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "dm.sas",
+            "path": "<root>/pgm/sdtm/dm.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Special-Purpose",
+            "domainRank": [
+              1,
+              7,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DEMOG",
+                "key": "<data>/raw/demog",
+                "source": "source",
+                "line": 2
+              },
+              {
+                "label": "RAW.RAND",
+                "key": "<data>/raw/rand",
+                "source": "source",
+                "line": 4
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.DM",
+                "key": "<data>/sdtm/dm",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ex.sas",
+            "path": "<root>/pgm/sdtm/ex.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Interventions",
+            "domainRank": [
+              2,
+              14,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.DOSING",
+                "key": "<data>/raw/dosing",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.EX",
+                "key": "<data>/sdtm/ex",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "ts.sas",
+            "path": "<root>/pgm/sdtm/ts.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/sdtm",
+            "class": "sdtm",
+            "classSource": "folder",
+            "domainGroup": "Trial Design",
+            "domainRank": [
+              0,
+              5,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "RAW.PROTOCOL",
+                "key": "<data>/raw/protocol",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "SDTM.TS",
+                "key": "<data>/sdtm/ts",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "l_ae.sas",
+            "path": "<root>/pgm/tlf/l_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "ADAM.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "t_ae.sas",
+            "path": "<root>/pgm/tlf/t_ae.sas",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "pgm/tlf",
+            "class": "tlf",
+            "classSource": "folder",
+            "domainGroup": "TLF",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 3,
+            "reads": [
+              {
+                "label": "AD.ADAE",
+                "key": "<data>/adam/adae",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "schedule weekly",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "user": "dana",
+      "status": 200,
+      "json": {
+        "id": "<sched>",
+        "name": "Nightly SDTM",
+        "enabled": true,
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "weekly",
+          "interval": 1,
+          "weekdaysOnly": false,
+          "daysOfWeek": [
+            "Mon",
+            "Fri"
+          ],
+          "dayOfMonth": 1,
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "timezone": "<tz>"
+        },
+        "selection": {
+          "mode": "classes",
+          "programs": [],
+          "classes": [
+            "sdtm"
+          ],
+          "includeUpstream": false,
+          "replanAtRun": true
+        },
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 3,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false
+        },
+        "missedRunPolicy": "skip",
+        "createdAt": "<ts>",
+        "user": "<user>",
+        "lastRunAt": "",
+        "lastRunId": "",
+        "history": [],
+        "summaryText": "Runs every Monday and Friday at 2:30 AM. Starts on January 7 to December 31, 2030.",
+        "nextRunAt": "2030-01-07T02:30:00<off>"
+      }
+    },
+    {
+      "name": "schedule bad time",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "2pm",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "time must be in HH:MM format"
+      }
+    },
+    {
+      "name": "schedule bad hour",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "25:00",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "time must be a valid 24-hour time"
+      }
+    },
+    {
+      "name": "schedule weekly no days",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": []
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "At least one day of week must be selected for a weekly schedule"
+      }
+    },
+    {
+      "name": "schedule past",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2001-01-01",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "Start Date and Time must be after the current date and time"
+      }
+    },
+    {
+      "name": "schedule end before start",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-01-01",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "End Date must be after Start Date"
+      }
+    },
+    {
+      "name": "schedule bad date",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-13-01",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "classes",
+          "classes": [
+            "SDTM"
+          ]
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "startDate must be in YYYY-MM-DD format"
+      }
+    },
+    {
+      "name": "schedule bad mode",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "all"
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "selection.mode must be programs, classes or stale"
+      }
+    },
+    {
+      "name": "schedule no programs",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "name": "Nightly SDTM",
+        "recurrence": {
+          "type": "weekly",
+          "time": "02:30",
+          "startDate": "2030-01-07",
+          "endDate": "2030-12-31",
+          "daysOfWeek": [
+            "mon",
+            "Friday",
+            "x"
+          ]
+        },
+        "selection": {
+          "mode": "programs"
+        },
+        "options": {
+          "maxWorkers": "3"
+        }
+      },
+      "status": 400,
+      "json": {
+        "ok": false,
+        "error": "Select at least one program for this schedule"
+      }
+    },
+    {
+      "name": "schedule monthly",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "monthly",
+          "time": "7:05",
+          "dayOfMonth": 31,
+          "startDate": "2030-02-01",
+          "endDate": "2031-02-01"
+        },
+        "programs": [
+          "adsl.sas",
+          "ts.sas"
+        ],
+        "missedRunPolicy": "run-once",
+        "enabled": false
+      },
+      "status": 200,
+      "json": {
+        "id": "<sched>",
+        "name": "Scheduled run",
+        "enabled": false,
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "monthly",
+          "interval": 1,
+          "weekdaysOnly": false,
+          "daysOfWeek": [],
+          "dayOfMonth": 28,
+          "time": "07:05",
+          "startDate": "2030-02-01",
+          "endDate": "2031-02-01",
+          "timezone": "<tz>"
+        },
+        "selection": {
+          "mode": "programs",
+          "programs": [
+            "adsl.sas",
+            "ts.sas"
+          ],
+          "classes": [],
+          "includeUpstream": false,
+          "replanAtRun": true
+        },
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false
+        },
+        "missedRunPolicy": "run-once",
+        "createdAt": "<ts>",
+        "user": "<user>",
+        "lastRunAt": "",
+        "lastRunId": "",
+        "history": [],
+        "summaryText": "Runs on the 28th of every month at 7:05 AM. Starts on February 1 to February 1, 2031.",
+        "nextRunAt": "2030-02-28T07:05:00<off>"
+      }
+    },
+    {
+      "name": "schedule daily",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "daily",
+          "time": "23:59",
+          "interval": "3",
+          "startDate": "2030-03-01",
+          "endDate": "2030-04-01"
+        },
+        "selection": {
+          "mode": "stale",
+          "includeUpstream": true,
+          "replanAtRun": false
+        }
+      },
+      "status": 200,
+      "json": {
+        "id": "<sched>",
+        "name": "Scheduled run",
+        "enabled": true,
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "daily",
+          "interval": 3,
+          "weekdaysOnly": false,
+          "daysOfWeek": [],
+          "dayOfMonth": 1,
+          "time": "23:59",
+          "startDate": "2030-03-01",
+          "endDate": "2030-04-01",
+          "timezone": "<tz>"
+        },
+        "selection": {
+          "mode": "stale",
+          "programs": [],
+          "classes": [],
+          "includeUpstream": true,
+          "replanAtRun": false
+        },
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false
+        },
+        "missedRunPolicy": "skip",
+        "createdAt": "<ts>",
+        "user": "<user>",
+        "lastRunAt": "",
+        "lastRunId": "",
+        "history": [],
+        "summaryText": "Runs every 3 days at 11:59 PM. Starts on March 1 to April 1, 2030.",
+        "nextRunAt": "2030-03-01T23:59:00<off>"
+      }
+    },
+    {
+      "name": "schedule weekdays",
+      "method": "POST",
+      "path": "/api/schedules",
+      "body": {
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "daily",
+          "time": "12:00",
+          "weekdaysOnly": true,
+          "startDate": "2030-03-01",
+          "endDate": "2030-04-01"
+        },
+        "selection": {
+          "mode": "programs",
+          "programs": [
+            "t_ae.sas"
+          ],
+          "includeUpstream": true
+        }
+      },
+      "status": 200,
+      "json": {
+        "id": "<sched>",
+        "name": "Scheduled run",
+        "enabled": true,
+        "studyRoot": "<root>",
+        "recurrence": {
+          "type": "daily",
+          "interval": 1,
+          "weekdaysOnly": true,
+          "daysOfWeek": [],
+          "dayOfMonth": 1,
+          "time": "12:00",
+          "startDate": "2030-03-01",
+          "endDate": "2030-04-01",
+          "timezone": "<tz>"
+        },
+        "selection": {
+          "mode": "programs",
+          "programs": [
+            "t_ae.sas"
+          ],
+          "classes": [],
+          "includeUpstream": true,
+          "replanAtRun": true
+        },
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false
+        },
+        "missedRunPolicy": "skip",
+        "createdAt": "<ts>",
+        "user": "<user>",
+        "lastRunAt": "",
+        "lastRunId": "",
+        "history": [],
+        "summaryText": "Runs every weekday at 12:00 PM. Starts on March 1 to April 1, 2030.",
+        "nextRunAt": "2030-03-01T12:00:00<off>"
+      }
+    },
+    {
+      "name": "list",
+      "method": "GET",
+      "path": "/api/schedules",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "schedules": [
+          {
+            "id": "<sched>",
+            "name": "Nightly SDTM",
+            "enabled": true,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "weekly",
+              "interval": 1,
+              "weekdaysOnly": false,
+              "daysOfWeek": [
+                "Mon",
+                "Fri"
+              ],
+              "dayOfMonth": 1,
+              "time": "02:30",
+              "startDate": "2030-01-07",
+              "endDate": "2030-12-31",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "classes",
+              "programs": [],
+              "classes": [
+                "sdtm"
+              ],
+              "includeUpstream": false,
+              "replanAtRun": true
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 3,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "skip",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs every Monday and Friday at 2:30 AM. Starts on January 7 to December 31, 2030.",
+            "nextRunAt": "2030-01-07T02:30:00<off>"
+          },
+          {
+            "id": "<sched>",
+            "name": "Scheduled run",
+            "enabled": false,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "monthly",
+              "interval": 1,
+              "weekdaysOnly": false,
+              "daysOfWeek": [],
+              "dayOfMonth": 28,
+              "time": "07:05",
+              "startDate": "2030-02-01",
+              "endDate": "2031-02-01",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "programs",
+              "programs": [
+                "adsl.sas",
+                "ts.sas"
+              ],
+              "classes": [],
+              "includeUpstream": false,
+              "replanAtRun": true
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "run-once",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs on the 28th of every month at 7:05 AM. Starts on February 1 to February 1, 2031.",
+            "nextRunAt": "2030-02-28T07:05:00<off>"
+          },
+          {
+            "id": "<sched>",
+            "name": "Scheduled run",
+            "enabled": true,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "daily",
+              "interval": 3,
+              "weekdaysOnly": false,
+              "daysOfWeek": [],
+              "dayOfMonth": 1,
+              "time": "23:59",
+              "startDate": "2030-03-01",
+              "endDate": "2030-04-01",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "stale",
+              "programs": [],
+              "classes": [],
+              "includeUpstream": true,
+              "replanAtRun": false
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "skip",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs every 3 days at 11:59 PM. Starts on March 1 to April 1, 2030.",
+            "nextRunAt": "2030-03-01T23:59:00<off>"
+          },
+          {
+            "id": "<sched>",
+            "name": "Scheduled run",
+            "enabled": true,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "daily",
+              "interval": 1,
+              "weekdaysOnly": true,
+              "daysOfWeek": [],
+              "dayOfMonth": 1,
+              "time": "12:00",
+              "startDate": "2030-03-01",
+              "endDate": "2030-04-01",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "programs",
+              "programs": [
+                "t_ae.sas"
+              ],
+              "classes": [],
+              "includeUpstream": true,
+              "replanAtRun": true
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "skip",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs every weekday at 12:00 PM. Starts on March 1 to April 1, 2030.",
+            "nextRunAt": "2030-03-01T12:00:00<off>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "list all",
+      "method": "GET",
+      "path": "/api/schedules",
+      "status": 200,
+      "json": {
+        "schedules": [
+          {
+            "id": "<sched>",
+            "name": "Nightly SDTM",
+            "enabled": true,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "weekly",
+              "interval": 1,
+              "weekdaysOnly": false,
+              "daysOfWeek": [
+                "Mon",
+                "Fri"
+              ],
+              "dayOfMonth": 1,
+              "time": "02:30",
+              "startDate": "2030-01-07",
+              "endDate": "2030-12-31",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "classes",
+              "programs": [],
+              "classes": [
+                "sdtm"
+              ],
+              "includeUpstream": false,
+              "replanAtRun": true
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 3,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "skip",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs every Monday and Friday at 2:30 AM. Starts on January 7 to December 31, 2030.",
+            "nextRunAt": "2030-01-07T02:30:00<off>"
+          },
+          {
+            "id": "<sched>",
+            "name": "Scheduled run",
+            "enabled": false,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "monthly",
+              "interval": 1,
+              "weekdaysOnly": false,
+              "daysOfWeek": [],
+              "dayOfMonth": 28,
+              "time": "07:05",
+              "startDate": "2030-02-01",
+              "endDate": "2031-02-01",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "programs",
+              "programs": [
+                "adsl.sas",
+                "ts.sas"
+              ],
+              "classes": [],
+              "includeUpstream": false,
+              "replanAtRun": true
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "run-once",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs on the 28th of every month at 7:05 AM. Starts on February 1 to February 1, 2031.",
+            "nextRunAt": "2030-02-28T07:05:00<off>"
+          },
+          {
+            "id": "<sched>",
+            "name": "Scheduled run",
+            "enabled": true,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "daily",
+              "interval": 3,
+              "weekdaysOnly": false,
+              "daysOfWeek": [],
+              "dayOfMonth": 1,
+              "time": "23:59",
+              "startDate": "2030-03-01",
+              "endDate": "2030-04-01",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "stale",
+              "programs": [],
+              "classes": [],
+              "includeUpstream": true,
+              "replanAtRun": false
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "skip",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs every 3 days at 11:59 PM. Starts on March 1 to April 1, 2030.",
+            "nextRunAt": "2030-03-01T23:59:00<off>"
+          },
+          {
+            "id": "<sched>",
+            "name": "Scheduled run",
+            "enabled": true,
+            "studyRoot": "<root>",
+            "recurrence": {
+              "type": "daily",
+              "interval": 1,
+              "weekdaysOnly": true,
+              "daysOfWeek": [],
+              "dayOfMonth": 1,
+              "time": "12:00",
+              "startDate": "2030-03-01",
+              "endDate": "2030-04-01",
+              "timezone": "<tz>"
+            },
+            "selection": {
+              "mode": "programs",
+              "programs": [
+                "t_ae.sas"
+              ],
+              "classes": [],
+              "includeUpstream": true,
+              "replanAtRun": true
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false
+            },
+            "missedRunPolicy": "skip",
+            "createdAt": "<ts>",
+            "user": "<user>",
+            "lastRunAt": "",
+            "lastRunId": "",
+            "history": [],
+            "summaryText": "Runs every weekday at 12:00 PM. Starts on March 1 to April 1, 2030.",
+            "nextRunAt": "2030-03-01T12:00:00<off>"
+          }
+        ]
+      }
+    },
+    {
+      "name": "get unknown",
+      "method": "GET",
+      "path": "/api/schedules/s-00000000",
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "schedule not found"
+      }
+    },
+    {
+      "name": "disable unknown",
+      "method": "POST",
+      "path": "/api/schedules/s-00000000/enable",
+      "body": {
+        "enabled": false
+      },
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "schedule not found"
+      }
+    },
+    {
+      "name": "connect command",
+      "method": "GET",
+      "path": "/api/schedules/s-00000000/os-command",
+      "query": {
+        "os": "connect"
+      },
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "schedule not found"
+      }
+    },
+    {
+      "name": "run-now unknown",
+      "method": "POST",
+      "path": "/api/schedules/s-00000000/run-now",
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "schedule not found"
+      }
+    },
+    {
+      "name": "schedules unknown route",
+      "method": "PUT",
+      "path": "/api/schedules",
+      "status": 404,
+      "json": {
+        "ok": false,
+        "error": "unknown schedules endpoint"
+      }
+    }
+  ]
+}

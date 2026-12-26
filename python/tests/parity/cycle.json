@@ -1,0 +1,1372 @@
+{
+ "case": "cycle",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "/* Study setup: shared librefs */\nlibname raw  \"/studies/xyz101/data/raw\" access=readonly;\nlibname sdtm \"/studies/xyz101/data/sdtm\";\nlibname adam \"/studies/xyz101/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/dm.sas",
+   "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\nproc sort data=sdtm.ae; by usubjid aestdtc; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm(in=a) sdtm.ex(keep=usubjid exstdtc);\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select a.*, b.trt01a\n  from sdtm.ae as a\n  left join adam.adsl as b\n  on a.usubjid = b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adtte.sas",
+   "text": "proc sql;\n  create table work.first_ae as\n  select usubjid, min(astdt) as adt from adam.adae group by usubjid;\nquit;\ndata adam.adtte;\n  merge adam.adsl work.first_ae;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"/studies/xyz101/data/adam\";\nproc freq data=ad.adae;\n  tables aedecod / out=work.counts;\nrun;\nproc means data=ad.adsl noprint;\n  output out=work.bign n=n;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.log",
+   "text": "1          The SAS System\nNOTE: Libref SDTM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/sdtm\nNOTE: Libref ADAM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/adam\n5          data adam.adsl;\n6            merge sdtm.dm(in=a) sdtm.ex(keep=usubjid exstdtc);\nNOTE: There were 120 observations read from the data set SDTM.DM.\nNOTE: There were 118 observations read from the data set SDTM.EX.\nNOTE: The data set ADAM.ADSL has 120 observations and 58 variables.\nNOTE: DATA statement used (Total process time):\n      real time           0.04 seconds\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.log",
+   "text": "NOTE: Libref SDTM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/sdtm\nNOTE: Libref ADAM was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: /studies/xyz101/data/adam\nNOTE: Table ADAM.ADAE created, with 431 rows and 64 columns.\nNOTE: PROCEDURE SQL used (Total process time):\n      real time           0.02 seconds\n"
+  },
+  {
+   "do": "touch",
+   "path": "<root>/pgm/adam/adsl.log",
+   "ref": "<root>/pgm/adam/adsl.sas",
+   "seconds": 5
+  },
+  {
+   "do": "touch",
+   "path": "<root>/pgm/adam/adae.log",
+   "ref": "<root>/pgm/adam/adae.sas",
+   "seconds": 5
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/supp_a.sas",
+   "text": "data sdtm.suppa;\n  set sdtm.suppb;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/supp_b.sas",
+   "text": "data sdtm.suppb;\n  set sdtm.suppa sdtm.dm;\nrun;\n"
+  },
+  {
+   "name": "POST /api/scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "root": "<root>",
+    "name": "study",
+    "scannedAt": "<ts>",
+    "programs": [
+     {
+      "name": "adae.sas",
+      "path": "<root>/pgm/adam/adae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "OCCDS-AE",
+      "domainRank": [
+       6,
+       32,
+       0
+      ],
+      "wave": 2,
+      "reads": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.AE",
+        "key": "/studies/xyz101/data/sdtm/ae",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "both",
+        "line": 2
+       }
+      ],
+      "log": {
+       "path": "<root>/pgm/adam/adae.log",
+       "state": "current",
+       "modifiedAt": "<ts>",
+       "counts": {
+        "errors": 0,
+        "warnings": 0,
+        "notable": 0
+       },
+       "realTime": "0.02 seconds"
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "adsl.sas",
+      "path": "<root>/pgm/adam/adsl.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "ADSL",
+      "domainRank": [
+       0,
+       0,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "SDTM.DM",
+        "key": "/studies/xyz101/data/sdtm/dm",
+        "source": "both",
+        "line": 2
+       },
+       {
+        "label": "SDTM.EX",
+        "key": "/studies/xyz101/data/sdtm/ex",
+        "source": "both",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "both",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "<root>/pgm/adam/adsl.log",
+       "state": "current",
+       "modifiedAt": "<ts>",
+       "counts": {
+        "errors": 0,
+        "warnings": 0,
+        "notable": 0
+       },
+       "realTime": "0.04 seconds"
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "adtte.sas",
+      "path": "<root>/pgm/adam/adtte.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/adam",
+      "class": "adam",
+      "classSource": "folder",
+      "domainGroup": "BDS-TTE",
+      "domainRank": [
+       2,
+       19,
+       0
+      ],
+      "wave": 3,
+      "reads": [
+       {
+        "label": "ADAM.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "ADAM.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "source",
+        "line": 6
+       }
+      ],
+      "writes": [
+       {
+        "label": "ADAM.ADTTE",
+        "key": "/studies/xyz101/data/adam/adtte",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "ae.sas",
+      "path": "<root>/pgm/sdtm/ae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Events",
+      "domainRank": [
+       3,
+       18,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.ADVERSE",
+        "key": "/studies/xyz101/data/raw/adverse",
+        "source": "source",
+        "line": 3
+       },
+       {
+        "label": "SDTM.AE",
+        "key": "/studies/xyz101/data/sdtm/ae",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.AE",
+        "key": "/studies/xyz101/data/sdtm/ae",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "dm.sas",
+      "path": "<root>/pgm/sdtm/dm.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Special-Purpose",
+      "domainRank": [
+       1,
+       7,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.DEMOG",
+        "key": "/studies/xyz101/data/raw/demog",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "RAW.RAND",
+        "key": "/studies/xyz101/data/raw/rand",
+        "source": "source",
+        "line": 4
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.DM",
+        "key": "/studies/xyz101/data/sdtm/dm",
+        "source": "source",
+        "line": 3
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "ex.sas",
+      "path": "<root>/pgm/sdtm/ex.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Interventions",
+      "domainRank": [
+       2,
+       14,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.DOSING",
+        "key": "/studies/xyz101/data/raw/dosing",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.EX",
+        "key": "/studies/xyz101/data/sdtm/ex",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "supp_a.sas",
+      "path": "<root>/pgm/sdtm/supp_a.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "SDTM",
+      "domainRank": [
+       99,
+       999,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "SDTM.SUPPB",
+        "key": "/studies/xyz101/data/sdtm/suppb",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.SUPPA",
+        "key": "/studies/xyz101/data/sdtm/suppa",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "supp_b.sas",
+      "path": "<root>/pgm/sdtm/supp_b.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "SDTM",
+      "domainRank": [
+       99,
+       999,
+       0
+      ],
+      "wave": 1,
+      "reads": [
+       {
+        "label": "SDTM.DM",
+        "key": "/studies/xyz101/data/sdtm/dm",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "SDTM.SUPPA",
+        "key": "/studies/xyz101/data/sdtm/suppa",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.SUPPB",
+        "key": "/studies/xyz101/data/sdtm/suppb",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "ts.sas",
+      "path": "<root>/pgm/sdtm/ts.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/sdtm",
+      "class": "sdtm",
+      "classSource": "folder",
+      "domainGroup": "Trial Design",
+      "domainRank": [
+       0,
+       5,
+       0
+      ],
+      "wave": 0,
+      "reads": [
+       {
+        "label": "RAW.PROTOCOL",
+        "key": "/studies/xyz101/data/raw/protocol",
+        "source": "source",
+        "line": 2
+       }
+      ],
+      "writes": [
+       {
+        "label": "SDTM.TS",
+        "key": "/studies/xyz101/data/sdtm/ts",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "l_ae.sas",
+      "path": "<root>/pgm/tlf/l_ae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 3,
+      "reads": [
+       {
+        "label": "ADAM.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "source",
+        "line": 1
+       }
+      ],
+      "writes": [],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     },
+     {
+      "name": "t_ae.sas",
+      "path": "<root>/pgm/tlf/t_ae.sas",
+      "change": "",
+      "modifiedAt": "<ts>",
+      "folder": "pgm/tlf",
+      "class": "tlf",
+      "classSource": "folder",
+      "domainGroup": "TLF",
+      "domainRank": [
+       99,
+       0,
+       0
+      ],
+      "wave": 3,
+      "reads": [
+       {
+        "label": "AD.ADAE",
+        "key": "/studies/xyz101/data/adam/adae",
+        "source": "source",
+        "line": 2
+       },
+       {
+        "label": "AD.ADSL",
+        "key": "/studies/xyz101/data/adam/adsl",
+        "source": "source",
+        "line": 5
+       }
+      ],
+      "writes": [],
+      "log": {
+       "path": "",
+       "state": "none",
+       "modifiedAt": ""
+      },
+      "warnings": [],
+      "outputs": []
+     }
+    ],
+    "warnings": [],
+    "domainOrderSource": "<app>/config/domain_order.json"
+   }
+  },
+  {
+   "name": "plan with cycle",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "mode": "dependency",
+    "order": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "supp_a.sas",
+     "supp_b.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "waves": [
+     [
+      "ts.sas",
+      "dm.sas",
+      "ex.sas",
+      "ae.sas"
+     ],
+     [
+      "supp_a.sas",
+      "supp_b.sas",
+      "adsl.sas"
+     ],
+     [
+      "adae.sas"
+     ],
+     [
+      "adtte.sas",
+      "l_ae.sas",
+      "t_ae.sas"
+     ]
+    ],
+    "edges": [
+     {
+      "producer": "dm.sas",
+      "consumer": "supp_b.sas",
+      "datasets": [
+       "SDTM.DM"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "dm.sas",
+      "consumer": "adsl.sas",
+      "datasets": [
+       "SDTM.DM"
+      ],
+      "evidence": "both",
+      "crossesClass": false
+     },
+     {
+      "producer": "ex.sas",
+      "consumer": "adsl.sas",
+      "datasets": [
+       "SDTM.EX"
+      ],
+      "evidence": "both",
+      "crossesClass": false
+     },
+     {
+      "producer": "ae.sas",
+      "consumer": "adae.sas",
+      "datasets": [
+       "SDTM.AE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "supp_a.sas",
+      "consumer": "supp_b.sas",
+      "datasets": [
+       "SDTM.SUPPA"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "supp_b.sas",
+      "consumer": "supp_a.sas",
+      "datasets": [
+       "SDTM.SUPPB"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "adtte.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "adae.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "t_ae.sas",
+      "datasets": [
+       "AD.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "adtte.sas",
+      "datasets": [
+       "ADAM.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "l_ae.sas",
+      "datasets": [
+       "ADAM.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "t_ae.sas",
+      "datasets": [
+       "AD.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     }
+    ],
+    "cycles": [
+     [
+      "supp_a.sas",
+      "supp_b.sas"
+     ]
+    ],
+    "externalInputs": {
+     "ae.sas": [
+      "RAW.ADVERSE"
+     ],
+     "dm.sas": [
+      "RAW.DEMOG",
+      "RAW.RAND"
+     ],
+     "ex.sas": [
+      "RAW.DOSING"
+     ],
+     "ts.sas": [
+      "RAW.PROTOCOL"
+     ]
+    },
+    "classes": {
+     "adae.sas": "adam",
+     "adsl.sas": "adam",
+     "adtte.sas": "adam",
+     "ae.sas": "sdtm",
+     "dm.sas": "sdtm",
+     "ex.sas": "sdtm",
+     "l_ae.sas": "tlf",
+     "supp_a.sas": "sdtm",
+     "supp_b.sas": "sdtm",
+     "t_ae.sas": "tlf",
+     "ts.sas": "sdtm"
+    },
+    "classSources": {
+     "adae.sas": "folder",
+     "adsl.sas": "folder",
+     "adtte.sas": "folder",
+     "ae.sas": "folder",
+     "dm.sas": "folder",
+     "ex.sas": "folder",
+     "l_ae.sas": "folder",
+     "supp_a.sas": "folder",
+     "supp_b.sas": "folder",
+     "t_ae.sas": "folder",
+     "ts.sas": "folder"
+    },
+    "groups": {
+     "adae.sas": "OCCDS-AE",
+     "adsl.sas": "ADSL",
+     "adtte.sas": "BDS-TTE",
+     "ae.sas": "Events",
+     "dm.sas": "Special-Purpose",
+     "ex.sas": "Interventions",
+     "l_ae.sas": "TLF",
+     "supp_a.sas": "SDTM",
+     "supp_b.sas": "SDTM",
+     "t_ae.sas": "TLF",
+     "ts.sas": "Trial Design"
+    },
+    "waveOf": {
+     "adae.sas": 2,
+     "adsl.sas": 1,
+     "adtte.sas": 3,
+     "ae.sas": 0,
+     "dm.sas": 0,
+     "ex.sas": 0,
+     "l_ae.sas": 3,
+     "supp_a.sas": 1,
+     "supp_b.sas": 1,
+     "t_ae.sas": 3,
+     "ts.sas": 0
+    },
+    "violations": [],
+    "stale": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "supp_a.sas",
+     "supp_b.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "scannedAt": "<ts>"
+   }
+  },
+  {
+   "name": "manual inside cycle",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "orderMode": "manual",
+    "manualOrder": [
+     "supp_b.sas",
+     "supp_a.sas",
+     "dm.sas"
+    ]
+   },
+   "status": 200,
+   "json": {
+    "mode": "manual",
+    "order": [
+     "supp_b.sas",
+     "supp_a.sas",
+     "dm.sas",
+     "ts.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "waves": [
+     [
+      "ts.sas",
+      "dm.sas",
+      "ex.sas",
+      "ae.sas"
+     ],
+     [
+      "supp_a.sas",
+      "supp_b.sas",
+      "adsl.sas"
+     ],
+     [
+      "adae.sas"
+     ],
+     [
+      "adtte.sas",
+      "l_ae.sas",
+      "t_ae.sas"
+     ]
+    ],
+    "edges": [
+     {
+      "producer": "dm.sas",
+      "consumer": "supp_b.sas",
+      "datasets": [
+       "SDTM.DM"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "dm.sas",
+      "consumer": "adsl.sas",
+      "datasets": [
+       "SDTM.DM"
+      ],
+      "evidence": "both",
+      "crossesClass": false
+     },
+     {
+      "producer": "ex.sas",
+      "consumer": "adsl.sas",
+      "datasets": [
+       "SDTM.EX"
+      ],
+      "evidence": "both",
+      "crossesClass": false
+     },
+     {
+      "producer": "ae.sas",
+      "consumer": "adae.sas",
+      "datasets": [
+       "SDTM.AE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "supp_a.sas",
+      "consumer": "supp_b.sas",
+      "datasets": [
+       "SDTM.SUPPA"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "supp_b.sas",
+      "consumer": "supp_a.sas",
+      "datasets": [
+       "SDTM.SUPPB"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "adtte.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "adae.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "t_ae.sas",
+      "datasets": [
+       "AD.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "adtte.sas",
+      "datasets": [
+       "ADAM.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "l_ae.sas",
+      "datasets": [
+       "ADAM.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "t_ae.sas",
+      "datasets": [
+       "AD.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     }
+    ],
+    "cycles": [
+     [
+      "supp_a.sas",
+      "supp_b.sas"
+     ]
+    ],
+    "externalInputs": {
+     "ae.sas": [
+      "RAW.ADVERSE"
+     ],
+     "dm.sas": [
+      "RAW.DEMOG",
+      "RAW.RAND"
+     ],
+     "ex.sas": [
+      "RAW.DOSING"
+     ],
+     "ts.sas": [
+      "RAW.PROTOCOL"
+     ]
+    },
+    "classes": {
+     "adae.sas": "adam",
+     "adsl.sas": "adam",
+     "adtte.sas": "adam",
+     "ae.sas": "sdtm",
+     "dm.sas": "sdtm",
+     "ex.sas": "sdtm",
+     "l_ae.sas": "tlf",
+     "supp_a.sas": "sdtm",
+     "supp_b.sas": "sdtm",
+     "t_ae.sas": "tlf",
+     "ts.sas": "sdtm"
+    },
+    "classSources": {
+     "adae.sas": "folder",
+     "adsl.sas": "folder",
+     "adtte.sas": "folder",
+     "ae.sas": "folder",
+     "dm.sas": "folder",
+     "ex.sas": "folder",
+     "l_ae.sas": "folder",
+     "supp_a.sas": "folder",
+     "supp_b.sas": "folder",
+     "t_ae.sas": "folder",
+     "ts.sas": "folder"
+    },
+    "groups": {
+     "adae.sas": "OCCDS-AE",
+     "adsl.sas": "ADSL",
+     "adtte.sas": "BDS-TTE",
+     "ae.sas": "Events",
+     "dm.sas": "Special-Purpose",
+     "ex.sas": "Interventions",
+     "l_ae.sas": "TLF",
+     "supp_a.sas": "SDTM",
+     "supp_b.sas": "SDTM",
+     "t_ae.sas": "TLF",
+     "ts.sas": "Trial Design"
+    },
+    "waveOf": {
+     "adae.sas": 2,
+     "adsl.sas": 1,
+     "adtte.sas": 3,
+     "ae.sas": 0,
+     "dm.sas": 0,
+     "ex.sas": 0,
+     "l_ae.sas": 3,
+     "supp_a.sas": 1,
+     "supp_b.sas": 1,
+     "t_ae.sas": 3,
+     "ts.sas": 0
+    },
+    "violations": [
+     {
+      "consumer": "supp_b.sas",
+      "producer": "dm.sas"
+     }
+    ],
+    "stale": [
+     "supp_b.sas",
+     "supp_a.sas",
+     "dm.sas",
+     "ts.sas",
+     "ex.sas",
+     "ae.sas",
+     "adsl.sas",
+     "adae.sas",
+     "adtte.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "scannedAt": "<ts>"
+   }
+  },
+  {
+   "name": "class with cycle",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "orderMode": "class"
+   },
+   "status": 200,
+   "json": {
+    "mode": "class",
+    "order": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "supp_a.sas",
+     "supp_b.sas",
+     "adsl.sas",
+     "adtte.sas",
+     "adae.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "waves": [
+     [
+      "ts.sas",
+      "dm.sas",
+      "ex.sas",
+      "ae.sas"
+     ],
+     [
+      "supp_a.sas",
+      "supp_b.sas",
+      "adsl.sas"
+     ],
+     [
+      "adae.sas"
+     ],
+     [
+      "adtte.sas",
+      "l_ae.sas",
+      "t_ae.sas"
+     ]
+    ],
+    "edges": [
+     {
+      "producer": "dm.sas",
+      "consumer": "supp_b.sas",
+      "datasets": [
+       "SDTM.DM"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "dm.sas",
+      "consumer": "adsl.sas",
+      "datasets": [
+       "SDTM.DM"
+      ],
+      "evidence": "both",
+      "crossesClass": false
+     },
+     {
+      "producer": "ex.sas",
+      "consumer": "adsl.sas",
+      "datasets": [
+       "SDTM.EX"
+      ],
+      "evidence": "both",
+      "crossesClass": false
+     },
+     {
+      "producer": "ae.sas",
+      "consumer": "adae.sas",
+      "datasets": [
+       "SDTM.AE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "supp_a.sas",
+      "consumer": "supp_b.sas",
+      "datasets": [
+       "SDTM.SUPPA"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "supp_b.sas",
+      "consumer": "supp_a.sas",
+      "datasets": [
+       "SDTM.SUPPB"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "adtte.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "adae.sas",
+      "datasets": [
+       "ADAM.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adsl.sas",
+      "consumer": "t_ae.sas",
+      "datasets": [
+       "AD.ADSL"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "adtte.sas",
+      "datasets": [
+       "ADAM.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "l_ae.sas",
+      "datasets": [
+       "ADAM.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     },
+     {
+      "producer": "adae.sas",
+      "consumer": "t_ae.sas",
+      "datasets": [
+       "AD.ADAE"
+      ],
+      "evidence": "source",
+      "crossesClass": false
+     }
+    ],
+    "cycles": [
+     [
+      "supp_a.sas",
+      "supp_b.sas"
+     ]
+    ],
+    "externalInputs": {
+     "ae.sas": [
+      "RAW.ADVERSE"
+     ],
+     "dm.sas": [
+      "RAW.DEMOG",
+      "RAW.RAND"
+     ],
+     "ex.sas": [
+      "RAW.DOSING"
+     ],
+     "ts.sas": [
+      "RAW.PROTOCOL"
+     ]
+    },
+    "classes": {
+     "adae.sas": "adam",
+     "adsl.sas": "adam",
+     "adtte.sas": "adam",
+     "ae.sas": "sdtm",
+     "dm.sas": "sdtm",
+     "ex.sas": "sdtm",
+     "l_ae.sas": "tlf",
+     "supp_a.sas": "sdtm",
+     "supp_b.sas": "sdtm",
+     "t_ae.sas": "tlf",
+     "ts.sas": "sdtm"
+    },
+    "classSources": {
+     "adae.sas": "folder",
+     "adsl.sas": "folder",
+     "adtte.sas": "folder",
+     "ae.sas": "folder",
+     "dm.sas": "folder",
+     "ex.sas": "folder",
+     "l_ae.sas": "folder",
+     "supp_a.sas": "folder",
+     "supp_b.sas": "folder",
+     "t_ae.sas": "folder",
+     "ts.sas": "folder"
+    },
+    "groups": {
+     "adae.sas": "OCCDS-AE",
+     "adsl.sas": "ADSL",
+     "adtte.sas": "BDS-TTE",
+     "ae.sas": "Events",
+     "dm.sas": "Special-Purpose",
+     "ex.sas": "Interventions",
+     "l_ae.sas": "TLF",
+     "supp_a.sas": "SDTM",
+     "supp_b.sas": "SDTM",
+     "t_ae.sas": "TLF",
+     "ts.sas": "Trial Design"
+    },
+    "waveOf": {
+     "adae.sas": 2,
+     "adsl.sas": 1,
+     "adtte.sas": 3,
+     "ae.sas": 0,
+     "dm.sas": 0,
+     "ex.sas": 0,
+     "l_ae.sas": 3,
+     "supp_a.sas": 1,
+     "supp_b.sas": 1,
+     "t_ae.sas": 3,
+     "ts.sas": 0
+    },
+    "violations": [
+     {
+      "consumer": "adtte.sas",
+      "producer": "adae.sas"
+     }
+    ],
+    "stale": [
+     "ts.sas",
+     "dm.sas",
+     "ex.sas",
+     "ae.sas",
+     "supp_a.sas",
+     "supp_b.sas",
+     "adsl.sas",
+     "adtte.sas",
+     "adae.sas",
+     "l_ae.sas",
+     "t_ae.sas"
+    ],
+    "scannedAt": "<ts>"
+   }
+  },
+  {
+   "name": "program in cycle",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/sdtm/supp_a.sas",
+    "root": "<root>"
+   },
+   "status": 200,
+   "json": {
+    "path": "<root>/pgm/sdtm/supp_a.sas",
+    "name": "supp_a.sas",
+    "text": "data sdtm.suppa;\n  set sdtm.suppb;\nrun;\n",
+    "io": [
+     {
+      "line": 1,
+      "kind": "write",
+      "label": "SDTM.SUPPA",
+      "key": "/studies/xyz101/data/sdtm/suppa",
+      "consumers": [
+       "supp_b.sas"
+      ]
+     },
+     {
+      "line": 2,
+      "kind": "read",
+      "label": "SDTM.SUPPB",
+      "key": "/studies/xyz101/data/sdtm/suppb",
+      "producers": [
+       "supp_b.sas"
+      ]
+     }
+    ],
+    "class": "sdtm",
+    "wave": 1,
+    "logState": "none",
+    "logPath": "",
+    "downstream": [
+     "supp_a.sas",
+     "supp_b.sas"
+    ],
+    "upstream": [
+     "dm.sas",
+     "supp_a.sas",
+     "supp_b.sas"
+    ]
+   }
+  }
+ ]
+}

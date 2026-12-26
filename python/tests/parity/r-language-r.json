@@ -1,0 +1,898 @@
+{
+  "case": "r-language-r",
+  "tz": "America/New_York",
+  "steps": [
+    {
+      "do": "write",
+      "path": "<root>/prog/raw.R",
+      "text": "source_file <- \"raw.csv\"\nx <- read.csv(file = source_file)\nsaveRDS(x, \"dm.rds\")\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/prog/raw.csv",
+      "text": "a,b\n1,2\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/prog/adsl.R",
+      "text": "# reads dm\ndm <- readRDS(\"dm.rds\") # comment \"x.csv\"\nwrite.csv(dm, \"adsl.csv\", row.names = FALSE)\ncat(\"done\\n\")\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/prog/fail.R",
+      "text": "x <- readRDS(\"adsl.rds\")\nstop(\"boom\")\n"
+    },
+    {
+      "do": "write",
+      "path": "<root>/prog/warn.R",
+      "text": "warning(\"careful\")\nwriteLines(\"x\", \"out.txt\")\n"
+    },
+    {
+      "do": "env",
+      "name": "BATCH_STUDIO_R_CMD",
+      "value": "<rscript>"
+    },
+    {
+      "do": "env",
+      "name": "BATCH_STUDIO_PYTHON_CMD",
+      "value": "<python>"
+    },
+    {
+      "name": "scan as sas",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json"
+      }
+    },
+    {
+      "name": "language set",
+      "method": "POST",
+      "path": "/api/config/language",
+      "body": {
+        "language": "r"
+      },
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "language": "r"
+      }
+    },
+    {
+      "name": "scan",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adsl.R",
+            "path": "<root>/prog/adsl.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "adam",
+            "classSource": "name",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "dm.rds",
+                "key": "FILE.dm.rds",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "adsl.csv",
+                "key": "FILE.adsl.csv",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "fail.R",
+            "path": "<root>/prog/fail.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "adsl.rds",
+                "key": "FILE.adsl.rds",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "raw.R",
+            "path": "<root>/prog/raw.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "raw.csv",
+                "key": "FILE.raw.csv",
+                "source": "source",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "dm.rds",
+                "key": "FILE.dm.rds",
+                "source": "source",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "warn.R",
+            "path": "<root>/prog/warn.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "",
+              "state": "none",
+              "modifiedAt": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json",
+        "language": "r"
+      }
+    },
+    {
+      "name": "plan",
+      "method": "POST",
+      "path": "/api/plan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "mode": "dependency",
+        "order": [
+          "fail.R",
+          "raw.R",
+          "adsl.R",
+          "warn.R"
+        ],
+        "waves": [
+          [
+            "fail.R",
+            "raw.R",
+            "warn.R"
+          ],
+          [
+            "adsl.R"
+          ]
+        ],
+        "edges": [
+          {
+            "producer": "raw.R",
+            "consumer": "adsl.R",
+            "datasets": [
+              "dm.rds"
+            ],
+            "evidence": "source",
+            "crossesClass": true
+          }
+        ],
+        "cycles": [],
+        "externalInputs": {
+          "fail.R": [
+            "adsl.rds"
+          ],
+          "raw.R": [
+            "raw.csv"
+          ]
+        },
+        "classes": {
+          "adsl.R": "adam",
+          "fail.R": "other",
+          "raw.R": "other",
+          "warn.R": "other"
+        },
+        "classSources": {
+          "adsl.R": "name",
+          "fail.R": "default",
+          "raw.R": "default",
+          "warn.R": "default"
+        },
+        "groups": {
+          "adsl.R": "ADSL",
+          "fail.R": "Other",
+          "raw.R": "Other",
+          "warn.R": "Other"
+        },
+        "waveOf": {
+          "adsl.R": 1,
+          "fail.R": 0,
+          "raw.R": 0,
+          "warn.R": 0
+        },
+        "violations": [],
+        "stale": [
+          "fail.R",
+          "raw.R",
+          "adsl.R",
+          "warn.R"
+        ],
+        "scannedAt": "<ts>"
+      }
+    },
+    {
+      "name": "program",
+      "method": "GET",
+      "path": "/api/program",
+      "query": {
+        "path": "<root>/prog/adsl.R"
+      },
+      "status": 200,
+      "json": {
+        "path": "<root>/prog/adsl.R",
+        "name": "adsl.R",
+        "text": "# reads dm\ndm <- readRDS(\"dm.rds\") # comment \"x.csv\"\nwrite.csv(dm, \"adsl.csv\", row.names = FALSE)\ncat(\"done\\n\")\n",
+        "io": [
+          {
+            "line": 2,
+            "kind": "read",
+            "label": "dm.rds",
+            "key": "FILE.dm.rds",
+            "producers": [
+              "raw.R"
+            ]
+          },
+          {
+            "line": 3,
+            "kind": "write",
+            "label": "adsl.csv",
+            "key": "FILE.adsl.csv",
+            "consumers": []
+          }
+        ],
+        "class": "adam",
+        "wave": 1,
+        "logState": "none",
+        "logPath": "",
+        "downstream": [
+          "adsl.R"
+        ],
+        "upstream": [
+          "raw.R",
+          "adsl.R"
+        ]
+      }
+    },
+    {
+      "name": "export",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "raw.R",
+          "adsl.R",
+          "fail.R",
+          "warn.R"
+        ],
+        "os": "linux"
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "#!/bin/sh\nset -u\n# Batch Studio run script for <root>\n# Generated <ts> - programs run in dependency order\n# PROGRAM: raw.R\n# PROGRAM: adsl.R\n# PROGRAM: fail.R\n# PROGRAM: warn.R\n\nmkdir -p <root>/.batchstudio\nbs_progress=<root>/.batchstudio/progress.log\nbs_finished=0\nprintf '%s|run-start|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' '' '' >> \"$bs_progress\"\nprintf '%s|start|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" raw.R Running '' >> \"$bs_progress\"\ncd <root>/prog && BATCHIQ_USER_R_PROFILE=\"${R_PROFILE_USER-}\" R_PROFILE_USER=<app>/trace/batchiq-trace.R <rscript> --verbose --no-echo <root>/prog/raw.R > <root>/prog/raw.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" raw.R \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adsl.R Running '' >> \"$bs_progress\"\ncd <root>/prog && BATCHIQ_USER_R_PROFILE=\"${R_PROFILE_USER-}\" R_PROFILE_USER=<app>/trace/batchiq-trace.R <rscript> --verbose --no-echo <root>/prog/adsl.R > <root>/prog/adsl.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" adsl.R \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" fail.R Running '' >> \"$bs_progress\"\ncd <root>/prog && BATCHIQ_USER_R_PROFILE=\"${R_PROFILE_USER-}\" R_PROFILE_USER=<app>/trace/batchiq-trace.R <rscript> --verbose --no-echo <root>/prog/fail.R > <root>/prog/fail.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" fail.R \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|start|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" warn.R Running '' >> \"$bs_progress\"\ncd <root>/prog && BATCHIQ_USER_R_PROFILE=\"${R_PROFILE_USER-}\" R_PROFILE_USER=<app>/trace/batchiq-trace.R <rscript> --verbose --no-echo <root>/prog/warn.R > <root>/prog/warn.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" warn.R \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|run-end|%s|4|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' finished '' >> \"$bs_progress\"\n"
+    },
+    {
+      "name": "export windows",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "raw.R",
+          "adsl.R",
+          "fail.R",
+          "warn.R"
+        ],
+        "os": "windows"
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "@echo off\nrem Batch Studio run script for <root>\nrem Generated <ts> - programs run in dependency order\nREM PROGRAM: raw.R\nREM PROGRAM: adsl.R\nREM PROGRAM: fail.R\nREM PROGRAM: warn.R\n\nif not exist \"<root>/.batchstudio\" mkdir \"<root>/.batchstudio\"\nset \"bs_progress=<root>/.batchstudio/progress.log\"\nset \"bs_finished=0\"\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|run-start^|%bs_finished%^|4^|^|^|^|^|\nset \"BATCHIQ_USER_R_PROFILE=%R_PROFILE_USER%\"\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|4^|raw.R^|Running^|^|^|\nset \"R_PROFILE_USER=<app>/trace/batchiq-trace.R\"\ncd /d \"<root>/prog\"\n<rscript> --verbose --no-echo <root>/prog/raw.R > <root>/prog/raw.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|4^|raw.R^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|4^|adsl.R^|Running^|^|^|\nset \"R_PROFILE_USER=<app>/trace/batchiq-trace.R\"\ncd /d \"<root>/prog\"\n<rscript> --verbose --no-echo <root>/prog/adsl.R > <root>/prog/adsl.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|4^|adsl.R^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|4^|fail.R^|Running^|^|^|\nset \"R_PROFILE_USER=<app>/trace/batchiq-trace.R\"\ncd /d \"<root>/prog\"\n<rscript> --verbose --no-echo <root>/prog/fail.R > <root>/prog/fail.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|4^|fail.R^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|start^|%bs_finished%^|4^|warn.R^|Running^|^|^|\nset \"R_PROFILE_USER=<app>/trace/batchiq-trace.R\"\ncd /d \"<root>/prog\"\n<rscript> --verbose --no-echo <root>/prog/warn.R > <root>/prog/warn.log 2>&1\nset \"bs_exit=%errorlevel%\"\nset /a bs_finished+=1 >nul\nset \"bs_status=Ran\"\nif %bs_exit% geq 1 set \"bs_status=Error\"\nif %bs_exit% lss 0 set \"bs_status=Error\"\nif \"%bs_status%\"==\"Error\" echo Program failed with exit code %bs_exit%\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|end^|%bs_finished%^|4^|warn.R^|%bs_status%^|%bs_exit%^|^|\ncall :bs_timestamp\n>>\"%bs_progress%\" echo %bs_ts%^|run-end^|%bs_finished%^|4^|^|finished^|^|^|\ngoto :eof\n\n:bs_timestamp\nfor /f \"delims=\" %%T in ('powershell -NoProfile -Command \"[DateTime]::UtcNow.ToString(\\\"o\\\")\"') do set \"bs_ts=%%T\"\nexit /b 0\n"
+    },
+    {
+      "name": "export no trace",
+      "method": "POST",
+      "path": "/api/export/script",
+      "body": {
+        "root": "<root>",
+        "order": [
+          "raw.R"
+        ],
+        "os": "linux",
+        "options": {
+          "rOptions": "--vanilla",
+          "pythonOptions": "-I"
+        }
+      },
+      "fullText": true,
+      "status": 200,
+      "text": "#!/bin/sh\nset -u\n# Batch Studio run script for <root>\n# Generated <ts> - programs run in dependency order\n# PROGRAM: raw.R\n\nmkdir -p <root>/.batchstudio\nbs_progress=<root>/.batchstudio/progress.log\nbs_finished=0\nprintf '%s|run-start|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' '' '' >> \"$bs_progress\"\nprintf '%s|start|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" raw.R Running '' >> \"$bs_progress\"\ncd <root>/prog && <rscript> --vanilla <root>/prog/raw.R > <root>/prog/raw.log 2>&1\nbs_exit=$?\nbs_finished=$((bs_finished + 1))\nbs_status=Ran\nif [ \"$bs_exit\" -ge 1 ] || [ \"$bs_exit\" -lt 0 ]; then\n  bs_status=Error\n  echo \"Program failed with exit code $bs_exit\"\nfi\nprintf '%s|end|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" raw.R \"$bs_status\" \"$bs_exit\" >> \"$bs_progress\"\nprintf '%s|run-end|%s|1|%s|%s|%s||\\n' \"$(TZ=UTC date +%Y-%m-%dT%H:%M:%SZ)\" \"$bs_finished\" '' finished '' >> \"$bs_progress\"\n"
+    },
+    {
+      "name": "run",
+      "method": "POST",
+      "path": "/api/runs",
+      "body": {
+        "root": "<root>",
+        "programs": [
+          "raw.R",
+          "adsl.R",
+          "fail.R",
+          "warn.R"
+        ]
+      },
+      "status": 201,
+      "json": {
+        "runId": "<run>"
+      }
+    },
+    {
+      "do": "wait_run"
+    },
+    {
+      "name": "record",
+      "method": "GET",
+      "path": "/api/runs/<lastRun>",
+      "project": "drop:command",
+      "status": 200,
+      "json": {
+        "runId": "<run>",
+        "studyRoot": "<root>",
+        "createdAt": "<ts>",
+        "source": "manual",
+        "user": "<user>",
+        "options": {
+          "executionMode": "sequential",
+          "maxWorkers": 2,
+          "failurePolicy": "skip-dependents",
+          "productionOnly": false,
+          "deleteOldLogs": false,
+          "sasOptions": "",
+          "timeoutMinutes": 0.0,
+          "commandOptions": "--verbose --no-echo"
+        },
+        "orderMode": "dependency",
+        "orderOverrides": [],
+        "excludedPrograms": [],
+        "sasCommand": "<sas>",
+        "programs": [
+          {
+            "name": "raw.R",
+            "path": "<root>/prog/raw.R",
+            "folder": "<root>/prog",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 1
+            },
+            "logPath": "<root>/prog/raw.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          },
+          {
+            "name": "adsl.R",
+            "path": "<root>/prog/adsl.R",
+            "folder": "<root>/prog",
+            "programModifiedAt": "<ts>",
+            "class": "adam",
+            "group": "ADSL",
+            "wave": 1,
+            "dependsOn": [
+              "raw.R"
+            ],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 2
+            },
+            "logPath": "<root>/prog/adsl.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          },
+          {
+            "name": "fail.R",
+            "path": "<root>/prog/fail.R",
+            "folder": "<root>/prog",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Error",
+            "exitCode": 1,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 1,
+              "warnings": 0,
+              "notable": 0,
+              "notes": 0
+            },
+            "logPath": "<root>/prog/fail.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          },
+          {
+            "name": "warn.R",
+            "path": "<root>/prog/warn.R",
+            "folder": "<root>/prog",
+            "programModifiedAt": "<ts>",
+            "class": "other",
+            "group": "Other",
+            "wave": 0,
+            "dependsOn": [],
+            "status": "Ran",
+            "exitCode": 0,
+            "startedAt": "<ts>",
+            "endedAt": "<ts>",
+            "runtime": "",
+            "issues": {
+              "errors": 0,
+              "warnings": 1,
+              "notable": 0,
+              "notes": 1
+            },
+            "logPath": "<root>/prog/warn.log",
+            "logUpdated": true,
+            "outputs": [],
+            "skipReason": "",
+            "console": "<console>"
+          }
+        ],
+        "status": "finished",
+        "startedAt": "<ts>",
+        "finishedAt": "<ts>",
+        "summary": {
+          "total": 4,
+          "ran": 3,
+          "errors": 1,
+          "warnings": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "running": 0,
+          "finished": 4
+        },
+        "language": "r",
+        "traceDir": "<app>/trace",
+        "trace": true
+      }
+    },
+    {
+      "name": "scan after",
+      "method": "POST",
+      "path": "/api/scan",
+      "body": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "root": "<root>",
+        "name": "study",
+        "scannedAt": "<ts>",
+        "programs": [
+          {
+            "name": "adsl.R",
+            "path": "<root>/prog/adsl.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "adam",
+            "classSource": "name",
+            "domainGroup": "ADSL",
+            "domainRank": [
+              0,
+              0,
+              0
+            ],
+            "wave": 1,
+            "reads": [
+              {
+                "label": "dm.rds",
+                "key": "FILE.dm.rds",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "adsl.csv",
+                "key": "FILE.adsl.csv",
+                "source": "both",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "<root>/prog/adsl.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "fail.R",
+            "path": "<root>/prog/fail.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "adsl.rds",
+                "key": "FILE.adsl.rds",
+                "source": "source",
+                "line": 1
+              }
+            ],
+            "writes": [],
+            "log": {
+              "path": "<root>/prog/fail.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 1,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "raw.R",
+            "path": "<root>/prog/raw.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [
+              {
+                "label": "raw.csv",
+                "key": "FILE.raw.csv",
+                "source": "both",
+                "line": 2
+              }
+            ],
+            "writes": [
+              {
+                "label": "dm.rds",
+                "key": "FILE.dm.rds",
+                "source": "both",
+                "line": 3
+              }
+            ],
+            "log": {
+              "path": "<root>/prog/raw.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 0,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          },
+          {
+            "name": "warn.R",
+            "path": "<root>/prog/warn.R",
+            "change": "",
+            "modifiedAt": "<ts>",
+            "folder": "prog",
+            "class": "other",
+            "classSource": "default",
+            "domainGroup": "Other",
+            "domainRank": [
+              99,
+              0,
+              0
+            ],
+            "wave": 0,
+            "reads": [],
+            "writes": [],
+            "log": {
+              "path": "<root>/prog/warn.log",
+              "state": "current",
+              "modifiedAt": "<ts>",
+              "counts": {
+                "errors": 0,
+                "warnings": 1,
+                "notable": 0
+              },
+              "realTime": ""
+            },
+            "warnings": [],
+            "outputs": []
+          }
+        ],
+        "warnings": [],
+        "domainOrderSource": "<app>/config/domain_order.json",
+        "language": "r"
+      }
+    },
+    {
+      "name": "log ok",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/prog/adsl.log"
+      },
+      "project": "drop:lines",
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/prog/adsl.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 7,
+        "counts": {
+          "errors": 0,
+          "warnings": 0,
+          "notes": 2,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 0,
+          "warnings": 0
+        },
+        "issues": [],
+        "lineNumbers": {
+          "error": [],
+          "warning": [],
+          "note": [
+            5,
+            6
+          ],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "",
+        "exempted": [],
+        "notableCriteria": [],
+        "tail": 0
+      }
+    },
+    {
+      "name": "log fail",
+      "method": "GET",
+      "path": "/api/log",
+      "query": {
+        "path": "<root>/prog/fail.log"
+      },
+      "project": "drop:lines",
+      "status": 200,
+      "json": {
+        "found": true,
+        "logPath": "<root>/prog/fail.log",
+        "modifiedAt": "<ts>",
+        "lineCount": 9,
+        "counts": {
+          "errors": 1,
+          "warnings": 0,
+          "notes": 0,
+          "notable": 0
+        },
+        "actionable": {
+          "errors": 1,
+          "warnings": 0
+        },
+        "issues": [
+          {
+            "kind": "error",
+            "line": 4,
+            "text": "Error in gzfile(file, \"rb\") : cannot open the connection",
+            "code": null,
+            "continuation": [],
+            "context": [
+              4,
+              4
+            ],
+            "actionable": true
+          }
+        ],
+        "lineNumbers": {
+          "error": [
+            4
+          ],
+          "warning": [],
+          "note": [],
+          "notable": []
+        },
+        "truncated": false,
+        "truncationNote": "",
+        "outputs": [],
+        "realTime": "",
+        "exempted": [],
+        "notableCriteria": [],
+        "tail": 0
+      }
+    },
+    {
+      "name": "run list",
+      "method": "GET",
+      "path": "/api/runs",
+      "query": {
+        "root": "<root>"
+      },
+      "status": 200,
+      "json": {
+        "runs": [
+          {
+            "runId": "<run>",
+            "createdAt": "<ts>",
+            "startedAt": "<ts>",
+            "finishedAt": "<ts>",
+            "status": "finished",
+            "source": "manual",
+            "user": "<user>",
+            "summary": {
+              "total": 4,
+              "ran": 3,
+              "errors": 1,
+              "warnings": 1,
+              "skipped": 0,
+              "cancelled": 0,
+              "running": 0,
+              "finished": 4
+            },
+            "options": {
+              "executionMode": "sequential",
+              "maxWorkers": 2,
+              "failurePolicy": "skip-dependents",
+              "productionOnly": false,
+              "deleteOldLogs": false,
+              "sasOptions": "",
+              "timeoutMinutes": 0.0,
+              "commandOptions": "--verbose --no-echo"
+            },
+            "orderMode": "dependency"
+          }
+        ],
+        "active": null
+      }
+    }
+  ]
+}

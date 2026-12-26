@@ -1,0 +1,465 @@
+{
+ "case": "r-config",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "/* Study setup */\nlibname raw  \"<tmp>/data/raw\" access=readonly;\nlibname sdtm \"<tmp>/data/sdtm\";\nlibname adam \"<tmp>/data/adam\";\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ts.sas",
+   "text": "data sdtm.ts;\n  set raw.protocol;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/dm.sas",
+   "text": "* Demographics;\nproc sort data=raw.demog out=work.demog; by usubjid; run;\ndata sdtm.dm(label=\"Demographics\");\n  merge work.demog(in=a) raw.rand;\n  by usubjid;\n  if a;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ex.sas",
+   "text": "data sdtm.ex;\n  set raw.dosing end=eof;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sdtm/ae.sas",
+   "text": "%let src = raw;\ndata sdtm.ae;\n  set &src..adverse;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adsl.sas",
+   "text": "data adam.adsl;\n  merge sdtm.dm sdtm.ex;\n  by usubjid;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adae.sas",
+   "text": "proc sql;\n  create table adam.adae as\n  select * from sdtm.ae a\n  left join adam.adsl b on a.usubjid=b.usubjid;\nquit;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adam/adtte.sas",
+   "text": "data adam.adtte;\n  set adam.adsl adam.adae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/t_ae.sas",
+   "text": "libname ad \"<tmp>/data/adam\";\nproc freq data=ad.adae;\n  tables aesoc / out=work.t_ae;\nrun;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/tlf/l_ae.sas",
+   "text": "proc print data=adam.adae;\nrun;\n"
+  },
+  {
+   "do": "mkdir",
+   "path": "<root>/.hidden"
+  },
+  {
+   "do": "mkdir",
+   "path": "<root>/Zeta"
+  },
+  {
+   "do": "write",
+   "path": "<root>/top.sas",
+   "text": "data a; run;\n"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_R_CMD",
+   "value": "Rscript-test"
+  },
+  {
+   "do": "env",
+   "name": "BATCH_STUDIO_PYTHON_CMD",
+   "value": "python-test"
+  },
+  {
+   "name": "settings",
+   "method": "GET",
+   "path": "/api/config/settings",
+   "project": "drop:rInfo,pyInfo,rOptions,pythonOptions"
+  },
+  {
+   "name": "save settings",
+   "method": "POST",
+   "path": "/api/config/settings",
+   "body": {
+    "maxWorkers": 99,
+    "sasOptions": "-nonews",
+    "bogus": 1,
+    "rOptions": "  ",
+    "classMap": {
+     "sdtm": "sdtm"
+    }
+   },
+   "project": "drop:pythonOptions"
+  },
+  {
+   "name": "save settings low",
+   "method": "POST",
+   "path": "/api/config/settings",
+   "body": {
+    "maxWorkers": "0"
+   },
+   "project": "drop:pythonOptions"
+  },
+  {
+   "name": "save settings bad int",
+   "method": "POST",
+   "path": "/api/config/settings",
+   "body": {
+    "maxWorkers": "x"
+   }
+  },
+  {
+   "name": "save settings null int",
+   "method": "POST",
+   "path": "/api/config/settings",
+   "body": {
+    "maxWorkers": null
+   }
+  },
+  {
+   "name": "unscanned plan",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "plan no root",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {}
+  },
+  {
+   "name": "scan no root",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {}
+  },
+  {
+   "name": "scan bad name",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>",
+    "name": 5
+   }
+  },
+  {
+   "name": "scan null name",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>",
+    "name": null
+   }
+  },
+  {
+   "name": "scan missing",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<tmp>/nope"
+   }
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>",
+    "useLogs": false
+   }
+  },
+  {
+   "name": "plan class mode",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "orderMode": "class"
+   }
+  },
+  {
+   "name": "plan manual",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "orderMode": "manual",
+    "manualOrder": [
+     "adsl.sas",
+     "dm.sas"
+    ],
+    "selected": [
+     "adsl.sas",
+     "dm.sas"
+    ]
+   }
+  },
+  {
+   "name": "language get",
+   "method": "GET",
+   "path": "/api/config/language",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "language bad",
+   "method": "POST",
+   "path": "/api/config/language",
+   "body": {
+    "language": "sql"
+   },
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "domain order default",
+   "method": "GET",
+   "path": "/api/config/domain-order"
+  },
+  {
+   "name": "domain order study",
+   "method": "GET",
+   "path": "/api/config/domain-order",
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "domain order no root",
+   "method": "POST",
+   "path": "/api/config/domain-order",
+   "body": {
+    "sdtm_domains": [
+     "DM"
+    ]
+   }
+  },
+  {
+   "name": "domain order empty",
+   "method": "POST",
+   "path": "/api/config/domain-order",
+   "body": {
+    "x": 1
+   },
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "domain order save",
+   "method": "POST",
+   "path": "/api/config/domain-order",
+   "body": {
+    "sdtmDomains": [
+     {
+      "domain": "ex"
+     },
+     "dm",
+     "DM",
+     {
+      "name": "ZZ",
+      "category": "Custom"
+     }
+    ],
+    "adam_datasets": [
+     "ADTTE",
+     "ADSL"
+    ],
+    "description": "custom"
+   },
+   "query": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "plan after domain order",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "class bad",
+   "method": "POST",
+   "path": "/api/config/classes",
+   "body": {
+    "root": "<root>",
+    "program": "ts.sas",
+    "class": "x"
+   }
+  },
+  {
+   "name": "class set",
+   "method": "POST",
+   "path": "/api/config/classes",
+   "body": {
+    "root": "<root>",
+    "program": "ts.sas",
+    "class": "tlf"
+   }
+  },
+  {
+   "name": "class set 2",
+   "method": "POST",
+   "path": "/api/config/classes",
+   "body": {
+    "root": "<root>",
+    "program": "l_ae.sas",
+    "class": "other"
+   }
+  },
+  {
+   "name": "class clear",
+   "method": "POST",
+   "path": "/api/config/classes",
+   "body": {
+    "root": "<root>",
+    "program": "ts.sas",
+    "class": ""
+   }
+  },
+  {
+   "name": "plan after classes",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "selected": [
+     "l_ae.sas",
+     "ts.sas"
+    ]
+   }
+  },
+  {
+   "name": "config unknown",
+   "method": "GET",
+   "path": "/api/config/nope"
+  },
+  {
+   "name": "browse",
+   "method": "GET",
+   "path": "/api/browse",
+   "query": {
+    "path": "<root>"
+   }
+  },
+  {
+   "name": "browse pgm",
+   "method": "GET",
+   "path": "/api/browse",
+   "query": {
+    "path": "<root>/pgm/sdtm"
+   }
+  },
+  {
+   "name": "browse missing",
+   "method": "GET",
+   "path": "/api/browse",
+   "query": {
+    "path": "<tmp>/missing"
+   }
+  },
+  {
+   "name": "program",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/adam/adsl.sas"
+   }
+  },
+  {
+   "name": "program dir",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/adam"
+   }
+  },
+  {
+   "name": "program missing",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/none.sas"
+   }
+  },
+  {
+   "name": "program outside",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<tmp>/x.sas"
+   }
+  },
+  {
+   "name": "program unscanned file",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/setup.sas"
+   }
+  },
+  {
+   "name": "log missing",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/pgm/sdtm/ts.log"
+   }
+  },
+  {
+   "name": "log outside",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "/etc/passwd"
+   }
+  },
+  {
+   "name": "log bad tail",
+   "method": "GET",
+   "path": "/api/log",
+   "query": {
+    "path": "<root>/pgm/sdtm/ts.log",
+    "tail": "x"
+   }
+  },
+  {
+   "name": "invalid json",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": "{not json",
+   "project": "drop:error"
+  },
+  {
+   "name": "unknown endpoint",
+   "method": "GET",
+   "path": "/api/nothing"
+  },
+  {
+   "name": "delete unknown",
+   "method": "DELETE",
+   "path": "/api/studies"
+  },
+  {
+   "name": "program-info",
+   "method": "GET",
+   "path": "/api/program-info",
+   "query": {
+    "root": "<root>"
+   },
+   "project": "drop:size"
+  }
+ ]
+}

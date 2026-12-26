@@ -1,0 +1,142 @@
+/* Batch Studio - R Shiny edition additions (tokens only).
+ * Shiny's grey "disconnected" overlay is replaced by the app's own amber
+ * banner (bs-shiny-bridge.js shows it); a busy R session shows a progress cursor.
+ * Pattern: Migrate Studio R edition, www/css/mig-shiny.css
+ * (Copyright (c) 2026 Meta-Xceed, Inc., SPDX-License-Identifier: Apache-2.0).
+ */
+#shiny-disconnected-overlay{display:none !important}
+#shiny-notification-panel{display:none}
+html.shiny-busy,html.shiny-busy body{cursor:progress}
+html.shiny-busy .btn,html.shiny-busy .seg-btn{cursor:progress}
+
+/* Batch Studio name and tagline: top bar and About dialog. */
+.logo-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15}
+.logo-sub{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;letter-spacing:0}
+.about-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
+.about-dialog .about-subtitle{margin:0;font-size:15px;line-height:1.35;color:var(--muted)}
+@media (max-width:1240px){.logo-sub{display:none}}
+
+#refreshStudyActions[hidden],#workActions[hidden]{display:none}
+
+/* Keep the refresh spinner optional for people who prefer reduced motion. */
+#btnRefreshStudy.is-busy .icon{animation:tlf-status-spin .8s linear infinite}
+@media (prefers-reduced-motion: reduce){#btnRefreshStudy.is-busy .icon{animation:none}}
+
+/* Actionable log counts in the program rail; keep the application font. */
+.rail-counts{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rail-count{display:inline-flex;align-items:center;gap:4px}
+.rail-count-dot{width:7px;height:7px;border-radius:50%}
+.rail-count-dot.is-error{background:var(--red)}
+.rail-count-dot.is-warning{background:var(--amber)}
+.rail-count-sep{color:var(--muted);font-weight:400}
+.rail-count.is-zero{color:var(--muted)}
+.rail-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;line-height:1.25}
+.rail-meta .rail-counts{font-size:11px;gap:6px}
+.rail-meta .rail-count-dot{width:6px;height:6px}
+
+/* Fixed-size dependency cards and SVG-only gutter connections. */
+#graphDatasetsControl[hidden],#graphLegend[hidden]{display:none}
+.bs-graph text{font-size:12.5px}
+.dep-list{position:relative;margin:16px 12px 16px 4px;padding-right:12px}
+.dep-gutter{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.dep-arc,.dep-arrow{fill:none;stroke:var(--violet);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.dep-source{fill:var(--violet)}
+.dep-arc.is-backward,.dep-arrow.is-backward{stroke:var(--amber)}
+.dep-source.is-backward{fill:var(--amber)}
+.dep-card{position:relative;box-sizing:border-box;height:40px;margin-bottom:16px;padding:0 12px 0 16px;
+  display:flex;align-items:center;gap:10px;border:.5px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);cursor:pointer}
+.dep-card:last-child{margin-bottom:0}
+.dep-card::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:4px;border-radius:0 2px 2px 0;background:var(--muted)}
+.dep-card.cls-sdtm::before{background:var(--blue)}
+.dep-card.cls-adam::before{background:var(--violet)}
+.dep-card.cls-tlf::before{background:var(--coral)}
+.dep-card:hover{border-color:var(--violet)}
+.dep-card.is-selected{border:2px solid var(--violet)}
+.dep-card:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.dep-card.is-dim[role="button"],
+.dep-card.is-dim[role="group"]::before,
+.dep-card.is-dim[role="group"] > :not(.dep-acts){opacity:.38}
+.dep-card.is-dim[role="group"]{border-color:color-mix(in srgb,var(--line) 38%,transparent)}
+.dep-card.is-dim[role="group"]:hover{border-color:color-mix(in srgb,var(--violet) 38%,transparent)}
+.dep-name{min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dep-group{flex:none;font-size:11px;color:var(--muted)}
+.dep-acts{display:inline-flex;gap:6px;flex:none;margin-inline:auto}
+.dep-card .dep-acts ~ .dep-tags{margin-left:0}
+.dep-act{appearance:none;display:inline-flex;flex:none;padding:0;border:0;background:none}
+.dep-act > svg{display:block;overflow:visible}
+.dep-state{flex:none;font-size:11px}
+.dep-state.is-running{color:var(--violet)}
+.dep-state.is-waiting{color:var(--muted)}
+.dep-tags{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;max-width:65%;margin-left:auto;overflow:hidden}
+.dep-tag{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:20px;max-width:100%;min-width:0;padding:2px 7px;border:.5px solid var(--line);border-radius:999px;
+  font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dep-tag.is-backward{color:var(--amber);flex:none}
+.dep-tag-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bs-ficon{width:12px;height:12px;vertical-align:-2px;margin-right:3px;flex:none;fill:none;stroke-width:1.6}
+.bs-ficon-dataset{color:var(--blue)}
+.bs-ficon-rds{color:var(--violet)}
+.bs-ficon-xlsx{color:var(--green)}
+.bs-ficon-csv{color:var(--amber)}
+.bs-ficon-rtf{color:var(--coral)}
+.bs-ficon-file{color:var(--muted)}
+.dep-hint{margin:12px 16px;font-size:12px;color:var(--muted)}
+
+/* Live Run Order statuses. */
+.bs-pill-running{background:var(--tint-blue);color:#1d5c94;border-color:rgba(55,138,221,.3)}
+.bs-pill-running .spinner{color:inherit;border-color:currentColor;border-right-color:transparent}
+.bs-done{display:inline-flex;align-items:center;gap:6px}
+.bs-check,.bs-cross{width:14px;height:14px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bs-check{stroke:var(--green)}
+.rail-loading-done{color:var(--green);font-weight:600}
+.rail-loading .bs-check{width:16px;height:16px}
+.bs-cross{stroke:var(--red)}
+#studyMenu{left:0;right:auto;max-width:min(640px,calc(100vw - 32px))}
+#studyMenu .menu-label{overflow:hidden;text-overflow:ellipsis}
+#mainMenu [data-action="save-script"][hidden],#mainMenu [data-action="open-script"][hidden]{display:none}
+.dep-hit{background:#fde047;color:inherit;border-radius:2px;padding:0 1px}
+[data-theme="dark"] .dep-hit{background:rgba(250,204,21,.45)}
+.dep-search{width:min(320px,100%)}
+.nav-label-menu.is-loading{color:transparent;position:relative;cursor:progress}
+.nav-label-menu.is-loading::after{content:"";width:14px;height:14px;position:absolute;inset:0;margin:auto;border:2px solid var(--line);border-right-color:var(--violet);border-radius:50%;animation:tlf-status-spin .8s linear infinite}
+
+.log-summary{padding:16px;overflow:auto;min-width:0;max-width:100%}
+.log-summary-tiles{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.log-summary-tile{display:flex;flex:1;min-width:80px;flex-direction:column;gap:6px;padding:12px;border-left:3px solid;background:var(--surface-2);border-radius:6px}
+.log-summary-tile strong{font-size:24px;color:var(--heading)}
+.log-summary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.log-summary-grid section{min-width:0}
+.log-summary-chart{height:240px;position:relative;min-width:0;max-width:100%}
+.log-summary-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:16px 0}
+.log-summary-table th,.log-summary-table td{padding:6px;text-align:left;overflow-wrap:anywhere}
+.log-summary-table th:first-child{width:46%}
+.log-summary-table button{overflow-wrap:anywhere;max-width:100%;text-align:left}
+.log-summary-table .bs-count-link{border:0;background:none;padding:0;font:inherit;color:var(--blue);cursor:pointer;text-decoration:none}
+.log-summary-table .bs-count-link:hover{text-decoration:underline}
+.log-summary-table .bs-count-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+.log-issues-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:16px;min-width:0;max-width:100%;box-sizing:border-box}
+.log-issues-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.log-issues-head h3{margin:0}
+.log-issues-card .bs-search{flex-wrap:wrap;min-width:0}
+.log-issues-card .bs-search[hidden]{display:none}
+.log-issues-card .mini-search{min-width:0;max-width:100%;flex:1}
+.log-issues-scroll{max-height:420px;overflow:auto;min-height:0;min-width:0}
+.log-issues-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.log-issues-table th,.log-issues-table td{padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.log-issues-table thead th{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line)}
+.log-issues-table th:nth-child(1){width:21%}
+.log-issues-table th:nth-child(2){width:16%}
+.log-issues-table th:nth-child(3){width:9%}
+.log-issues-table th:nth-child(4){width:40%}
+.log-issues-table th:nth-child(5){width:14%}
+.log-issues-table .pill,.log-issues-table .chip{white-space:normal;font-size:10px;max-width:100%;box-sizing:border-box}
+.log-issues-table .log-issue-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.log-issues-limit{font-size:12px;color:var(--muted);margin-top:8px}
+.log-issues-card.is-expanded{position:fixed;inset:16px;z-index:70;margin:0;display:flex;flex-direction:column;max-width:none}
+.log-issues-card.is-expanded .log-issues-scroll{flex:1;max-height:none}
+.log-issues-card.is-expanded .log-issues-head,.log-issues-card.is-expanded .bs-search{flex-shrink:0}
+@media(max-width:760px){.log-summary-grid{grid-template-columns:minmax(0,1fr)}.log-summary{padding:10px}.log-summary-table{font-size:11px}}
+#logPanel .bs-log-head[hidden],#logNav[hidden],#logSearch[hidden],#logView[hidden],#logSummary[hidden],#btnLogSummaryBack[hidden]{display:none!important}
+
+.about-features{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.5}
+.about-features li{margin:4px 0}

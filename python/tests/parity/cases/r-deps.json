@@ -1,0 +1,150 @@
+{
+ "case": "r-deps",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/setup.sas",
+   "text": "libname src \"<tmp>/src\";\nlibname out \"<tmp>/out\";\nlibname cat (\"<tmp>/a\" \"<tmp>/b\");\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/one.sas",
+   "text": "/* block ; comment */\n* statement comment;\n%* macro comment;\ndata out.one(keep=a b) out.two;\n  set src.raw(where=(x>1)) end=eof;\nrun;\nproc sort data=out.one; by a; run;\nproc means data=out.two noprint;\n  output out=out.stats mean=m;\nrun;\nproc append base=out.all data=out.one; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/two.sas",
+   "text": "proc sql;\n  create table out.three as select * from out.one a, out.two (keep=x) as b\n  inner join out.stats s on 1=1;\n  insert into out.all select * from dictionary.tables;\nquit;\ndata _null_; set out.three; run;\n%let lib = out;\ndata &lib..four; set &unknown..x; run;\ndata \"quoted;name\"; x='a;b'; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/three.sas",
+   "text": "data out.five; merge out.four out.three; run;\ndata out.one; set out.five; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/sub/one.sas",
+   "text": "data work.x; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/uni/naive.sas",
+   "text": "data out.naive; set out.one; run; /* ünïcödé */\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/debug/two.log",
+   "text": "NOTE: There were 5 observations read from the data set OUT.EXTRA.\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/one.log",
+   "text": "NOTE: Libref OUT was successfully assigned as follows:\n      Engine:        V9\n      Physical Name: <tmp>/out\nNOTE: Appending OUT.ONE to OUT.ALL.\nNOTE: Copying SRC.LOOKUP to OUT.LOOKUP\nNOTE: Table OUT.SQL created, with 3 rows and 2 columns.\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/autoexec_extra.sas",
+   "text": "data out.never; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/.hidden/h.sas",
+   "text": "data out.hidden; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/_to_delete/d.sas",
+   "text": "data out.deleted; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/v_one.sas",
+   "text": "data out.v_one; set out.one; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/adlb.sas",
+   "text": "data out.adlb; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/suppae.sas",
+   "text": "data out.suppae; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/g_fig.sas",
+   "text": "data out.fig; run;\n"
+  },
+  {
+   "do": "touch",
+   "path": "<root>/pgm/one.log",
+   "ref": "<root>/pgm/one.sas",
+   "seconds": -50
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "plan",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "plan class",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "orderMode": "class"
+   }
+  },
+  {
+   "name": "plan selected",
+   "method": "POST",
+   "path": "/api/plan",
+   "body": {
+    "root": "<root>",
+    "selected": [
+     "three.sas",
+     "two.sas",
+     "zzz.sas"
+    ]
+   }
+  },
+  {
+   "name": "program one",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/one.sas"
+   }
+  },
+  {
+   "name": "program two",
+   "method": "GET",
+   "path": "/api/program",
+   "query": {
+    "path": "<root>/pgm/two.sas"
+   }
+  },
+  {
+   "name": "scan no logs",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>",
+    "useLogs": false
+   }
+  }
+ ]
+}

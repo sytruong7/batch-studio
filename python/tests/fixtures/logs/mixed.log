@@ -1,0 +1,25 @@
+1                                                          The SAS System                       08:01 Friday, October 16, 2026
+
+NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA.
+WARNING: Unable to copy SASUSER registry to WORK registry. Because of this, you will not see registry customizations during this
+         session.
+1          libname adam "/studies/xyz101/data/adam";
+NOTE: Libref ADAM was successfully assigned as follows:
+      Engine:        V9
+      Physical Name: /studies/xyz101/data/adam
+2          data adam.adsl;
+3            merge sdtm.dm(in=a) sdtm.ex;
+4            by usubjid;
+5            trtsdt = put(exstdtc, 8.);
+6          run;
+
+NOTE: Variable X is uninitialized.
+ERROR: Variable TRT01A not found.
+       The variable may be misspelled
+       or not on the input data set.
+WARNING: The variable AGEU in the DROP, KEEP, or RENAME list has never been referenced.
+a=1 _ERROR_=1 _N_=1
+NOTE: The SAS System stopped processing this step because of errors.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds

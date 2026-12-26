@@ -1,0 +1,81 @@
+{
+ "case": "r-cancel-conflict",
+ "tz": "America/New_York",
+ "steps": [
+  {
+   "do": "write",
+   "path": "<root>/pgm/a.sas",
+   "text": "/* fake: sleep=6 */\ndata work.a; x=1; run;\n"
+  },
+  {
+   "do": "write",
+   "path": "<root>/pgm/b.sas",
+   "text": "data work.b; set work.a; run;\n"
+  },
+  {
+   "do": "fake_sas"
+  },
+  {
+   "name": "scan",
+   "method": "POST",
+   "path": "/api/scan",
+   "body": {
+    "root": "<root>"
+   }
+  },
+  {
+   "name": "start",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "a.sas",
+     "b.sas"
+    ]
+   }
+  },
+  {
+   "do": "sleep",
+   "seconds": 3
+  },
+  {
+   "name": "conflict",
+   "method": "POST",
+   "path": "/api/runs",
+   "body": {
+    "root": "<root>",
+    "programs": [
+     "b.sas"
+    ]
+   },
+   "project": "drop:activeRunId"
+  },
+  {
+   "name": "cancel",
+   "method": "POST",
+   "path": "/api/runs/<lastRun>/cancel"
+  },
+  {
+   "do": "wait_run"
+  },
+  {
+   "name": "record cancelled",
+   "method": "GET",
+   "path": "/api/runs/<lastRun>"
+  },
+  {
+   "name": "cancel finished",
+   "method": "POST",
+   "path": "/api/runs/<lastRun>/cancel"
+  },
+  {
+   "name": "list",
+   "method": "GET",
+   "path": "/api/runs",
+   "query": {
+    "root": "<root>"
+   }
+  }
+ ]
+}

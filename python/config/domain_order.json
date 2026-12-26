@@ -1,0 +1,367 @@
+{
+  "description": "Default CDISC order (DoLoup DATAFLOW_DOMAIN_ORDER_STANDARD_GROUPS). Copy to <study>/.batchstudio/domain_order.json to customise.",
+  "sdtm_domains": [
+    {
+      "domain": "TA",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "TD",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "TE",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "TI",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "TM",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "TS",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "TV",
+      "groupName": "Trial Design"
+    },
+    {
+      "domain": "DM",
+      "groupName": "Special-Purpose"
+    },
+    {
+      "domain": "CO",
+      "groupName": "Special-Purpose"
+    },
+    {
+      "domain": "SE",
+      "groupName": "Special-Purpose"
+    },
+    {
+      "domain": "SV",
+      "groupName": "Special-Purpose"
+    },
+    {
+      "domain": "CM",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "AG",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "EC",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "EX",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "ML",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "PR",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "SU",
+      "groupName": "Interventions"
+    },
+    {
+      "domain": "AE",
+      "groupName": "Events"
+    },
+    {
+      "domain": "BE",
+      "groupName": "Events"
+    },
+    {
+      "domain": "CE",
+      "groupName": "Events"
+    },
+    {
+      "domain": "DS",
+      "groupName": "Events"
+    },
+    {
+      "domain": "DV",
+      "groupName": "Events"
+    },
+    {
+      "domain": "HO",
+      "groupName": "Events"
+    },
+    {
+      "domain": "MH",
+      "groupName": "Events"
+    },
+    {
+      "domain": "BS",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "CP",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "CV",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "DA",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "DD",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "EG",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "FT",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "GF",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "IE",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "IS",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "LB",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "MB",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "MI",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "MK",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "MS",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "NV",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "OE",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "PC",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "PE",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "PP",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "RE",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "RP",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "RS",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "SC",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "SS",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "TR",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "TU",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "UR",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "VS",
+      "groupName": "Findings"
+    },
+    {
+      "domain": "FA",
+      "groupName": "Findings About"
+    },
+    {
+      "domain": "SR",
+      "groupName": "Findings About"
+    }
+  ],
+  "adam_datasets": [
+    {
+      "dataset": "ADSL",
+      "groupName": "ADSL - Subject-Level Analysis Dataset"
+    },
+    {
+      "dataset": "ADLB",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADVS",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADEG",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADPE",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADQS",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADEFF",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADRESP",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADRS",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADTR",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADTU",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADPC",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADPP",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADPD",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADPRO",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADSUMMARY",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADPOOL",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADTLF",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADAM_BDS",
+      "groupName": "BDS - Basic Data Structure"
+    },
+    {
+      "dataset": "ADTTE",
+      "groupName": "BDS-TTE - Basic Data Structure - Time-to-Event"
+    },
+    {
+      "dataset": "ADAM_TTE",
+      "groupName": "BDS-TTE - Basic Data Structure - Time-to-Event"
+    },
+    {
+      "dataset": "ADNCA",
+      "groupName": "BDS-NCA - Basic Data Structure - Non-Compartmental Analysis"
+    },
+    {
+      "dataset": "ADPPK",
+      "groupName": "BDS-POPPK - Basic Data Structure - Population PK"
+    },
+    {
+      "dataset": "ADPOPPK",
+      "groupName": "BDS-POPPK - Basic Data Structure - Population PK"
+    },
+    {
+      "dataset": "ADCM",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADMH",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADPR",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADSU",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADDS",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADEX",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADEC",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADAM_OCCDS",
+      "groupName": "OCCDS - Occurrences Data Structure"
+    },
+    {
+      "dataset": "ADAE",
+      "groupName": "OCCDS-AE - Occurrences Data Structure - Adverse Events"
+    },
+    {
+      "dataset": "ADAM_CUSTOM",
+      "groupName": "ADaM Other - Other sponsor-defined ADaM datasets"
+    }
+  ]
+}
