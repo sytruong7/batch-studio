@@ -85,7 +85,7 @@ local({
     }
     formals(wrapper) <- formals(original)
     environment(wrapper) <- env
-    attr(wrapper, "batchiq_trace") <- TRUE
+    attr(wrapper, "batchstudio_trace") <- TRUE
     wrapper
   }
 
@@ -98,7 +98,7 @@ local({
       for (where in places) {
         if (!exists(s[1], envir = where, inherits = FALSE)) next
         original <- get(s[1], envir = where, inherits = FALSE)
-        if (!is.function(original) || isTRUE(attr(original, "batchiq_trace"))) next
+        if (!is.function(original) || isTRUE(attr(original, "batchstudio_trace"))) next
         locked <- bindingIsLocked(s[1], where)
         tryCatch({
           replacement <- wrap(original, s[2], s[3], s[4])
@@ -116,7 +116,7 @@ local({
   }
 
   # R_PROFILE_USER replaces the usual profile, so still run the user's own one.
-  profiles <- c(Sys.getenv("BATCHIQ_USER_R_PROFILE", ""), ".Rprofile", path.expand("~/.Rprofile"))
+  profiles <- c(Sys.getenv("BATCH_STUDIO_USER_R_PROFILE", ""), ".Rprofile", path.expand("~/.Rprofile"))
   for (profile in profiles[nzchar(profiles)]) {
     if (file.exists(profile)) { source(profile, local = FALSE); break }
   }

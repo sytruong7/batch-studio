@@ -368,13 +368,13 @@ bs_dataset_trace_env <- function(language, enabled, trace_dir, flags = character
     bs_log("dataset trace off: option ", disabled[1])
     return(character(0))
   }
-  file <- file.path(trace_dir, if (language == "r") "batchiq-trace.R" else "sitecustomize.py")
+  file <- file.path(trace_dir, if (language == "r") "batchstudio-trace.R" else "sitecustomize.py")
   if (!bs_is_file(file)) return(character(0))
   if (language == "python") {
     previous <- Sys.getenv("PYTHONPATH", "")
     return(c(PYTHONPATH = paste0(trace_dir, if (nzchar(previous)) paste0(.Platform$path.sep, previous) else "")))
   }
-  c(R_PROFILE_USER = file, BATCHIQ_USER_R_PROFILE = Sys.getenv("R_PROFILE_USER", ""))
+  c(R_PROFILE_USER = file, BATCH_STUDIO_USER_R_PROFILE = Sys.getenv("R_PROFILE_USER", ""))
 }
 
 bs_export_script <- function(root, programs, order, target_os, sas_cmd, sas_options = "", language = "sas",
@@ -407,7 +407,7 @@ bs_export_script <- function(root, programs, order, target_os, sas_cmd, sas_opti
                paste0('if not exist "', literal(dirname(progress)), '" mkdir "', literal(dirname(progress)), '"'),
                paste0('set "bs_progress=', literal(progress), '"'), 'set "bs_finished=0"', event("run-start"))
     if (length(trace_env) && language == "python") lines <- c(lines, 'set "bs_original_pythonpath=%PYTHONPATH%"')
-    if (length(trace_env) && language == "r") lines <- c(lines, 'set "BATCHIQ_USER_R_PROFILE=%R_PROFILE_USER%"')
+    if (length(trace_env) && language == "r") lines <- c(lines, 'set "BATCH_STUDIO_USER_R_PROFILE=%R_PROFILE_USER%"')
     for (name in order) {
       prog <- by_name[[name]]$path
       command <- program_command(prog)
@@ -443,7 +443,7 @@ bs_export_script <- function(root, programs, order, target_os, sas_cmd, sas_opti
       command <- program_command(prog)
       inject <- if (!length(trace_env)) "" else if (language == "python") {
         paste0("PYTHONPATH=", bs_shlex_quote(trace_dir), '"${PYTHONPATH:+:$PYTHONPATH}" ')
-      } else paste0('BATCHIQ_USER_R_PROFILE="${R_PROFILE_USER-}" R_PROFILE_USER=', bs_shlex_quote(trace_env[["R_PROFILE_USER"]]), " ")
+      } else paste0('BATCH_STUDIO_USER_R_PROFILE="${R_PROFILE_USER-}" R_PROFILE_USER=', bs_shlex_quote(trace_env[["R_PROFILE_USER"]]), " ")
       lines <- c(lines, event("start", name, "Running"),
                  paste0("cd ", bs_shlex_quote(bs_path_parent(prog)), " && ", inject,
                         paste(vapply(command, bs_shlex_quote, character(1)), collapse = " "),

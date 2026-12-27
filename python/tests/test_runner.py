@@ -17,7 +17,7 @@ from unittest import mock
 
 from helpers import ORDER, AppTest, fake_sas_cmd, rows_of, set_fake, ts, wait_run
 
-from batchiq import config, procs, runfiles, runner, store, util
+from batchstudio import config, procs, runfiles, runner, store, util
 
 
 def fake_processes_for(root: str) -> int:
@@ -132,7 +132,7 @@ class RunnerTest(AppTest):
 
     def test_a_stale_lock_with_a_dead_worker_is_reclaimed_and_its_run_marked(self):
         root = self.run_study("sleep=0.05 exit=0")
-        from batchiq import study
+        from batchstudio import study
         old = runner.build_record({"root": root, "programs": ["ts.sas"]}, programs=study.study(self.ctx, root)["programs"])
         old["status"] = "running"
         store.write_json(runfiles.run_file(root, old["runId"]), old)
@@ -182,7 +182,7 @@ class RunnerTest(AppTest):
     def test_script_export(self):
         root = self.study()
         self.call("POST", "/api/scan", {"root": root})
-        programs = __import__("batchiq.study", fromlist=["study"]).study(self.ctx, root)["programs"]
+        programs = __import__("batchstudio.study", fromlist=["study"]).study(self.ctx, root)["programs"]
         script = runner.export_script(root, programs, ORDER, "linux", "sas")
         lines = script.split("\n")
         markers = [ln[len("# PROGRAM: "):] for ln in lines if ln.startswith("# PROGRAM:")]

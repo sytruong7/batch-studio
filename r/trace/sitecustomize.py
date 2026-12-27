@@ -33,7 +33,7 @@ def _say(kind, path, df=None):
 
 def _wrap(owner, name, kind, path_of, data_of):
     fn = getattr(owner, name, None)
-    if fn is None or getattr(fn, "_batchiq", False):
+    if fn is None or getattr(fn, "_batchstudio", False):
         return
     def wrapper(*args, **kwargs):
         _state.depth = getattr(_state, "depth", 0) + 1
@@ -46,7 +46,7 @@ def _wrap(owner, name, kind, path_of, data_of):
         except Exception:
             pass  # tracing must never break the program
         return out
-    wrapper._batchiq = True
+    wrapper._batchstudio = True
     wrapper.__wrapped__ = fn
     setattr(owner, name, wrapper)
 

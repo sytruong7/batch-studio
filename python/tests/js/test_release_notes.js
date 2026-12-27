@@ -46,8 +46,8 @@ test('changelog preserves both prior releases and matches Beta 0.3 highlights to
   assert.deepStrictEqual(Array.from(list.matchAll(/<li>(.*?)<\/li>/g), m => m[1]), features);
   assert.ok(about.includes('Build date: 2026-12-26'));
   assert.ok(about.includes('id="aboutVersion">Beta 0.3'));
-  // Python edition: the version constants live in batchiq/config.py.
-  const py = fs.readFileSync(path.join(__dirname, '../../batchiq/config.py'),'utf8');
+  // Python edition: the version constants live in batchstudio/config.py.
+  const py = fs.readFileSync(path.join(__dirname, '../../batchstudio/config.py'),'utf8');
   assert.ok(py.includes('VERSION = "0.3.0"'));assert.ok(py.includes('DISPLAY_VERSION = "Beta 0.3"'));
   assert.ok(py.includes('BUILD_DATE = "2026-12-26"'));
   const previous = lines.slice(lines.indexOf('## Beta 0.1 · 2026-10-23'));

@@ -1373,7 +1373,7 @@ def main(argv=None) -> int:
         cov_rc = base / "coveragerc" if args.coverage else None
         server = Server("main", base / "data", out, coverage_rc=cov_rc, edition=args.edition, r_app=r_app)
         if cov_rc:
-            cov_rc.write_text(f"[run]\nparallel = True\nconcurrency = thread\nsource = {server.app}/batchiq,{server.app}\n"
+            cov_rc.write_text(f"[run]\nparallel = True\nconcurrency = thread\nsource = {server.app}/batchstudio,{server.app}\n"
                               f"omit = {server.app}/tests/*\n  {server.app}/tools/*\ndata_file = {out}/.coverage\n", encoding="utf-8")
             for f in out.glob(".coverage*"):
                 f.unlink()

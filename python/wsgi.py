@@ -20,7 +20,7 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
-from batchiq import config, scheduler, web  # noqa: E402
+from batchstudio import config, scheduler, web  # noqa: E402
 
 _cfg = config.load_config({}, app_dir=APP_DIR)
 _cfg["exit_stops_server"] = False

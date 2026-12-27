@@ -8,12 +8,12 @@ How the Python edition works, as built (see "Decisions taken").
 bs-app.js  fetch('/api/runs/r-…')                    unchanged R-edition code
    │ window.fetch, wrapped by www/js/bs-py-bridge.js (base-relative URL, scan token, offline banner)
    ▼ HTTP
-batchiq/web.py  WSGI application: static www/ (Cache-Control: no-store) | /api/* | POST /api/exit
+batchstudio/web.py  WSGI application: static www/ (Cache-Control: no-store) | /api/* | POST /api/exit
    ▼
-batchiq/api.py  handle_request() → route(): users allowlist, identity, server roots, admin check
+batchstudio/api.py  handle_request() → route(): users allowlist, identity, server roots, admin check
    │            under ctx.lock except whoami, version, scan-progress, release-notes
    ▼
-batchiq/study.py → store / classify / sasdeps / codeio / saslog / runner / runfiles / scheduler
+batchstudio/study.py → store / classify / sasdeps / codeio / saslog / runner / runfiles / scheduler
    ▼
 {status, json} | {status, text, contentType, filename}  →  JSON (ensure_ascii=False) or text download
 ```

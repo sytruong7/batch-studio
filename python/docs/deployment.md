@@ -78,7 +78,7 @@ Both editions can serve the same data folder at the same time: one active run pe
 ## Validation notes (GxP)
 
 - **Unchanged from the R edition.** `www/` UI code (proven by `tools/check_www_parity.py`), the run semantics and the file formats.
-- **Changed platform layer** (in scope for OQ): the Python engine (`batchiq/*.py`), the HTTP server and bridge, worker processes, lock and cancel files, the scheduler thread.
+- **Changed platform layer** (in scope for OQ): the Python engine (`batchstudio/*.py`), the HTTP server and bridge, worker processes, lock and cancel files, the scheduler thread.
 - **Evidence.**
   - `python3 tools/run_tests.py`: 17 golden cases (10 recorded from the R edition), the R-oracle parser corpus, runs, scheduler, CLI, HTTP, logging, tracing and live interoperability with the R edition.
   - `python3 tools/run_js_tests.py` and `python3 tools/check_www_parity.py`.

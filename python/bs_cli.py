@@ -29,8 +29,8 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
-from batchiq import config, jsonio, runfiles, runner, sasdeps, scheduler, store, study, util, worker  # noqa: E402
-from batchiq.errors import NotFound, RunConflict  # noqa: E402
+from batchstudio import config, jsonio, runfiles, runner, sasdeps, scheduler, store, study, util, worker  # noqa: E402
+from batchstudio.errors import NotFound, RunConflict  # noqa: E402
 
 PROG = "bs_cli.py"
 
@@ -134,7 +134,7 @@ def make_ctx(opts) -> config.Context:
 
 
 REQUIRED = ["www/index.html", "www/css/batch-studio.css", "www/css/theme.css", "www/js/bs-app.js",
-            "www/js/bs-py-bridge.js", "batchiq/sasdeps.py", "batchiq/runner.py", "config/domain_order.json",
+            "www/js/bs-py-bridge.js", "batchstudio/sasdeps.py", "batchstudio/runner.py", "config/domain_order.json",
             "run_batch_studio.py"]
 
 
@@ -160,7 +160,7 @@ def cmd_check(ctx, opts) -> int:
 
 
 def classify_order(ctx, root):
-    from batchiq import classify
+    from batchstudio import classify
     return classify.load_domain_order(root, study.default_domain_order_file(ctx))
 
 

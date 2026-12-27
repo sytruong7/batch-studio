@@ -8,7 +8,7 @@ The R Shiny edition of Batch Studio. It serves **Batch Studio's `www/`**, derive
 
 ## Reference material
 - `../python/`: the Python edition — the behaviour and JSON reference (read-only).
-- `python/`: the bundled Python engine, including `api.py` and the `run-worker` command in `python/batch_studio.py`. It is maintained separately from the Python edition's `batchiq/` package. Regenerate the goldens when it changes.
+- `python/`: the bundled Python engine, including `api.py` and the `run-worker` command in `python/batch_studio.py`. It is maintained separately from the Python edition's `batchstudio/` package. Regenerate the goldens when it changes.
 - `tests/parity/*.json`: golden replies written by `python3 tools/make_parity_goldens.py`. **Never hand-edit.**
 
 ## Commands

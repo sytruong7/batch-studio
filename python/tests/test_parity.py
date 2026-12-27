@@ -21,7 +21,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parity_replay as pr  # noqa: E402
 
-from batchiq import scheduler, store  # noqa: E402
+from batchstudio import scheduler, store  # noqa: E402
 
 ORIGINAL = ["xyz101", "xyz101-after-run", "cycle", "macro-and-sql", "big-log", "rewritten-log", "schedules"]
 RECORDED = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(pr.PARITY, "r-*.json")))

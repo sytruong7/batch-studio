@@ -1,5 +1,5 @@
 {
-  "description": "Default CDISC order (DoLoup DATAFLOW_DOMAIN_ORDER_STANDARD_GROUPS). Copy to <study>/.batchstudio/domain_order.json to customise.",
+  "description": "Default CDISC order (SDTM and ADaM standard groups). Copy to <study>/.batchstudio/domain_order.json to customise.",
   "sdtm_domains": [
     {
       "domain": "TA",

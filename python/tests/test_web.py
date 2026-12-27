@@ -15,7 +15,7 @@ import urllib.request
 
 from helpers import AppTest
 
-from batchiq import web
+from batchstudio import web
 
 
 class WebTest(AppTest):
@@ -50,6 +50,9 @@ class WebTest(AppTest):
             ({}, 200),
             ({"Host": "batch.example.org", "Origin": "https://batch.example.org"}, 200),
             ({"Origin": "https://batch.example.org"}, 200),
+            ({"Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "cross-site"}, 403),
+            ({"Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "same-origin"}, 200),
+            ({"Sec-Fetch-Dest": "document", "Sec-Fetch-Site": "cross-site"}, 200),
         ]
         for headers, expected in cases:
             with self.subTest(headers=headers):
@@ -57,7 +60,8 @@ class WebTest(AppTest):
 
     def test_hosted_wsgi_can_leave_request_guard_unset(self):
         self.serve(guard="")
-        headers = {"Host": "internal.example", "Origin": "https://app.example"}
+        headers = {"Host": "internal.example", "Origin": "https://app.example",
+                   "Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "cross-site"}
         self.assertEqual(self.http("GET", "/api/version", headers=headers)[0], 200)
 
     def test_static_files_are_served_uncached_and_traversal_is_refused(self):
@@ -68,15 +72,15 @@ class WebTest(AppTest):
         self.assertIn(b'window.BATCH_STUDIO_EDITION = "python"', body)
         status, headers, _ = self.http("GET", "/js/bs-app.js")
         self.assertEqual((status, headers["Content-Type"]), (200, "text/javascript"))
-        self.assertEqual(self.http("GET", "/../batchiq/config.py")[0], 404)
-        self.assertEqual(self.http("GET", "/%2e%2e/batchiq/config.py")[0], 404)
+        self.assertEqual(self.http("GET", "/../batchstudio/config.py")[0], 404)
+        self.assertEqual(self.http("GET", "/%2e%2e/batchstudio/config.py")[0], 404)
         self.assertEqual(self.http("GET", "/nope.js")[0], 404)
         status, _, body = self.http("HEAD", "/index.html")
         self.assertEqual((status, body), (200, b""))
 
     def test_version_offers_the_bundled_sample_study_unless_server_roots_exclude_it(self):
         from helpers import APP
-        from batchiq import util
+        from batchstudio import util
         sample = os.path.join(APP, "sample")
         self.assertTrue(os.path.isdir(sample))
         status, body = self.call("GET", "/api/version")

@@ -40,7 +40,7 @@ def main() -> int:
     if version < (3, 9):
         print("\nSomething required is missing (see FAIL above).")
         return 1
-    from batchiq import config, procs, store, util
+    from batchstudio import config, procs, store, util
     cfg = config.load_config({"scheduler": False}, app_dir=APP)
     try:
         store.configure(cfg["data_dir"])

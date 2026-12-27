@@ -352,6 +352,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path.startswith("/api/"):
             self.dispatch("GET", path)
             return
+        if (self.headers.get("Sec-Fetch-Site") == "cross-site"
+                and self.headers.get("Sec-Fetch-Dest") in {"iframe", "frame", "embed", "object"}):
+            self.send_text(403, "request from another site refused")
+            return
         super().do_GET()
 
     def do_POST(self):

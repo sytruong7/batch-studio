@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Meta-Xceed, Inc.
 # SPDX-License-Identifier: Apache-2.0
 """Test helpers (R: tests/testthat/helper-app.R): temp studies, a fresh context
-per test, and API calls through batchiq.api.handle_request - the whole API
+per test, and API calls through batchstudio.api.handle_request - the whole API
 without a browser or a server."""
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ for p in (APP, FIXTURES):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from batchiq import api, config, runner, saslog, sasdeps, store, util  # noqa: E402
+from batchstudio import api, config, runner, saslog, sasdeps, store, util  # noqa: E402
 import sample_study  # noqa: E402
 
 ORDER = ["ts.sas", "dm.sas", "ex.sas", "ae.sas", "adsl.sas", "adae.sas", "adtte.sas", "l_ae.sas", "t_ae.sas"]
@@ -135,5 +135,5 @@ def rows_of(record: dict) -> dict:
 
 
 def ts(value: str) -> float:
-    from batchiq.scheduler import dt_parse
+    from batchstudio.scheduler import dt_parse
     return dt_parse(value).timestamp()

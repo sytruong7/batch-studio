@@ -13,7 +13,7 @@ from unittest import mock
 
 from helpers import APP, AppTest
 
-from batchiq import config, store, util
+from batchstudio import config, store, util
 
 
 def _next(replies):

@@ -16,5 +16,6 @@ Batch Studio runs programs on the machine it is started on, as the user who star
 
 - Set `BATCH_STUDIO_SERVER_ROOTS` (or `--server-roots`) so users can only open study folders under the listed roots.
 - Set `BATCH_STUDIO_ALLOWED_HOSTS` to the public proxy hostnames to enable host and origin checks on hosted deployments.
+- Where the request checks are on, another site cannot show the app in a frame. Browsers mark such page loads only over HTTPS or on `localhost`. Hosts such as Posit Connect may frame the app.
 - Put it behind your organisation's authentication: Posit Connect, or a reverse proxy that signs users in and sets a trusted user header (`BATCH_STUDIO_USER_HEADER`). The proxy must strip that header from client requests.
 - See `r/docs/deployment.md` and `python/docs/deployment.md` for the settings each edition supports.

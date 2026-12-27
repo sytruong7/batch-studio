@@ -4,7 +4,7 @@ run_trace_script <- function(code, dir, env = character(0)) {
   script <- file.path(dir, "trace-test.R")
   writeLines(code, script)
   out <- processx::run(bs_rscript(), script, wd = dir,
-    env = c("current", R_PROFILE_USER = file.path(bs_test_app_dir, "trace", "batchiq-trace.R"), env),
+    env = c("current", R_PROFILE_USER = file.path(bs_test_app_dir, "trace", "batchstudio-trace.R"), env),
     error_on_status = FALSE, timeout = 30)
   # Windows ends console lines with CRLF.
   out$stdout <- gsub("\r\n", "\n", out$stdout, fixed = TRUE)

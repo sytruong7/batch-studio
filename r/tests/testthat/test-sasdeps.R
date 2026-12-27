@@ -225,7 +225,7 @@ test_that("source IO patterns cover the dataset trace function lists", {
     pattern <- BS_CODE_IO_FUNCTIONS[[language]][[if (kind == "Read") "read" else "write"]]
     expect_true(grepl(paste0("^(?:", pattern, ")$"), name, perl = TRUE), info = paste(language, kind, name))
   }
-  r_trace <- bs_read_text(file.path(bs_test_app_dir, "trace", "batchiq-trace.R"))
+  r_trace <- bs_read_text(file.path(bs_test_app_dir, "trace", "batchstudio-trace.R"))
   for (entry in captures('c\\("([^"]+)", "(Read|Created)"', r_trace)) check("r", entry[1], entry[2])
   py_trace <- bs_read_text(file.path(bs_test_app_dir, "trace", "sitecustomize.py"))
   loops <- captures('(?s)for name(, key)? in (.*?):\\n\\s+_wrap\\(([^,]+), name, "(Read|Created)"', py_trace)

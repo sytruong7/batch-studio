@@ -5,7 +5,7 @@
 R: app.R + R/exit.R. One WSGI callable serves www/ and answers /api/*:
 
     python run_batch_studio.py            local threaded server (wsgiref)
-    batchiq.web:make_app(ctx)             any WSGI host (Posit Connect, waitress, gunicorn)
+    batchstudio.web:make_app(ctx)             any WSGI host (Posit Connect, waitress, gunicorn)
 
 Nothing is cached (a tool people edit; a 304 on a changed stylesheet reads as a
 broken edit). Identity comes from Posit Connect's credentials header or a
@@ -71,6 +71,10 @@ def request_allowed(environ: dict, cfg: dict) -> bool:
     names = set(cfg.get("allowed_hosts") or [])
     if not guard and not names:
         return True
+    # Browsers name the reason for a page load: another site is trying to show the app in a frame.
+    if (environ.get("HTTP_SEC_FETCH_SITE") == "cross-site"
+            and environ.get("HTTP_SEC_FETCH_DEST") in {"iframe", "frame", "embed", "object"}):
+        return False
     host = (environ.get("HTTP_HOST") or "").strip().lower()
     if (guard == "local" or names) and _host_name(host) not in LOOPBACK_NAMES | names:
         return False

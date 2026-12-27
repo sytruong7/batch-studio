@@ -20,7 +20,7 @@ import unittest
 
 from helpers import R_APP, AppTest, fake_sas_cmd, have_r, set_fake, wait_run
 
-from batchiq import runfiles, runner, scheduler, store, util
+from batchstudio import runfiles, runner, scheduler, store, util
 
 R_PRELUDE = """
 suppressMessages({{
