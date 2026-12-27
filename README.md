@@ -1,10 +1,16 @@
 # Batch Studio
 
+[![CI](https://github.com/sytruong7/batch-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sytruong7/batch-studio/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sytruong7/batch-studio?include_prereleases)](https://github.com/sytruong7/batch-studio/releases)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 **Batch Execution for SAS, R and Python.**
 
 Batch Studio orders, runs, schedules and inspects batches of SAS, R and Python programs from a browser. It reads a study folder, works out which programs depend on which (from the code and from the logs), runs them in dependency order or in parallel waves, and shows the logs, the issues and the run history afterwards.
 
 It was built for clinical-trial programming teams (SDTM, ADaM and TLF programs), but it works on any folder of programs.
+
+![Run Order screen showing six sample programs in dependency order](docs/images/run-order.png)
 
 ## Two editions, one app
 
@@ -20,8 +26,6 @@ Use the R edition where Python is not allowed, and the Python edition where R is
 - share a browser UI, with edition-specific bridges and a manifest that verifies the shared files;
 - give the same API replies (proved by recorded golden tests);
 - share the same data files, so a team can switch editions, or run both, on one data folder.
-
-![Run Order screen showing six sample programs in dependency order](docs/images/run-order.png)
 
 ## Install
 
@@ -49,35 +53,6 @@ python3 run_batch_studio.py
 On Windows, use `py -3` in place of `python3` if needed. Add `--no-open` to either start command to open the printed address yourself.
 
 CI covers Ubuntu and Windows with Python 3.9 and 3.12, and macOS with Python 3.12. It covers the current R release on all three systems and R 4.2.3 on Ubuntu. The recorded API comparisons run on macOS and Ubuntu, and the browser tests run in Chromium on Ubuntu.
-
-## Your data
-
-| System | Default data folder |
-|---|---|
-| Windows | `%LOCALAPPDATA%\Batch Studio` |
-| macOS | `~/Library/Application Support/Batch Studio` |
-| Linux | `$XDG_DATA_HOME/Batch Studio` or `~/.local/share/Batch Studio` |
-
-Both editions use this folder for settings, recent studies, run records containing user names, and schedules. To remove those records, stop both editions and delete the folder, or delete the folder you set with `BATCH_STUDIO_DATA_DIR`. Study files, program outputs and per-study `.batchstudio/` metadata live in the study folder.
-
-The page loads nothing from the internet. The app sends no telemetry and processes study files on the computer running it.
-
-## Known limitations
-
-- Batch Studio is a beta. Running SAS programs requires your own SAS licence and installation.
-- Each study can have one active run.
-- In-app schedules fire while the app is running. Use the generated cron or Windows Task Scheduler command to run schedules while the app is closed.
-- Desktop mode can open any folder your account can access. Use `--server-roots` and authentication for shared setups.
-
-## Troubleshooting
-
-| Symptom | What to do |
-|---|---|
-| SAS not found | Enter the full SAS executable path in Settings, or set `BATCH_STUDIO_SAS_CMD`. Use the synthetic study below to try the app without SAS. |
-| `Rscript` not found | Install R, then add its `bin` folder to PATH or use the full `Rscript` path. |
-| Ports 8840–8859 are busy | Start with `--port 8860`, or choose another free port. |
-| An R package is missing | Rerun the package install command above, then run `Rscript tools/check_env.R` in `r/`. |
-| Request from another site refused behind a proxy | Set `BATCH_STUDIO_ALLOWED_HOSTS` to the public hostname, for example `batch.example.org`. For multiple hostnames, separate them with commas. |
 
 ## Quick start with synthetic data
 
@@ -108,6 +83,35 @@ Each edition's README covers options, the headless CLI and its exit codes, sched
 
 - [R Shiny edition](r/README.md) · [architecture](r/docs/00-overview.md) · [deployment](r/docs/deployment.md)
 - [Python edition](python/README.md) · [architecture](python/docs/00-overview.md) · [deployment](python/docs/deployment.md)
+
+## Your data
+
+| System | Default data folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Batch Studio` |
+| macOS | `~/Library/Application Support/Batch Studio` |
+| Linux | `$XDG_DATA_HOME/Batch Studio` or `~/.local/share/Batch Studio` |
+
+Both editions use this folder for settings, recent studies, run records containing user names, and schedules. To remove those records, stop both editions and delete the folder, or delete the folder you set with `BATCH_STUDIO_DATA_DIR`. Study files, program outputs and per-study `.batchstudio/` metadata live in the study folder.
+
+The page loads nothing from the internet. The app sends no telemetry and processes study files on the computer running it.
+
+## Known limitations
+
+- Batch Studio is a beta. Running SAS programs requires your own SAS licence and installation.
+- Each study can have one active run.
+- In-app schedules fire while the app is running. Use the generated cron or Windows Task Scheduler command to run schedules while the app is closed.
+- Desktop mode can open any folder your account can access. Use `--server-roots` and authentication for shared setups.
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| SAS not found | Enter the full SAS executable path in Settings, or set `BATCH_STUDIO_SAS_CMD`. Use the synthetic study above to try the app without SAS. |
+| `Rscript` not found | Install R, then add its `bin` folder to PATH or use the full `Rscript` path. |
+| Ports 8840–8859 are busy | Start with `--port 8860`, or choose another free port. |
+| An R package is missing | Rerun the package install command above, then run `Rscript tools/check_env.R` in `r/`. |
+| Request from another site refused behind a proxy | Set `BATCH_STUDIO_ALLOWED_HOSTS` to the public hostname, for example `batch.example.org`. For multiple hostnames, separate them with commas. |
 
 ## Tests
 
