@@ -13,7 +13,7 @@ import unittest
 
 from helpers import APP, ORDER, AppTest, fake_sas_cmd, set_fake, wait_run
 
-from batchiq import config, runner, sasdeps, store
+from batchstudio import config, runner, sasdeps, store
 
 TRACE = os.path.join(APP, "trace")
 
@@ -77,7 +77,7 @@ class AppLogTest(AppTest):
     def test_api_failures_log_the_call_and_frames(self):
         self.log_file = os.path.join(self.tmp, "app.log")
         self.ctx = self.make_ctx(log_file=self.log_file)
-        from batchiq import api
+        from batchstudio import api
         original = api.study.browse
         api.study.browse = lambda ctx, path: 1 / 0
         try:
@@ -118,7 +118,7 @@ class TraceTest(AppTest):
         self.assertEqual(runner.dataset_trace_env("python", False, TRACE, []), {})
         self.assertTrue(runner.dataset_trace_env("python", True, TRACE, ["-u"])["PYTHONPATH"].startswith(TRACE))
         r_env = runner.dataset_trace_env("r", True, TRACE, [])
-        self.assertEqual(r_env["R_PROFILE_USER"], os.path.join(TRACE, "batchiq-trace.R"))
+        self.assertEqual(r_env["R_PROFILE_USER"], os.path.join(TRACE, "batchstudio-trace.R"))
 
     @unittest.skipUnless(shutil.which("Rscript"), "Rscript is not available")
     def test_r_tracing_reports_reads_and_writes_and_scans_them(self):
@@ -126,7 +126,7 @@ class TraceTest(AppTest):
         with open(script, "w") as handle:
             handle.write('saveRDS(data.frame(a = 1), "own.rds")\nx <- readRDS("own.rds")\n'
                          'writeLines(c("{\\\\rtf1", "}"), "t_ae.rtf")\n')
-        env = dict(os.environ, R_PROFILE_USER=os.path.join(TRACE, "batchiq-trace.R"))
+        env = dict(os.environ, R_PROFILE_USER=os.path.join(TRACE, "batchstudio-trace.R"))
         out = subprocess.run([shutil.which("Rscript"), script], cwd=self.tmp, capture_output=True, text=True,
                              env=env, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)

@@ -10,7 +10,7 @@ import unittest
 
 from helpers import AppTest, wait_run
 
-from batchiq import config, errors, runfiles, scheduler, store
+from batchstudio import config, errors, runfiles, scheduler, store
 
 
 def at(text: str):

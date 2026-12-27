@@ -25,7 +25,7 @@ import sys
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, APP)
 
-from batchiq import codeio, saslog, sasdeps  # noqa: E402
+from batchstudio import codeio, saslog, sasdeps  # noqa: E402
 
 INPUTS = os.path.join(APP, "tests", "parity", "engine-inputs.json")
 CORPUS = os.path.join(APP, "tests", "parity", "engine-corpus.json")

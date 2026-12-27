@@ -5,7 +5,7 @@
 R: app.R + R/exit.R. One WSGI callable serves www/ and answers /api/*:
 
     python run_batch_studio.py            local threaded server (wsgiref)
-    batchiq.web:make_app(ctx)             any WSGI host (Posit Connect, waitress, gunicorn)
+    batchstudio.web:make_app(ctx)             any WSGI host (Posit Connect, waitress, gunicorn)
 
 Nothing is cached (a tool people edit; a 304 on a changed stylesheet reads as a
 broken edit). Identity comes from Posit Connect's credentials header or a

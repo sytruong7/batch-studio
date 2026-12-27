@@ -11,7 +11,7 @@ import time
 import unittest
 
 import helpers  # noqa: F401  (puts the app on sys.path)
-from batchiq import saslog, sasdeps
+from batchstudio import saslog, sasdeps
 
 PERF = os.environ.get("BATCH_STUDIO_PERF") == "1"
 

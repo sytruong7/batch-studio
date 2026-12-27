@@ -11,8 +11,8 @@ The app has five layers. Every row in section 3 exercises all of them for one fe
 | Layer | Files | What the review covered |
 |---|---|---|
 | UI | `www/index.html`, `www/js/bs-*.js` | Every button, menu item, dialog, tab, filter and keyboard shortcut bound in `bs-app.js` `bind()`, plus the bridge's Exit, offline and access-denied handling |
-| Transport | `batchiq/web.py`, `www/js/bs-py-bridge.js` | Static files, `/api/*`, scan progress (`X-BS-Scan-Id`), `POST /api/exit` |
-| API | `batchiq/api.py` | All 33 routes in `route()`, `route_runs()`, `route_schedules()` and `route_config()` |
+| Transport | `batchstudio/web.py`, `www/js/bs-py-bridge.js` | Static files, `/api/*`, scan progress (`X-BS-Scan-Id`), `POST /api/exit` |
+| API | `batchstudio/api.py` | All 33 routes in `route()`, `route_runs()`, `route_schedules()` and `route_config()` |
 | Engine | `study`, `store`, `classify`, `sasdeps`, `codeio`, `saslog`, `runner`, `runfiles`, `worker`, `procs`, `scheduler`, `config`, `util`, `jsonio` | 376 Python functions in all. The run records which of them the browser tests reach (section 5). |
 | Launch | `run_batch_studio.py`, `wsgi.py` | Port choice, data folder, server roots, user and admin lists, exit |
 

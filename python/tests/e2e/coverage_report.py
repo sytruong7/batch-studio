@@ -15,7 +15,7 @@ import site
 import sys
 from pathlib import Path
 
-PTH_NAME = "zz_batchiq_e2e_coverage.pth"
+PTH_NAME = "zz_batchstudio_e2e_coverage.pth"
 
 
 def install_hook() -> Path:
@@ -58,7 +58,7 @@ def write(out: Path, app: Path):
     cov.combine(data_paths=[str(out)], strict=False)
     data = cov.get_data()
     executed = {str(Path(f).resolve()): set(data.lines(f) or []) for f in data.measured_files()}
-    files = sorted((app / "batchiq").glob("*.py")) + [app / "bs_cli.py", app / "run_batch_studio.py", app / "wsgi.py"]
+    files = sorted((app / "batchstudio").glob("*.py")) + [app / "bs_cli.py", app / "run_batch_studio.py", app / "wsgi.py"]
     rows, total, hit = [], 0, 0
     per_module = []
     for f in files:

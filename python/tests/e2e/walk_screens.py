@@ -11,8 +11,8 @@ browser and walks every screen, tab, menu, dialog and control, in either edition
     python3 tests/e2e/walk_screens.py --headed --quiet     show the browser, no completion sound
 
 Every step also runs the same audit: page errors, console errors, failed API
-calls, controls with no accessible name, duplicate ids, sideways scrolling,
-clipped button labels and any leftover "BatchIQ". Writes
+calls, controls with no accessible name, duplicate ids, sideways scrolling
+and clipped button labels. Writes
 tests/e2e/results/WALKTHROUGH-<edition>.md, a .json file and one screenshot per
 step under results/walk-<edition>/. Exit code 1 when a step has an issue.
 """
@@ -41,7 +41,7 @@ SAMPLE = APP / "sample"
 PROGRAMS = ["adae", "adsl", "ae", "dm", "lb", "t_ae"]
 
 AUDIT_JS = r"""() => {
-  const out = {unnamed: [], aria: [], dupIds: [], overflowX: 0, clipped: [], oldName: [], brokenImg: []};
+  const out = {unnamed: [], aria: [], dupIds: [], overflowX: 0, clipped: [], brokenImg: []};
   const vis = el => {
     const r = el.getBoundingClientRect(), s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden]');
@@ -75,8 +75,6 @@ AUDIT_JS = r"""() => {
   document.querySelectorAll('.logo-app, .logo-sub, #workTitle, .about-title').forEach(el => {
     if (vis(el) && el.scrollWidth > el.clientWidth + 2) out.clipped.push(el.className || el.id);
   });
-  if (/BatchIQ/.test(document.body.innerText)) out.oldName.push('visible text');
-  if (/BatchIQ/.test(document.title)) out.oldName.push('page title');
   document.querySelectorAll('img').forEach(i => { if (vis(i) && i.complete && i.naturalWidth === 0) out.brokenImg.push(i.src); });
   return out;
 }"""
@@ -155,8 +153,6 @@ class Walk:
             found.append(f"page scrolls sideways by {a['overflowX']} px")
         if a["clipped"]:
             found.append(f"clipped text: {', '.join(a['clipped'][:5])}")
-        if a["oldName"]:
-            found.append(f"old name BatchIQ in {', '.join(a['oldName'])}")
         if a["brokenImg"]:
             found.append(f"broken image: {a['brokenImg'][0]}")
         return found

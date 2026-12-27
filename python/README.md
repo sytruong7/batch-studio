@@ -126,7 +126,7 @@ setup.ps1, setup.cmd  Windows desktop shortcut with the app icon (assets/batch-s
 bs_cli.py             headless check | plan | run | run --schedule | run-worker | selftest
 batch_studio.py       compatibility entry point
 wsgi.py               WSGI entry point for hosted servers (Posit Connect, waitress, gunicorn)
-batchiq/              config, jsonio, errors, util, store, classify, sasdeps, codeio, saslog,
+batchstudio/              config, jsonio, errors, util, store, classify, sasdeps, codeio, saslog,
                       runfiles, procs, runner, worker, scheduler, study, api, web
 config/               default CDISC domain order (same file as the R edition)
 trace/                dataset tracing for R and Python programs (same files)

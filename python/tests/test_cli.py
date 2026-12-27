@@ -12,7 +12,7 @@ import unittest
 
 from helpers import APP, AppTest, fake_sas_cmd, set_fake
 
-from batchiq import runfiles, scheduler, store, util
+from batchstudio import runfiles, scheduler, store, util
 
 CLI = os.path.join(APP, "bs_cli.py")
 

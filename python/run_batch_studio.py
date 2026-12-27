@@ -28,7 +28,7 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
-from batchiq import config, scheduler, store, web  # noqa: E402
+from batchstudio import config, scheduler, store, web  # noqa: E402
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 

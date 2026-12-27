@@ -5,7 +5,7 @@ tests/testthat/helper-app.R and tools/make_parity_goldens.py).
 
 Every golden in tests/parity/<case>.json is a request script with expected,
 normalised replies. replay(case) runs the same steps through
-batchiq.api.handle_request on a fresh data folder and returns the mismatches.
+batchstudio.api.handle_request on a fresh data folder and returns the mismatches.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ APP = os.path.dirname(HERE)
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from batchiq import api, config, runner, saslog, sasdeps, store, util  # noqa: E402
+from batchstudio import api, config, runner, saslog, sasdeps, store, util  # noqa: E402
 
 PARITY = os.path.join(HERE, "parity")
 FIXTURES = os.path.join(HERE, "fixtures")

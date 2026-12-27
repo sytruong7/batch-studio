@@ -479,7 +479,7 @@ class Scheduler:
         from . import study
         for rec in list_schedules():
             study.allow_root(self.ctx, rec["studyRoot"])
-        self.thread = threading.Thread(target=self._run, name="batchiq-scheduler", daemon=True)
+        self.thread = threading.Thread(target=self._run, name="batchstudio-scheduler", daemon=True)
         self.thread.start()
 
     def _run(self) -> None:

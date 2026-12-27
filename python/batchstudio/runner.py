@@ -4,7 +4,7 @@
 
 R: R/runner.R (adapted from DoLoup). Validation (build_record) runs in the app process
 and answers 400/409 at once; execution happens in a detached worker process
-(batchiq/worker.py, `python bs_cli.py run-worker <runfile>`), which is the only
+(batchstudio/worker.py, `python bs_cli.py run-worker <runfile>`), which is the only
 writer of the run record while it runs.
 """
 
@@ -383,13 +383,13 @@ def dataset_trace_env(language: str, enabled: bool, trace_dir: str, flags: List[
     if disabled:
         config.log(f"dataset trace off: option {disabled[0]}")
         return {}
-    file = os.path.join(trace_dir, "batchiq-trace.R" if language == "r" else "sitecustomize.py")
+    file = os.path.join(trace_dir, "batchstudio-trace.R" if language == "r" else "sitecustomize.py")
     if not os.path.isfile(file):
         return {}
     if language == "python":
         previous = os.environ.get("PYTHONPATH", "")
         return {"PYTHONPATH": trace_dir + (os.pathsep + previous if previous else "")}
-    return {"R_PROFILE_USER": file, "BATCHIQ_USER_R_PROFILE": os.environ.get("R_PROFILE_USER", "")}
+    return {"R_PROFILE_USER": file, "BATCH_STUDIO_USER_R_PROFILE": os.environ.get("R_PROFILE_USER", "")}
 
 
 def export_script(root: str, programs: List[dict], order: List[str], target_os: str, sas_cmd: Any,
@@ -428,7 +428,7 @@ def export_script(root: str, programs: List[dict], order: List[str], target_os: 
         if trace_env and language == "python":
             lines.append('set "bs_original_pythonpath=%PYTHONPATH%"')
         if trace_env and language == "r":
-            lines.append('set "BATCHIQ_USER_R_PROFILE=%R_PROFILE_USER%"')
+            lines.append('set "BATCH_STUDIO_USER_R_PROFILE=%R_PROFILE_USER%"')
         for name in order:
             prog = by_name[name]["path"]
             log = util.with_suffix(prog, ".log")
@@ -471,7 +471,7 @@ def export_script(root: str, programs: List[dict], order: List[str], target_os: 
             inject = ""
             if trace_env:
                 inject = (f'PYTHONPATH={q(trace_dir)}"${{PYTHONPATH:+:$PYTHONPATH}}" ' if language == "python"
-                          else f'BATCHIQ_USER_R_PROFILE="${{R_PROFILE_USER-}}" R_PROFILE_USER={q(trace_env["R_PROFILE_USER"])} ')
+                          else f'BATCH_STUDIO_USER_R_PROFILE="${{R_PROFILE_USER-}}" R_PROFILE_USER={q(trace_env["R_PROFILE_USER"])} ')
             run_line = f"cd {q(util.path_parent(prog))} && {inject}" + " ".join(q(c) for c in command)
             if language != "sas":
                 run_line += f" > {q(log)} 2>&1"

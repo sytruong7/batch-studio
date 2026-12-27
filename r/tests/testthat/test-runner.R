@@ -568,7 +568,7 @@ test_that("trace environment and exports preserve interpreter commands and Pytho
   withr::local_envvar(c(PYTHONPATH = "/existing/python", R_PROFILE_USER = "/user/custom.Rprofile"))
   env <- bs_dataset_trace_env("python", TRUE, trace, c("-u"))
   expect_identical(unname(env["PYTHONPATH"]), paste(trace, "/existing/python", sep = .Platform$path.sep))
-  expect_identical(unname(bs_dataset_trace_env("r", TRUE, trace, "--verbose")["R_PROFILE_USER"]), file.path(trace, "batchiq-trace.R"))
+  expect_identical(unname(bs_dataset_trace_env("r", TRUE, trace, "--verbose")["R_PROFILE_USER"]), file.path(trace, "batchstudio-trace.R"))
   for (flag in c("-I", "-E", "-S", "-uI")) expect_length(bs_dataset_trace_env("python", TRUE, trace, flag), 0L)
   for (flag in c("--vanilla", "--no-init-file")) expect_length(bs_dataset_trace_env("r", TRUE, trace, flag), 0L)
   root <- bs_tmpdir()
