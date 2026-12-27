@@ -50,6 +50,9 @@ class WebTest(AppTest):
             ({}, 200),
             ({"Host": "batch.example.org", "Origin": "https://batch.example.org"}, 200),
             ({"Origin": "https://batch.example.org"}, 200),
+            ({"Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "cross-site"}, 403),
+            ({"Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "same-origin"}, 200),
+            ({"Sec-Fetch-Dest": "document", "Sec-Fetch-Site": "cross-site"}, 200),
         ]
         for headers, expected in cases:
             with self.subTest(headers=headers):
@@ -57,7 +60,8 @@ class WebTest(AppTest):
 
     def test_hosted_wsgi_can_leave_request_guard_unset(self):
         self.serve(guard="")
-        headers = {"Host": "internal.example", "Origin": "https://app.example"}
+        headers = {"Host": "internal.example", "Origin": "https://app.example",
+                   "Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "cross-site"}
         self.assertEqual(self.http("GET", "/api/version", headers=headers)[0], 200)
 
     def test_static_files_are_served_uncached_and_traversal_is_refused(self):

@@ -13,6 +13,9 @@ bs_request_allowed <- function(request, cfg) {
     if (is.character(value) && length(value) == 1L && !is.na(value)) tolower(trimws(value)) else ""
   }
   if (!nzchar(cfg$guard) && !length(cfg$allowed_hosts)) return(TRUE)
+  # Browsers name the reason for a page load: another site is trying to show the app in a frame.
+  if (header("HTTP_SEC_FETCH_SITE") == "cross-site" &&
+      header("HTTP_SEC_FETCH_DEST") %in% c("iframe", "frame", "embed", "object")) return(FALSE)
   host <- header("HTTP_HOST")
   if ((cfg$guard == "local" || length(cfg$allowed_hosts)) &&
       !bs_host_name(host) %in% c("localhost", "127.0.0.1", "::1", cfg$allowed_hosts)) return(FALSE)

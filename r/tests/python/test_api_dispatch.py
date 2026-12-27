@@ -88,6 +88,9 @@ class DispatchTest(unittest.TestCase):
             with self.subTest(method=method):
                 self.assertEqual(self.http(method, route, headers=headers)[0], 403)
         self.assertEqual(self.http("GET", "/api/version")[0], 200)
+        framed = {"Sec-Fetch-Dest": "iframe", "Sec-Fetch-Site": "cross-site"}
+        self.assertEqual(self.http("GET", "/", headers=framed)[0], 403)
+        self.assertEqual(self.http("GET", "/")[0], 200)
 
     def test_unknown_route_is_404(self):
         status, payload, _ = api.dispatch("GET", "/api/nothing-here")

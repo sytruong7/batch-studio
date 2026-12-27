@@ -14,6 +14,7 @@
 
 - Follow the computer's light or dark setting instead of Pacific time.
 - Refuse requests from other sites on desktop and configured proxy deployments.
+- Stop other sites from showing the app inside their own pages.
 - Write working Windows run scripts when the SAS path contains spaces.
 - Keep run records that are read while they are being saved, which Windows could report as damaged.
 - Start Python and SAS programs from the R edition on Linux without R's own library folders, which could hide Python packages.

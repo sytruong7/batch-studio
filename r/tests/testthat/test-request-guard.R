@@ -21,3 +21,15 @@ test_that("the request guard checks origin and host", {
   expect_true(check("http://desktop.example:8840", "desktop.example:8840", origin_only))
   expect_false(check("http://other.example:8840", "desktop.example:8840", origin_only))
 })
+
+test_that("another site cannot show the app in a frame, but a host can", {
+  local <- list(guard = "local", allowed_hosts = character())
+  check <- function(dest, site, config = local) {
+    bs_request_allowed(list(HTTP_HOST = "127.0.0.1:8840", HTTP_SEC_FETCH_DEST = dest, HTTP_SEC_FETCH_SITE = site), config)
+  }
+  for (dest in c("iframe", "frame", "embed", "object")) expect_false(check(dest, "cross-site"))
+  expect_true(check("iframe", "same-origin"))
+  expect_true(check("iframe", "same-site"))
+  expect_true(check("document", "cross-site"))
+  expect_true(check("iframe", "cross-site", list(guard = "", allowed_hosts = character())))
+})
