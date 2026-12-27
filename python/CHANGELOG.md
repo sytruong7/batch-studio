@@ -12,6 +12,7 @@
 
 ### Additional updates
 
+- Follow the computer's light or dark setting instead of Pacific time.
 - Refuse requests from other sites on desktop and configured proxy deployments.
 - Write working Windows run scripts when the SAS path contains spaces.
 - Keep run records that are read while they are being saved, which Windows could report as damaged.

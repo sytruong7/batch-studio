@@ -1,8 +1,8 @@
 /* ===========================================================================
- * Migrate Studio — time-of-day theme
+ * Migrate Studio — light and dark theme
  *
- * Light 06:00–17:59 Pacific, dark 18:00–05:59, exactly as the rest of the
- * site. The switch is the inline script in index.html's <head>, which stamps
+ * Follows the computer's light or dark setting unless Settings pins one. The
+ * switch is the inline script in index.html's <head>, which stamps
  * data-theme on <html> before the first paint; this file supplies the palette
  * that stamp selects.
  *
