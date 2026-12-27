@@ -6,15 +6,15 @@ Parts of the user interface, the launcher pattern, the theme script and the
 Shiny bridge pattern come from Migrate Studio, Copyright (c) 2026 Meta-Xceed, Inc.,
 also licensed under the Apache License, Version 2.0.
 
-This distribution bundles one third-party component:
+This distribution bundles two third-party components:
 
 - Chart.js 4.5.1 (www/js/vendor/chart.umd.min.js; MIT License,
   Copyright (c) 2014-2024 Chart.js Contributors)
+- IBM Plex Sans and IBM Plex Mono (www/fonts/; SIL Open Font License 1.1,
+  Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex")
 
 It also uses, without bundling them:
 
-- IBM Plex Sans and IBM Plex Mono, loaded from Google Fonts
-  (SIL Open Font License 1.1)
 - R Shiny edition CRAN packages, installed separately: shiny (see the license
   for the installed version); htmltools and digest (GPL >= 2); httpuv
   (GPL >= 2 or its LICENSE file); jsonlite, processx, ps, later, testthat and

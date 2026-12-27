@@ -17,6 +17,7 @@
 
 *.png binary
 *.ico binary
+*.woff2 binary
 *.pdf binary
 *.xlsx binary
 *.rtf binary

@@ -14,6 +14,7 @@
 
 - Follow the computer's light or dark setting instead of Pacific time.
 - Refuse requests from other sites on desktop and configured proxy deployments.
+- Include the IBM Plex fonts, so the page loads nothing from the internet.
 - Stop other sites from showing the app inside their own pages.
 - Write working Windows run scripts when the SAS path contains spaces.
 - Keep run records that are read while they are being saved, which Windows could report as damaged.

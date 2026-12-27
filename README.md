@@ -60,7 +60,7 @@ CI covers Ubuntu and Windows with Python 3.9 and 3.12, and macOS with Python 3.1
 
 Both editions use this folder for settings, recent studies, run records containing user names, and schedules. To remove those records, stop both editions and delete the folder, or delete the folder you set with `BATCH_STUDIO_DATA_DIR`. Study files, program outputs and per-study `.batchstudio/` metadata live in the study folder.
 
-The browser requests IBM Plex fonts from Google Fonts and uses system fonts offline. The app sends no telemetry and processes study files on the computer running it.
+The page loads nothing from the internet. The app sends no telemetry and processes study files on the computer running it.
 
 ## Known limitations
 

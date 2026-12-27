@@ -1,13 +1,13 @@
 # Third-Party Notices
 
-Batch Studio bundles one third-party file, Chart.js. Everything else listed here is loaded from the web or installed separately by the user, and is not part of this repository.
+Batch Studio bundles Chart.js and the IBM Plex fonts. Everything else listed here is installed separately by the user, and is not part of this repository.
 
 The Python edition's runtime uses only the Python standard library. The R Shiny edition uses the CRAN packages below plus base R (`utils`, `tools`, `stats`).
 
 | Component | Version | Use and location | License |
 |---|---|---|---|
 | Chart.js | 4.5.1 | Log-summary charts; bundled as `www/js/vendor/chart.umd.min.js` in both editions | MIT License, Copyright (c) 2014-2024 Chart.js Contributors. Full text in `www/js/vendor/chart.js.LICENSE`. |
-| IBM Plex Sans, IBM Plex Mono | served by Google Fonts | Fonts linked from `www/index.html`; not bundled | SIL Open Font License 1.1 |
+| IBM Plex Sans, IBM Plex Mono | 2.0.0 / 2.5.0 (`@ibm/plex-sans`, `@ibm/plex-mono`) | Page fonts; bundled in `www/fonts/` in both editions | SIL Open Font License 1.1, Copyright (c) 2017 IBM Corp. Full text in `www/fonts/IBMPlex.LICENSE`. |
 | shiny | 1.7.0 or later (1.12.1 targeted) | R edition web server (`app.R`, `R/`) | Current CRAN releases use MIT. See the installed version's `DESCRIPTION` for its license. |
 | htmltools | installed with shiny | HTML generation through shiny | GPL (>= 2). Not bundled. |
 | httpuv | installed with shiny | Web server under shiny and direct launcher port checks in `r/run_batch_studio.R` | GPL (>= 2) or the terms in its `LICENSE` file. Not bundled. |

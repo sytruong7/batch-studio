@@ -234,8 +234,7 @@ class Walk:
 
 def _ignorable(text):
     # Chrome reports the blocked request that the Python bridge already shows as a banner.
-    # The web fonts are optional: without a connection the page uses system fonts.
-    return "favicon" in text or "fonts.googleapis.com" in text or "fonts.gstatic.com" in text
+    return "favicon" in text
 
 
 def copy_sample(dest: Path) -> Path:
