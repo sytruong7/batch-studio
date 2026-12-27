@@ -96,7 +96,7 @@ class WebTest(AppTest):
         self.assertEqual(status, 200)
         self.assertEqual(headers["Content-Type"], "application/json; charset=utf-8")
         version = json.loads(body)
-        self.assertEqual((version["edition"], version["engine"], version["displayVersion"]), ("python", "python", "Beta 0.3"))
+        self.assertEqual((version["edition"], version["engine"], version["displayVersion"]), ("python", "python", "Beta 0.3.1"))
         self.assertEqual(self.http("GET", "/api/nothing")[0], 404)
         status, _, body = self.http("POST", "/api/plan", b"{bad")
         self.assertEqual(status, 400)

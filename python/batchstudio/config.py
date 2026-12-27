@@ -35,9 +35,9 @@ from . import util
 APP_NAME = "Batch Studio"
 DISPLAY_NAME = "Batch Studio"
 TAGLINE = "Batch Execution for SAS, R and Python"
-VERSION = "0.3.0"
-DISPLAY_VERSION = "Beta 0.3"
-BUILD_DATE = "2026-12-26"
+VERSION = "0.3.1"
+DISPLAY_VERSION = "Beta 0.3.1"
+BUILD_DATE = "2026-12-27"
 EDITION = "python"
 ENGINE = "python"
 START_PORT = 8840

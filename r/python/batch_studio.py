@@ -65,9 +65,9 @@ import scheduler
 import store
 
 APP_NAME = "Batch Studio"
-VERSION = "0.3.0"
-DISPLAY_VERSION = "Beta 0.3"
-BUILD_DATE = "2026-12-26"
+VERSION = "0.3.1"
+DISPLAY_VERSION = "Beta 0.3.1"
+BUILD_DATE = "2026-12-27"
 MIN_PYTHON = (3, 9)
 START_PORT, END_PORT = 8840, 8859
 DEFAULT_DOMAIN_ORDER = ROOT / "config" / "domain_order.json"

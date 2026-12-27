@@ -23,9 +23,9 @@
 BS_APP_NAME <- "Batch Studio"
 BS_DISPLAY_NAME <- "Batch Studio"
 BS_TAGLINE <- "Batch Execution for SAS, R and Python"
-BS_VERSION <- "0.3.0"
-BS_DISPLAY_VERSION <- "Beta 0.3"
-BS_BUILD_DATE <- "2026-12-26"
+BS_VERSION <- "0.3.1"
+BS_DISPLAY_VERSION <- "Beta 0.3.1"
+BS_BUILD_DATE <- "2026-12-27"
 BS_EDITION <- "r-shiny"
 BS_START_PORT <- 8840L
 BS_END_PORT <- 8859L

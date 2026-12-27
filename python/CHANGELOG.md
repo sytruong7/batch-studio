@@ -1,5 +1,21 @@
 # Batch Studio release notes
 
+## Beta 0.3.1 · 2026-12-27
+
+### Highlights
+
+- Count a program as failed when its log has errors, even if it exits normally.
+- Follow the light or dark setting of your computer.
+- Load nothing from the internet: the IBM Plex fonts are included.
+- Refuse to be shown inside a page of another site.
+- Start faster from the README, with a quick start near the top.
+
+### Additional updates
+
+- Skip or stop the dependents of a program with log errors, as the failure setting says; the headless run exits with 2.
+- Stop counting R output such as "Error bars drawn" as an error.
+- Rename the internal Python package; save generated run scripts again so dataset tracing keeps working.
+
 ## Beta 0.3 · 2026-12-26
 
 ### Highlights
@@ -12,12 +28,7 @@
 
 ### Additional updates
 
-- Count a program as failed when its log has errors, even if it exits normally; its dependents follow the failure setting.
-- Follow the computer's light or dark setting instead of Pacific time.
 - Refuse requests from other sites on desktop and configured proxy deployments.
-- Drop the last uses of an old internal name; save generated run scripts again so dataset tracing keeps working.
-- Include the IBM Plex fonts, so the page loads nothing from the internet.
-- Stop other sites from showing the app inside their own pages.
 - Write working Windows run scripts when the SAS path contains spaces.
 - Keep run records that are read while they are being saved, which Windows could report as damaged.
 - Start Python and SAS programs from the R edition on Linux without R's own library folders, which could hide Python packages.

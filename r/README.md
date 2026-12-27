@@ -1,6 +1,6 @@
 # Batch Studio — R Shiny edition
 
-The R Shiny edition of Batch Studio. Screens, controls, shortcuts and results are the same as the Python edition in `../python` (Beta 0.3). It orders, runs, schedules and inspects batches of SAS, R and Python programs, and runs where Python is not allowed.
+The R Shiny edition of Batch Studio. Screens, controls, shortcuts and results are the same as the Python edition in `../python` (Beta 0.3.1). It orders, runs, schedules and inspects batches of SAS, R and Python programs, and runs where Python is not allowed.
 
 - **Same browser app.** `www/` is the Python edition's, byte for byte. The only differences are three `index.html` head edits and two new files: `js/bs-shiny-bridge.js` and `css/bs-shiny.css`. `tools/check_www_parity.R` enforces this.
 - **Same answers.** All `/api/*` calls go over the Shiny websocket and are answered in R. Golden-output parity tests generated from the Python edition show the replies match it, route by route.
