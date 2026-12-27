@@ -324,6 +324,9 @@ bs_finish_one <- function(w, job) {
   } else {
     status <- "Error"; reason <- if (log_updated) "" else "log was not written"
   }
+  if (status == "Ran" && issues$errors > 0L) {   # a clean exit code does not make a log with errors a success
+    status <- "Error"; reason <- "errors in the log"
+  }
   bs_worker_set_row(w, job$name, status = status, exitCode = if (is.null(exit_code)) NULL else as.integer(exit_code),
                     endedAt = bs_now_iso(), runtime = bs_or(summary$realTime, ""), issues = issues,
                     logUpdated = log_updated, outputs = outputs, skipReason = reason, console = output)

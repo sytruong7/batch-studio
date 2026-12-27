@@ -218,9 +218,9 @@ class Walk:
         rec = self.e.start_run_ui()
         st = {p["name"]: p["status"] for p in rec.get("programs", [])}
         notes.append(f"{label} run: {st}")
-        bad = {k: v for k, v in st.items() if v != "Ran"}
+        bad = {k: v for k, v in st.items() if v != ("Error" if k == "t_ae.r" else "Ran")}   # t_ae.r logs two example errors
         self.expect(issues, rec.get("status") == "finished", f"{label} run status {rec.get('status')}")
-        self.expect(issues, not bad, f"{label} programs not Ran: {bad}")
+        self.expect(issues, not bad, f"{label} unexpected program status: {bad}")
         for p in rec.get("programs", []):
             if p["status"] == "Error":      # say why in the job log
                 tail = " / ".join((p.get("console") or "").strip().splitlines()[-4:])

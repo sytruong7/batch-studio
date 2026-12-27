@@ -135,6 +135,18 @@ test_that("skip dependents only", {
   expect_identical(rows$adsl.sas$exitCode, 2L)
 })
 
+test_that("errors in the log fail the program even when it exits 0", {
+  s <- run_study(fake = "sleep=0.05 exit=0")
+  xyz101_set_fake(s$root, "adsl.sas", "sleep=0.1 exit=0 error=1")
+  rec <- bs_wait_run(start_run(s)$body$runId, 90)
+  rows <- rows_of(rec)
+  expect_identical(rows$adsl.sas$status, "Error")
+  expect_identical(rows$adsl.sas$exitCode, 0L)
+  expect_identical(rows$adsl.sas$skipReason, "errors in the log")
+  expect_identical(rows$adae.sas$skipReason, "upstream failed: adsl.sas")
+  expect_identical(rec$summary$errors, 1L)
+})
+
 test_that("continue runs everything", {
   s <- run_study(fake = "sleep=0.05 exit=0")
   xyz101_set_fake(s$root, "adsl.sas", "sleep=0.1 exit=2 error=1")

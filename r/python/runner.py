@@ -572,6 +572,8 @@ def _run_one(run_id: str, row: dict, record: dict, cancel_event: threading.Event
         status, reason = "Ran", ""
     else:
         status, reason = "Error", "" if log_updated else "log was not written"
+    if status == "Ran" and issues["errors"]:     # a clean exit code does not make a log with errors a success
+        status, reason = "Error", "errors in the log"
     _set_row(run_id, row["name"], status=status, exitCode=exit_code, endedAt=now_iso(),
              runtime=summary.get("realTime", ""), issues=issues, logUpdated=log_updated,
              outputs=outputs, skipReason=reason, console=output)

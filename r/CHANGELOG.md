@@ -12,6 +12,7 @@
 
 ### Additional updates
 
+- Count a program as failed when its log has errors, even if it exits normally; its dependents follow the failure setting.
 - Follow the computer's light or dark setting instead of Pacific time.
 - Refuse requests from other sites on desktop and configured proxy deployments.
 - Drop the last uses of an old internal name; save generated run scripts again so dataset tracing keeps working.

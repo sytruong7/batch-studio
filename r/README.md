@@ -26,7 +26,7 @@ On macOS with CRAN R, `Rscript` is `/usr/local/bin/Rscript`.
 
 The app opens at the same address and port range as the Python edition, so the browser keeps your theme. Each copy opens its own `sample/` folder the first time and its own last study after that.
 
-**Sample study.** Open `sample/` to try a synthetic study with base R and Python programs. To run the Python programs, install their optional dependencies with `python3 -m pip install -r ../python/requirements-sample.txt`. The warnings and errors printed by `t_ae.r` are deliberate examples.
+**Sample study.** Open `sample/` to try a synthetic study with base R and Python programs. To run the Python programs, install their optional dependencies with `python3 -m pip install -r ../python/requirements-sample.txt`. The warnings and errors printed by `t_ae.r` are deliberate examples, so that program ends as an error.
 
 ### Headless (cron, Task Scheduler, Posit Connect)
 
@@ -43,7 +43,7 @@ Rscript bs_cli.R run   --schedule <id>                     # what the OS schedul
 |---|---|
 | 0 | All programs ran |
 | 1 | Warnings |
-| 2 | An error, or a program was skipped |
+| 2 | An error, including errors in a log, or a program was skipped |
 | 3 | The run could not start, for example because another run holds the study |
 
 ### Try it without SAS

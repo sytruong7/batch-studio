@@ -572,7 +572,7 @@ bs_code_log_result <- function(lines, language) {
         levels[i] <- "warning"
       } else if (traceback) levels[i] <- "error"
     } else {
-      if (startsWith(line, "Error")) {
+      if (grepl("^Error( in .+| during wrapup)?\\s*:", line, perl = TRUE)) {   # not "Error bars drawn"
         errors <- c(errors, i)
         levels[i] <- "error"
       } else if (startsWith(line, "Execution halted")) {

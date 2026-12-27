@@ -75,7 +75,7 @@ BATCH_STUDIO_SAS_CMD="Rscript \"$PWD/tests/fixtures/fake_sas.R\"" Rscript run_ba
 
 The app opens in your browser on the first free port from 8840 to 8859.
 
-**Sample study.** Both editions include a `sample/` study. The R programs use base R. For the Python programs, run `python3 -m pip install -r python/requirements-sample.txt` from the repository root in the environment Batch Studio uses. The sample programs write outputs next to the source files, and `.gitignore` covers those outputs. The messages in `t_ae.r` are deliberate examples.
+**Sample study.** Both editions include a `sample/` study. The R programs use base R. For the Python programs, run `python3 -m pip install -r python/requirements-sample.txt` from the repository root in the environment Batch Studio uses. The sample programs write outputs next to the source files, and `.gitignore` covers those outputs. The messages in `t_ae.r` are deliberate examples, so that program ends as an error.
 
 On Windows, double-click `setup.cmd` in either edition to put a Batch Studio shortcut on the desktop.
 
