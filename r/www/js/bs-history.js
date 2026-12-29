@@ -16,9 +16,9 @@
   }
 
   function summaryText(run) {
-    var s = run.summary || {}, mode = (run.options || {}).executionMode || '';
-    return (s.total || 0) + ' programs · ' + (s.ran || 0) + ' ran' +
-      (s.skipped ? ' · ' + s.skipped + ' skipped' : '') + ' · ' + (mode === 'waves' ? 'in parallel groups' : mode);
+    var s = run.summary || {}, mode = U.modeLabel((run.options || {}).executionMode);
+    return U.plural(s.total || 0, 'program') + ' · ' + (s.ran || 0) + ' ran' +
+      (s.skipped ? ' · ' + s.skipped + ' skipped' : '') + (mode ? ' · ' + mode : '');
   }
 
   function statusLabel(run) {
@@ -93,7 +93,8 @@
     var open = (opts && opts.open) || {};
     var query = (opts && opts.query) || '', matches = (opts && opts.matches) || [];
     if (!runs || !runs.length) {
-      return '<div class="history-empty">No runs yet for this study.<div class="hint-cmd mono">Run programs from the Run Order tab, or headless: python batch_studio.py run --root &lt;study&gt;</div></div>';
+      var command = root.BATCH_STUDIO_EDITION === 'r-shiny' ? 'Rscript bs_cli.R' : 'python3 bs_cli.py';
+      return '<div class="history-empty">No runs yet for this study.<div class="hint-cmd mono">Run programs from the Run Order tab or use ' + command + ' run --root &lt;study&gt;</div></div>';
     }
     return runs.map(function (r) {
       var s = r.summary || {};
@@ -114,8 +115,8 @@
         '</div><div class="version-detail" id="vd-' + U.esc(r.runId) + '">' +
         detail('Run ID', r.runId) +
         detail('Started → Finished', (r.startedAt || 'Not started') + ' → ' + (r.finishedAt || 'Not finished')) +
-        detail('Programs', (s.total || 0) + ' total · ' + (s.ran || 0) + ' ran · ' + (s.skipped || 0) + ' skipped · ' + (s.errors || 0) + ' errors · ' + (s.cancelled || 0) + ' cancelled') +
-        detail('Mode', (r.options || {}).executionMode || '') +
+        detail('Programs', U.plural(s.total || 0, 'program') + ' total · ' + (s.ran || 0) + ' ran · ' + (s.skipped || 0) + ' skipped · ' + U.plural(s.errors || 0, 'error') + ' · ' + (s.cancelled || 0) + ' cancelled') +
+        detail('Mode', U.modeLabel((r.options || {}).executionMode)) +
         detail('Source', r.source || '') + '</div></div>';
     }).join('');
   }
@@ -153,7 +154,7 @@
     return '<div class="detail-title">' + U.esc(record.runId) + '</div>' +
       '<dl class="ctx-lines bs-run-meta">' +
       '<div><dt data-nosearch>started</dt><dd class="mono">' + U.esc(U.friendlyTime(record.startedAt)) + ' · ' + U.esc(U.duration(record.startedAt, record.finishedAt)) + '</dd></div>' +
-      '<div><dt data-nosearch>options</dt><dd class="mono">' + U.esc(o.executionMode === 'waves' ? 'in parallel groups' : o.executionMode) + ' · ' + U.esc(o.failurePolicy) + (o.executionMode === 'waves' ? ' · ' + o.maxWorkers + ' simultaneous jobs' : '') + '</dd></div>' +
+      '<div><dt data-nosearch>options</dt><dd class="mono">' + U.esc(U.modeLabel(o.executionMode)) + ' · ' + U.esc(o.failurePolicy) + (o.executionMode === 'waves' ? ' · ' + o.maxWorkers + ' simultaneous jobs' : '') + '</dd></div>' +
       '<div><dt data-nosearch>result</dt><dd>' + (s.ran || 0) + ' ran · ' + U.plural(s.errors || 0, 'error') + ' · ' + (s.skipped || 0) + ' skipped · ' + (s.cancelled || 0) + ' cancelled</dd></div>' +
       (excluded ? '<div><dt data-nosearch>excluded</dt><dd>' + excluded + ' not Production</dd></div>' : '') +
       (overrides ? '<div><dt data-nosearch>order</dt><dd>' + overrides + ' dependency override(s) confirmed</dd></div>' : '') +

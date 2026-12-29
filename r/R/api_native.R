@@ -48,7 +48,9 @@ bs_in_server_roots <- function(ctx, path) {
 }
 
 bs_require_server_root <- function(ctx, path) {
-  if (!bs_in_server_roots(ctx, path)) bs_http_error(403, "path outside the server roots")
+  if (!bs_in_server_roots(ctx, path)) {
+    bs_http_error(403, paste0("path outside the server roots. Allowed: ", paste(ctx$cfg$server_roots, collapse = ", ")))
+  }
   invisible(TRUE)
 }
 
@@ -270,15 +272,17 @@ bs_browse <- function(ctx, path) {
   isdir <- dir.exists(full)
   dirs <- entries[isdir & !startsWith(entries, ".")]
   dirs <- dirs[bs_order_lower(dirs)]
-  files <- entries[!isdir]
-  has_sas <- any(tolower(bs_path_suffix(files)) == ".sas" & bs_is_file(full[!isdir]))
+  suffixes <- tolower(bs_path_suffix(entries[!isdir]))
+  programs <- suffixes %in% c(".sas", ".r", ".py") & bs_is_file(full[!isdir])
+  has_sas <- any(programs & suffixes == ".sas")
   parent <- bs_path_parent(path)
   parent <- if (identical(parent, path)) "" else parent
   if (nzchar(parent) && bs_server_roots_active(ctx)) {
     at_top <- any(vapply(ctx$cfg$server_roots, function(r) bs_normcase(bs_norm_root(r)) == bs_normcase(path), logical(1)))
     if (at_top || !bs_in_server_roots(ctx, parent)) parent <- ""
   }
-  list(path = path, parent = parent, dirs = bs_arr(dirs[seq_len(min(500L, length(dirs)))]), hasSas = has_sas)
+  list(path = path, parent = parent, dirs = bs_arr(dirs[seq_len(min(500L, length(dirs)))]),
+       hasSas = has_sas, hasPrograms = any(programs))
 }
 
 # ---------------------------------------------------------------------------

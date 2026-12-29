@@ -10,6 +10,14 @@ const payload = require(path.join(__dirname, '../fixtures/log_payload_mixed.json
 let passed = 0;
 function test(name, fn) { fn(); passed += 1; console.log('ok -', name); }
 
+test('rendering a log row directly uses the main log line ids by default', () => {
+  const model = LV.create(JSON.parse(JSON.stringify(payload)));
+  const html = model.rowHtml(model.items()[0]);
+  assert.ok(html.includes('id="L1"'));
+  assert.ok(html.includes('href="#L1"'));
+  assert.ok(!html.includes('undefined'));
+});
+
 test('a second view of the same log gets its own line ids', () => {
   const model = LV.create(JSON.parse(JSON.stringify(payload)));
   const main = model.renderHtml(), split = model.renderHtml({ idPrefix: 'S' });

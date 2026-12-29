@@ -57,6 +57,28 @@ test_that("check and plan", {
   expect_identical(bs_from_json(out$stdout)$order[[5]], "adsl.sas")
 })
 
+test_that("plan on a missing folder reports the path and exits 3", {
+  root <- bs_norm_root(file.path(bs_tmpdir(), "missing"))
+  data <- file.path(bs_tmpdir(), "data")
+  for (mode in list(character(0), "--json")) {
+    out <- cli(c("--data-dir", data, "plan", "--root", root, mode))
+    expect_identical(out$status, 3L)
+    expect_identical(out$stdout, "")
+    expect_identical(trimws(out$stderr), paste0("ERROR: study folder not found: ", root))
+  }
+})
+
+test_that("the launcher rejects invalid ports before serving", {
+  for (port in c("abc", "0", "70000")) {
+    args <- c(file.path(bs_test_app_dir, "run_batch_studio.R"), "--no-open", "--no-scheduler",
+              "--data-dir", bs_tmpdir(), "--port", port)
+    out <- processx::run(bs_rscript(), args, error_on_status = FALSE, timeout = 20)
+    expect_identical(out$status, 2L, info = paste(out$stdout, out$stderr))
+    expect_match(out$stdout, "usage: run_batch_studio.R", fixed = TRUE)
+    expect_match(out$stderr, paste0("error: argument --port: invalid int value: '", port, "'"), fixed = TRUE)
+  }
+})
+
 test_that("check and plan use the study language", {
   root <- bs_tmpdir()
   data <- file.path(bs_tmpdir(), "data")

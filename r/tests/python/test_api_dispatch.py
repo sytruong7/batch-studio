@@ -10,6 +10,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -238,6 +239,17 @@ class RunWorkerTest(unittest.TestCase):
         for row in record["programs"]:
             self.assertIs(type(row["issues"]["notes"]), int)
         self.assertTrue(any(row["issues"]["notes"] > 0 for row in record["programs"]))
+
+    def test_errors_in_the_log_fail_the_program(self):
+        program = Path(self.root) / "pgm" / "sdtm" / "dm.sas"
+        program.write_text("/* fake: sleep=0.05 exit=0 error=1 */\n" + re.sub(r"/\*\s*fake:.*?\*/", "", program.read_text()))
+        sasdeps.clear_cache()
+        _, runfile, lock = self.prepare(sasdeps.plan_run(sasdeps.scan_study(self.root)).order)
+        subprocess.run([sys.executable, str(APP), "--data-dir", self.data.name, "run-worker", str(runfile)],
+                       capture_output=True, text=True, env=self.env, timeout=120)
+        rows = {r["name"]: r for r in json.loads(runfile.read_text(encoding="utf-8"))["programs"]}
+        self.assertEqual((rows["dm.sas"]["status"], rows["dm.sas"]["exitCode"]), ("Error", 0))
+        self.assertEqual(rows["dm.sas"]["skipReason"], "errors in the log")
         self.assertFalse(lock.exists())
 
     def test_change_states(self):

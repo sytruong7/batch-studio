@@ -39,6 +39,7 @@ PUT_ERROR = re.compile(r"%put\s+error:", re.I)
 RTF_OUTPUT = re.compile(r"^NOTE: Writing (?:TAGSETS\.)?RTF Body file:\s*(.*)$", re.I)
 PDF_OUTPUT = re.compile(r"^NOTE: Writing ODS PDF output to DISK:\s+(.+)$", re.I)
 UNQUOTED_WARNING = re.compile(r"(?<!\")WARNING:")
+R_ERROR = re.compile(r"Error( in .+| during wrapup)?\s*:")     # not "Error bars drawn"
 PY_ERROR = re.compile(r"^\w+Error:")
 CREATED_NOTE = re.compile(r"^\s*Created:\s+\S")
 
@@ -346,7 +347,7 @@ def code_log_result(lines: List[str], language: str) -> dict:
             elif traceback:
                 levels[i - 1] = "error"
         else:
-            if line.startswith("Error"):
+            if R_ERROR.match(line):
                 errors.append(i)
                 levels[i - 1] = "error"
             elif line.startswith("Execution halted"):

@@ -88,9 +88,11 @@ def request_allowed(environ: dict, cfg: dict) -> bool:
 
 def _respond(start_response, status: int, body: bytes, content_type: str, extra=None, head: bool = False):
     reason = {200: "OK", 201: "Created", 400: "Bad Request", 403: "Forbidden", 404: "Not Found",
-              405: "Method Not Allowed", 409: "Conflict", 500: "Internal Server Error"}.get(status, "OK")
+              405: "Method Not Allowed", 409: "Conflict", 415: "Unsupported Media Type",
+              500: "Internal Server Error"}.get(status, "OK")
     headers = [("Content-Type", content_type), ("Content-Length", str(len(body))),
-               ("Cache-Control", "no-store, must-revalidate")]
+               ("Cache-Control", "no-store, must-revalidate"),
+               ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin")]
     headers += list(extra or [])
     start_response(f"{status} {reason}", headers)
     return [b"" if head else body]
@@ -127,7 +129,12 @@ def make_app(ctx, on_exit: Optional[Callable[[], None]] = None):
             ctx.scan_progress[token] = {"message": message, "at": time.time()}
         return record
 
-    def application(environ, start_response):
+    def application(environ, send_headers):
+        def start_response(status, headers):
+            if ctx.cfg.get("guard") == "local":
+                headers.append(("X-Frame-Options", "SAMEORIGIN"))
+            return send_headers(status, headers)
+
         method = environ["REQUEST_METHOD"].upper()
         path = environ.get("PATH_INFO") or "/"
         if not request_allowed(environ, ctx.cfg):
@@ -140,6 +147,10 @@ def make_app(ctx, on_exit: Optional[Callable[[], None]] = None):
         except ValueError:
             length = 0
         raw = environ["wsgi.input"].read(length) if length > 0 else b""
+        media_type = (environ.get("CONTENT_TYPE") or "").partition(";")[0].strip().lower()
+        if raw and path.startswith("/api/") and method in ("POST", "PUT", "DELETE") and media_type != "application/json":
+            return _respond(start_response, 415, b'{"ok": false, "error": "send JSON (Content-Type: application/json)"}',
+                            "application/json; charset=utf-8")
         try:
             body_text = raw.decode("utf-8")
         except UnicodeDecodeError as exc:

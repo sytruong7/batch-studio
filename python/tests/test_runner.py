@@ -17,7 +17,7 @@ from unittest import mock
 
 from helpers import ORDER, AppTest, fake_sas_cmd, rows_of, set_fake, ts, wait_run
 
-from batchstudio import config, procs, runfiles, runner, store, util
+from batchstudio import config, procs, runfiles, runner, saslog, store, util
 
 
 def fake_processes_for(root: str) -> int:
@@ -38,6 +38,23 @@ def fake_processes_for(root: str) -> int:
 
 
 class RunnerTest(AppTest):
+    def test_split_command_preserves_an_existing_executable_path_with_spaces(self):
+        directory = os.path.join(self.tmp, "SAS home")
+        os.mkdir(directory)
+        executable = os.path.join(directory, "sas.exe")
+        with open(executable, "w", encoding="utf-8"):
+            pass
+
+        self.assertEqual(util.split_command(executable), [executable])
+        self.assertEqual(util.split_command(f'  "{executable}"  '), [executable])
+        self.assertEqual(util.unquote_args(util.split_command(f'"{executable}" -memsize 4G')),
+                         [executable, "-memsize", "4G"])
+        self.assertEqual(util.split_command("sas -nosplash"), ["sas", "-nosplash"])
+
+    def test_invalid_stored_timeout_is_ignored(self):
+        store.write_json(os.path.join(store.data_dir(), "settings.json"), {"timeoutMinutes": "soon"})
+        self.assertEqual(runner.normalize_options({}, store.load_settings())["timeoutMinutes"], 0)
+
     def test_waves_never_start_a_consumer_before_its_producer(self):
         root = self.run_study()
         status, body = self.start(root)
@@ -78,6 +95,25 @@ class RunnerTest(AppTest):
         self.assertEqual(rows["adsl.sas"]["skipReason"], "upstream failed: dm.sas")
         self.assertEqual(rows["adtte.sas"]["skipReason"], "upstream failed: dm.sas")
         self.assertEqual(rows["ae.sas"]["status"], "Ran")
+
+    def test_errors_in_the_log_fail_the_program_even_when_it_exits_0(self):
+        root = self.run_study("sleep=0.05 exit=0")
+        set_fake(os.path.join(root, "pgm", "sdtm", "dm.sas"), "error=1 exit=0")
+        record = wait_run(self.start(root)[1]["runId"], 90)
+        rows = rows_of(record)
+        self.assertEqual((rows["dm.sas"]["status"], rows["dm.sas"]["exitCode"]), ("Error", 0))
+        self.assertEqual(rows["dm.sas"]["skipReason"], "errors in the log")
+        self.assertEqual(rows["adsl.sas"]["skipReason"], "upstream failed: dm.sas")
+        self.assertEqual(record["summary"]["errors"], 1)
+
+    def test_r_log_lines_that_only_begin_with_the_word_error(self):
+        path = os.path.join(self.tmp, "words.log")
+        for text, errors in (("Error bars drawn", 0), ("Error rate: 5%", 0), ("Errors: 0", 0), ("Error: boom", 1),
+                             ("Error : boom", 1), ("Error in f(x) : boom", 1), ("Error in `f()`:", 1)):
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text + "\n")
+            with self.subTest(text=text):
+                self.assertEqual(saslog.code_summary(path, "r")["actionable"]["errors"], errors)
 
     def test_continue_runs_everything(self):
         root = self.run_study("sleep=0.05 exit=0")

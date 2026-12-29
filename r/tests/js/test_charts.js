@@ -19,7 +19,7 @@ assert.strictEqual(C.direction([{notes:3},{notes:Infinity}],'notes'),null);
 assert.strictEqual(C.COLORS.notes,'#1f4e9c');
 assert.deepStrictEqual(C.trendConfig(points).data.datasets.map(d=>d.label),['Errors','Warnings','Notes']);
 assert.strictEqual(C.trendConfig(points).data.datasets[2].borderColor,'#1f4e9c');
-assert.strictEqual(C.trendConfig(points).data.datasets.length,3);assert.strictEqual(C.trendConfig(points).type,'line');assert.strictEqual(C.mount({},d),null);
+assert.strictEqual(C.trendConfig(points).data.datasets.length,3);assert.strictEqual(C.trendConfig(points).type,'bar');assert.strictEqual(C.mount({},d),null);
 assert.strictEqual(C.colorOf('notes'),'#1f4e9c');
 assert.strictEqual(d.data.datasets[0].backgroundColor[2],'#1f4e9c');
 const theme=require('fs').readFileSync('www/css/theme.css','utf8');
@@ -35,7 +35,16 @@ assert.deepStrictEqual(trend.data.datasets.map(d=>d.borderColor),[C.COLORS.error
 assert.deepStrictEqual(trend.data.datasets.map(d=>d.backgroundColor),[C.COLORS.errors,C.COLORS.warnings,C.COLORS.notes]);
 assert.deepStrictEqual(trend.data.datasets.map(d=>d.pointStyle),['circle','triangle','rectRot']);
 assert.deepStrictEqual(trend.data.datasets[2].data,[null,2]);
-assert.ok(trend.data.datasets.every(d=>d.pointRadius===3&&d.tension===0.15&&d.spanGaps===false));
+// Two errors beside 116 notes: errors and warnings keep a scale of their own, and every count is written out.
+const uneven=C.trendConfig([{runId:'a',startedAt:'2026-12-29T14:13:48-08:00',errors:2,warnings:1,notes:116},{runId:'b',errors:2,warnings:1,notes:116}]);
+assert.deepStrictEqual(uneven.data.datasets.map(d=>d.yAxisID),['y','y','notes']);
+assert.deepStrictEqual(uneven.data.datasets.map(d=>d.type||uneven.type),['bar','bar','line']);
+assert.strictEqual(uneven.options.scales.notes.position,'right');
+assert.deepStrictEqual(uneven.data.labels,['Dec 29 14:13','b']);
+const drawn=[];
+uneven.plugins[0].afterDatasetsDraw({ctx:{save(){},restore(){},fillText(t){drawn.push(t);}},data:uneven.data,isDatasetVisible:()=>true,getDatasetMeta:()=>({data:[{x:0,y:0},{x:1,y:0}]})});
+assert.deepStrictEqual(drawn,['2','2','1','1','116','116']);
+assert.strictEqual(trend.data.datasets[2].spanGaps,false);
 assert.strictEqual(trend.options.plugins.legend.display,true);
 assert.strictEqual(trend.options.plugins.legend.position,'bottom');
 assert.strictEqual(trend.options.plugins.legend.labels.usePointStyle,true);

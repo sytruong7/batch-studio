@@ -32,12 +32,38 @@ class WebTest(AppTest):
 
     def http(self, method, path, body=None, headers=None):
         data = None if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode("utf-8"))
-        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers or {})
+        headers = dict(headers or {})
+        if data is not None and not any(key.lower() == "content-type" for key in headers):
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return resp.status, dict(resp.headers), resp.read()
         except urllib.error.HTTPError as exc:
             return exc.code, dict(exc.headers), exc.read()
+
+    def test_a_request_with_a_body_must_use_the_json_media_type(self):
+        self.serve()
+        path = "/api/config/settings"
+        status, _, body = self.http("POST", path, {"maxWorkers": 3}, headers={"Content-Type": "text/plain"})
+        self.assertEqual((status, json.loads(body)),
+                         (415, {"ok": False, "error": "send JSON (Content-Type: application/json)"}))
+        status, _, body = self.http("POST", path, {"maxWorkers": 3},
+                                    headers={"Content-Type": "Application/JSON; charset=utf-8"})
+        self.assertEqual((status, json.loads(body)["maxWorkers"]), (200, 3))
+        self.assertEqual(self.http("POST", "/api/exit")[0], 200)
+
+    def test_responses_carry_security_headers_with_optional_frame_restriction(self):
+        ctx, _, _ = self.serve(guard="local")
+        for guard in ("local", ""):
+            ctx.cfg["guard"] = guard
+            for path in ("/", "/api/version"):
+                with self.subTest(path=path, guard=guard):
+                    status, headers, _ = self.http("GET", path)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(headers.get("X-Content-Type-Options"), "nosniff")
+                    self.assertEqual(headers.get("Referrer-Policy"), "same-origin")
+                    self.assertEqual(headers.get("X-Frame-Options"), "SAMEORIGIN" if guard else None)
 
     def test_request_guard_checks_origin_and_host(self):
         self.serve(guard="local", allowed_hosts="batch.example.org")
@@ -78,6 +104,61 @@ class WebTest(AppTest):
         status, _, body = self.http("HEAD", "/index.html")
         self.assertEqual((status, body), (200, b""))
 
+    def test_log_and_program_endpoints_only_open_their_file_types(self):
+        self.serve()
+        root = self.study()
+        for name, content in [("notes.txt", "Sample notes"), ("dm.log", "NOTE: sample log"),
+                              ("dm.LOG", "NOTE: sample log"), ("dm.sas", "data work.dm; run;")]:
+            with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
+                handle.write(content)
+        self.assertEqual(self.http("POST", "/api/scan", {"root": root})[0], 200)
+
+        def get_file(route, name):
+            path = urllib.parse.quote(os.path.join(root, name), safe="")
+            status, _, body = self.http("GET", f"/api/{route}?path={path}")
+            return status, json.loads(body)
+
+        for route in ("log", "program"):
+            with self.subTest(route=route):
+                status, reply = get_file(route, "notes.txt")
+                self.assertEqual((status, reply.get("error")), (403, f"not a {route} file"))
+        for name in ("dm.log", "dm.LOG"):
+            self.assertEqual(get_file("log", name)[0], 200)
+        self.assertEqual(get_file("program", "dm.sas")[0], 200)
+        status, reply = get_file("log", "missing.log")
+        self.assertEqual(status, 200)
+        self.assertIs(reply["found"], False)
+
+    @unittest.skipIf(os.name == "nt", "creating a symlink may require extra privileges on Windows")
+    def test_log_endpoint_checks_the_symlink_target_file_type(self):
+        self.serve()
+        root = self.study()
+        notes = os.path.join(root, "notes.txt")
+        with open(notes, "w", encoding="utf-8") as handle:
+            handle.write("Sample notes")
+        link = os.path.join(root, "x.log")
+        os.symlink(notes, link)
+        self.assertEqual(self.http("POST", "/api/scan", {"root": root})[0], 200)
+        status, _, body = self.http("GET", "/api/log?path=" + urllib.parse.quote(link, safe=""))
+        self.assertEqual((status, json.loads(body).get("error")), (403, "not a log file"))
+
+    def test_scanning_a_relative_path_requires_a_full_path(self):
+        self.serve()
+        status, _, body = self.http("POST", "/api/scan", {"root": "."})
+        self.assertEqual((status, json.loads(body).get("error")), (400, "Give the full path of the study folder"))
+
+    def test_browse_detects_programs_other_than_sas(self):
+        self.serve()
+        folder = os.path.join(self.tmp, "r-study")
+        os.mkdir(folder)
+        with open(os.path.join(folder, "a.R"), "w", encoding="utf-8") as handle:
+            handle.write("1 + 1\n")
+        status, _, body = self.http("GET", "/api/browse?path=" + urllib.parse.quote(folder, safe=""))
+        self.assertEqual(status, 200)
+        reply = json.loads(body)
+        self.assertIs(reply["hasPrograms"], True)
+        self.assertIs(reply["hasSas"], False)
+
     def test_version_offers_the_bundled_sample_study_unless_server_roots_exclude_it(self):
         from helpers import APP
         from batchstudio import util
@@ -96,7 +177,7 @@ class WebTest(AppTest):
         self.assertEqual(status, 200)
         self.assertEqual(headers["Content-Type"], "application/json; charset=utf-8")
         version = json.loads(body)
-        self.assertEqual((version["edition"], version["engine"], version["displayVersion"]), ("python", "python", "Beta 0.3"))
+        self.assertEqual((version["edition"], version["engine"], version["displayVersion"]), ("python", "python", "Beta 0.3.1"))
         self.assertEqual(self.http("GET", "/api/nothing")[0], 404)
         status, _, body = self.http("POST", "/api/plan", b"{bad")
         self.assertEqual(status, 400)
@@ -116,12 +197,24 @@ class WebTest(AppTest):
         self.assertTrue(body.startswith(b"@echo off"))
 
     def test_identity_comes_from_a_configured_header_only(self):
-        self.serve(user_header="X-Remote-User")
+        ctx, _, _ = self.serve(user_header="X-Remote-User")
         status, _, body = self.http("GET", "/api/whoami", headers={"X-Remote-User": "jdoe"})
         self.assertEqual(json.loads(body)["id"], "jdoe")
         self.assertEqual(json.loads(body)["source"], "session")
+        self.assertIs(json.loads(body)["isAdmin"], True)
+        ctx.cfg["admins"] = ["boss"]
+        status, _, body = self.http("GET", "/api/whoami", headers={"X-Remote-User": "jdoe"})
+        self.assertIs(json.loads(body)["isAdmin"], False)
         status, _, body = self.http("GET", "/api/whoami", headers={"X-Other": "jdoe"})
         self.assertEqual(json.loads(body)["source"], "os")
+
+    def test_saved_missing_sas_command_reports_that_it_was_not_found(self):
+        self.serve()
+        command = os.path.join(self.tmp, "missing-sas")
+        status, _, body = self.http("POST", "/api/config/settings", {"sasExecutable": command})
+        self.assertEqual(status, 200)
+        self.assertIs(json.loads(body)["sasInfo"]["found"], False)
+        self.assertNotIn("sasInfo", json.loads(self.http("GET", "/api/config/settings")[2]))
 
     def test_an_unconfigured_header_is_ignored(self):
         self.serve()

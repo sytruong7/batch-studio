@@ -147,9 +147,12 @@ def summary_text(rec: dict) -> str:
             base = f"Runs every weekday at {when}"
         else:
             base = f"Runs every day at {when}"
-    if r.get("startDate") and r.get("endDate"):
-        return f"{base}. Starts on {date_label(r['startDate'], False)} to {date_label(r['endDate'], True)}."
-    return base
+    if not r.get("startDate"):
+        return base
+    base += f", from {date_label(r['startDate'], True)}"
+    if r.get("endDate"):
+        base += f" to {date_label(r['endDate'], True)}"
+    return base + "."
 
 
 # ---------------------------------------------------------------------------
@@ -201,17 +204,19 @@ def normalize(payload: Any, now: Optional[datetime] = None, existing: Optional[d
         raise ValueError("At least one day of week must be selected for a weekly schedule")
     today = now.date()
     start = parse_date(rec_in.get("startDate"), "startDate", today)
-    end = parse_date(rec_in.get("endDate"), "endDate", today)
+    raw_end = util.py_str(rec_in.get("endDate") or "").strip()
+    end = parse_date(raw_end, "endDate", today) if raw_end else ""
     start_dt = dt_at(start, time_value, tz)
-    end_dt = dt_at(end, time_value, tz)
     old = (existing.get("recurrence") or {}) if isinstance(existing, dict) else {}
     if start != old.get("startDate") or time_value != old.get("time"):
         if start_dt <= now:
             raise ValueError("Start Date and Time must be after the current date and time")
-    if end_dt <= now:
-        raise ValueError("End Date and Time must be after the current date and time")
-    if end_dt <= start_dt:
-        raise ValueError("End Date must be after Start Date")
+    if end:
+        end_dt = dt_at(end, time_value, tz)
+        if end_dt <= now:
+            raise ValueError("End Date and Time must be after the current date and time")
+        if end_dt <= start_dt:
+            raise ValueError("End Date must be after Start Date")
 
     selection = payload["selection"] if isinstance(payload.get("selection"), dict) else {}
     sel_mode = selection.get("mode") or ("programs" if payload.get("programs") else "classes")
@@ -283,14 +288,17 @@ def next_fire(rec: dict, after: datetime) -> Optional[datetime]:
     """The first fire time strictly after `after`, or None past the end date."""
     r = rec["recurrence"]
     start = date.fromisoformat(r["startDate"])
-    end = date.fromisoformat(r["endDate"])
     tz = fixed_tz(after)
-    day = max(start, after.date())
-    while day <= end:
+    first = max(start, after.date()).toordinal()
+    if r.get("endDate"):
+        last = date.fromisoformat(r["endDate"]).toordinal()
+    else:
+        last = min(date.max.toordinal(), first + max(366, int(r.get("interval") or 1) + 1) - 1)
+    for day_number in range(first, last + 1):
+        day = date.fromordinal(day_number)
         candidate = dt_at(day.isoformat(), r["time"], tz)
         if candidate > after and _day_matches(r, day, start):
             return candidate
-        day += timedelta(days=1)
     return None
 
 
@@ -568,12 +576,17 @@ def os_command(rec: dict, target_os: str, run_cmd: Optional[dict], cfg: Optional
             freq = "/SC WEEKLY /D " + ",".join(d.upper() for d in r["daysOfWeek"])
         elif r["type"] == "monthly":
             freq = f"/SC MONTHLY /D {r['dayOfMonth']}"
+        elif r.get("weekdaysOnly"):
+            freq = "/SC WEEKLY /D MON,TUE,WED,THU,FRI"
         else:
             freq = f"/SC DAILY /MO {r['interval']}"
         start = date.fromisoformat(r["startDate"]).strftime("%m/%d/%Y")
-        end = date.fromisoformat(r["endDate"]).strftime("%m/%d/%Y")
+        end = " /ED " + date.fromisoformat(r["endDate"]).strftime("%m/%d/%Y") if r.get("endDate") else ""
+        task_name = re.sub(r'["<>|\\/:*?%\x00-\x1f\x7f-\x9f]', '-', rec["name"])
+        if not re.search(r"[^\s-]", task_name):
+            task_name = rec["id"]
         tr = run.replace('"', '\\"')
-        command = f'schtasks /Create /TN "Batch Studio\\{rec["name"]}" /TR "{tr}" {freq} /ST {r["time"]} /SD {start} /ED {end}'
+        command = f'schtasks /Create /TN "Batch Studio\\{task_name}" /TR "{tr}" {freq} /ST {r["time"]} /SD {start}{end}'
         notes = "Run in a Command Prompt as the user who should own the job."
     else:
         if r["type"] == "weekly":
@@ -589,6 +602,8 @@ def os_command(rec: dict, target_os: str, run_cmd: Optional[dict], cfg: Optional
         run = (f"{q(run_cmd['exe'])} {q(run_cmd['script'])}" + (" " + " ".join(q(x) for x in extra) if extra else "") +
                f" run --schedule {rec['id']}")
         command = f"{int(hm[1])} {int(hm[0])} {dom} * {dow} {run}"
-        notes = (f"Add this line with `crontab -e`. cron has no end date: remove the line after {r['endDate']}. "
-                 f"Every-{r['interval']}-days uses day-of-month steps in cron.")
+        notes = "Add this line with `crontab -e`."
+        if r.get("endDate"):
+            notes += f" cron has no end date: remove the line after {r['endDate']}."
+        notes += f" Every-{r['interval']}-days uses day-of-month steps in cron."
     return {"command": command, "notes": notes, "os": target_os}

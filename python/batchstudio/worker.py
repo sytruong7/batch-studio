@@ -349,6 +349,8 @@ def finish_one(w: Worker, job: dict) -> str:
         status, reason = "Ran", ""
     else:
         status, reason = "Error", ("" if log_updated else "log was not written")
+    if status == "Ran" and issues["errors"]:     # a clean exit code does not make a log with errors a success
+        status, reason = "Error", "errors in the log"
     w.set_row(job["name"], status=status, exitCode=None if exit_code is None else int(exit_code),
               endedAt=util.now_iso(), runtime=summary.get("realTime") or "", issues=issues,
               logUpdated=log_updated, outputs=outputs, skipReason=reason, console=output)

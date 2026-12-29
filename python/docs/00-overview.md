@@ -64,7 +64,7 @@ batchstudio/study.py → store / classify / sasdeps / codeio / saslog / runner /
 3. **`--engine`.** Accepted and ignored. `GET api/version` reports `edition: "python"`, `engine: "python"`, the real `python` version and `r` = the detected Rscript version (or `""`).
 4. **Invalid JSON.** The detail after `Invalid JSON: ` is Python's parser message (the R edition's is jsonlite's).
 5. **`int()` wording.** Fixed to Python 3.10+'s wording on every interpreter, as the R edition writes it.
-6. **Settings `rInfo`.** `home`, `rscript` and `version` describe the Rscript found on PATH (Windows: also `C:\Program Files\R\R-*`), since there is no running R.
+6. **Settings `rInfo`.** `home`, `rscript` and `version` describe the Rscript found on PATH (Windows: also `%ProgramFiles%\R` and `%LOCALAPPDATA%\Programs\R`), since there is no running R.
 7. **Non-ASCII file names.** Work. (In the R edition a study containing a non-ASCII file or folder name fails to scan with a 500 under a UTF-8 locale: `order(tolower(x), method = "radix")` rejects native-encoded names.)
 
 ## Not verifiable from the build machine

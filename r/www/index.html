@@ -11,7 +11,7 @@ SPDX-License-Identifier: Apache-2.0).
 <script>window.BATCH_STUDIO_EDITION = "r-shiny"; window.BATCH_STUDIO_ENGINE = "{{ engine }}";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Batch Studio</title>
-<meta name="description" content="Batch Studio: work out SAS program dependencies from logs and source, order the re-run SDTM to ADaM to TLF, run or schedule the batch, and read every log.">
+<meta name="description" content="Batch Studio finds program dependencies from logs and source, orders SDTM, ADaM and TLF programs, and runs or schedules batches.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
 <!-- Theme: follows the computer's light or dark setting, stamped before first
@@ -42,6 +42,7 @@ SPDX-License-Identifier: Apache-2.0).
 <link rel="stylesheet" href="css/bs-shiny.css?v=2">
 </head>
 <body>
+<a class="sr-only bs-skip" id="skipToPrograms" href="#railTree">Skip to the program list</a>
 <!-- ============================== top bar ============================== -->
 <nav>
   <div class="nav-inner">
@@ -70,9 +71,10 @@ SPDX-License-Identifier: Apache-2.0).
       <button class="btn btn-sm btn-primary" id="btnRun" type="button" title="Run the selected programs in order" disabled>Run</button>
       <button class="btn btn-sm btn-danger" id="btnCancelRun" type="button" hidden>Cancel run</button>
       <div class="menu-wrap">
-        <button class="btn btn-sm btn-icon" id="btnMainMenu" type="button" aria-haspopup="true" aria-expanded="false" title="More">⋯</button>
+        <button class="btn btn-sm btn-icon" id="btnMainMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions" aria-controls="mainMenu" title="More">⋯</button>
         <div class="menu" id="mainMenu" role="menu" hidden>
           <button type="button" role="menuitem" data-action="open-study"><span class="menu-label">Open study…</span></button>
+          <button type="button" role="menuitem" id="phoneSchedule" class="phone-schedule" data-action="schedule" disabled><span class="menu-label">Schedule…</span></button>
           <button type="button" role="menuitem" data-action="save-script" hidden><span class="menu-label" id="saveScriptLabel">Save run script (.sh)</span></button>
           <button type="button" role="menuitem" data-action="open-script" hidden><span class="menu-label" id="openScriptLabel">Open run script (.sh)</span></button>
           <button type="button" role="menuitem" data-action="export-deps-pdf"><span class="menu-label">Export Dependencies (.pdf)</span></button>
@@ -96,9 +98,9 @@ SPDX-License-Identifier: Apache-2.0).
 <div class="load-state bs-empty" id="emptyState">
   <div class="bs-empty-card">
     <img src="favicon.svg" width="56" height="56" alt="" aria-hidden="true">
-    <h1>Order, run and read a SAS batch</h1>
+    <h2>Order, run and read a batch of programs</h2>
     <p>Open a study folder. Batch Studio reads every program and its log, works out which datasets
-       each one reads and writes, and proposes a safe re-run order: SDTM, then ADaM, then TLF.</p>
+       each one reads and writes, and proposes a run order, such as SDTM, then ADaM, then TLF.</p>
     <div class="bs-empty-actions">
       <button class="btn btn-primary" type="button" id="btnOpenStudyEmpty">Open study folder</button>
     </div>
@@ -142,6 +144,7 @@ SPDX-License-Identifier: Apache-2.0).
     <header class="work-head">
       <div class="work-title">
         <div class="work-eyebrow" id="workEyebrow">Run Order</div>
+        <div class="work-study-name mono" id="workStudyName"></div>
         <h1 id="workTitle">—</h1>
         <div class="work-meta" id="workMeta"></div>
       </div>
@@ -196,13 +199,13 @@ SPDX-License-Identifier: Apache-2.0).
       </div>
       <div class="strip bs-run-bar" id="runBar">
         <div class="seg bs-mode-seg" role="radiogroup" aria-label="Execution mode">
-          <button class="seg-btn is-on" type="button" role="radio" aria-checked="true" data-mode="sequential">Sequential</button>
-          <button class="seg-btn" type="button" role="radio" aria-checked="false" data-mode="waves">Parallel Group</button>
+          <button class="seg-btn is-on" type="button" role="radio" aria-checked="true" tabindex="0" data-mode="sequential">Sequential</button>
+          <button class="seg-btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="waves">Parallel Group</button>
         </div>
         <label class="mini-check">Simultaneous Jobs
           <select id="optWorkers" class="mini-select mono" aria-label="Simultaneous jobs">
             <option>1</option><option selected>2</option><option>3</option><option>4</option>
-            <option>5</option><option>6</option><option>8</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
           </select></label>
         <label class="mini-check">On failure
           <select id="optPolicy" class="mini-select mono" aria-label="Failure policy">
@@ -223,8 +226,8 @@ SPDX-License-Identifier: Apache-2.0).
       <div class="grid-toolbar">
         <div class="grid-toolbar-left">
           <div class="seg" role="tablist" aria-label="Dependencies view" id="depsViewSeg">
-            <button type="button" class="seg-btn is-on" role="tab" data-view="graph" aria-selected="true" tabindex="0">Graph</button>
-            <button type="button" class="seg-btn" role="tab" data-view="list" aria-selected="false" tabindex="-1">List</button>
+            <button type="button" class="seg-btn is-on" role="tab" data-view="graph" aria-selected="true" tabindex="0" aria-controls="graphWrap">Graph</button>
+            <button type="button" class="seg-btn" role="tab" data-view="list" aria-selected="false" tabindex="-1" aria-controls="graphWrap">List</button>
           </div>
           <button class="btn btn-xs" id="btnGraphFit" type="button" aria-pressed="false" hidden>Fit</button>
           <label class="mini-check" id="graphDatasetsControl" hidden><input type="checkbox" id="graphDatasets"> Show datasets</label>
@@ -244,11 +247,11 @@ SPDX-License-Identifier: Apache-2.0).
         <div class="sas-panel-head">
           <div class="strip-status mono" id="programStatus">Select a program in the list.</div>
           <div class="sas-view-controls">
-            <button class="sas-icon-btn" id="btnSplit" type="button" aria-pressed="false" title="Program and log side by side">
+            <button class="sas-icon-btn" id="btnSplit" type="button" aria-pressed="false" aria-label="Program and log side by side" title="Program and log side by side">
               <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M12 4v16"></path></svg></button>
-            <button class="sas-icon-btn" id="btnProgramSearch" type="button" title="Search (Ctrl/Cmd+F)">
+            <button class="sas-icon-btn" id="btnProgramSearch" type="button" aria-label="Search program" aria-expanded="false" aria-controls="programSearch" title="Search (Ctrl/Cmd+F)">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.5-4.5"></path></svg></button>
-            <button class="sas-icon-btn" id="btnExpand" type="button" aria-pressed="false" title="Expand">
+            <button class="sas-icon-btn" id="btnExpand" type="button" aria-pressed="false" aria-label="Expand program view" title="Expand">
               <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
           </div>
         </div>
@@ -257,6 +260,7 @@ SPDX-License-Identifier: Apache-2.0).
           <span class="mono bs-counter" id="programSearchCounter"></span>
           <button class="btn btn-xs" type="button" data-psearch="prev">Prev</button>
           <button class="btn btn-xs" type="button" data-psearch="next">Next</button>
+          <button class="btn btn-xs" type="button" data-psearch="close">Close</button>
         </div>
         <div class="bs-split" id="programSplit">
           <div class="code-view sas-code-view bs-program-view" id="programView" tabindex="0"><pre></pre></div>
@@ -292,8 +296,8 @@ SPDX-License-Identifier: Apache-2.0).
           <span class="mono bs-counter" id="logSearchCounter"></span>
           <button class="btn btn-xs" type="button" data-lsearch="prev">Prev</button>
           <button class="btn btn-xs" type="button" data-lsearch="next">Next</button>
-          <button class="btn btn-xs" type="button" id="logCaseBtn" aria-pressed="false" title="Match case">Aa</button>
-          <button class="btn btn-xs" type="button" id="logRegexBtn" aria-pressed="false" title="Regular expression">.*</button>
+          <button class="btn btn-xs" type="button" id="logCaseBtn" aria-pressed="false" aria-label="Match case" title="Match case">Aa</button>
+          <button class="btn btn-xs" type="button" id="logRegexBtn" aria-pressed="false" aria-label="Regular expression" title="Regular expression">.*</button>
           <button class="btn btn-xs" type="button" data-lsearch="close">Close</button>
         </div>
         <div class="code-view bs-log-view" id="logView" tabindex="0" role="log" aria-live="off"></div>
@@ -368,31 +372,32 @@ SPDX-License-Identifier: Apache-2.0).
 <dialog class="dialog bs-study-dialog" id="studyDialog" aria-labelledby="studyDialogTitle">
   <form method="dialog" id="studyForm">
     <h2 id="studyDialogTitle">Open a study folder</h2>
-    <p class="dialog-note">The folder that holds the study's programs (for example the one with <span class="mono">pgm/sdtm</span>, <span class="mono">pgm/adam</span> and <span class="mono">pgm/tlf</span>). Batch Studio reads the programs and logs below it; it never changes them unless you run them.</p>
+    <p class="dialog-note">Choose the folder that holds the study's programs, such as one with <span class="mono">pgm/sdtm</span>, <span class="mono">pgm/adam</span> and <span class="mono">pgm/tlf</span>. Batch Studio reads SAS, R or Python programs and their logs in that folder and its subfolders.</p>
     <div class="field"><label for="studyBatchName">Batch Name</label><input type="text" id="studyBatchName" maxlength="80" autocomplete="off" spellcheck="false" placeholder="XYZ101 nightly batch"></div>
     <div class="field">
       <label for="studyPath">Folder path</label>
-      <input type="text" id="studyPath" class="mono" spellcheck="false" autocomplete="off" placeholder="/studies/xyz101">
+      <input type="text" id="studyPath" class="mono" spellcheck="false" autocomplete="off" placeholder="/studies/xyz101" aria-describedby="studyError">
+      <p class="dialog-warn" role="alert" id="studyError" hidden></p>
     </div>
     <div class="bs-browse" id="studyBrowse" aria-label="Folders"></div>
     <div class="dialog-actions">
       <button class="btn btn-sm" type="button" data-close>Cancel</button>
-      <button class="btn btn-sm btn-dark" type="submit" value="open">Open study</button>
+      <button class="btn btn-sm btn-dark" type="submit" id="studySubmit" value="open">Open study</button>
     </div>
   </form>
 </dialog>
 
 <dialog class="dialog bs-schedule-dialog" id="scheduleDialog" aria-labelledby="scheduleDialogTitle">
-  <form method="dialog" id="scheduleForm">
+  <form method="dialog" id="scheduleForm" novalidate>
     <h2 id="scheduleDialogTitle">Schedule batch run</h2>
-    <div class="field"><label for="schName">Name</label><input type="text" id="schName" placeholder="Nightly SDTM"></div>
+    <div class="field"><label for="schName">Name</label><input type="text" id="schName" placeholder="Nightly SDTM" required maxlength="80"></div>
     <div class="seg bs-sch-type" role="radiogroup" aria-label="Repeat">
       <button class="seg-btn is-on" type="button" data-type="daily" role="radio" aria-checked="true">Daily</button>
       <button class="seg-btn" type="button" data-type="weekly" role="radio" aria-checked="false">Weekly</button>
       <button class="seg-btn" type="button" data-type="monthly" role="radio" aria-checked="false">Monthly</button>
     </div>
     <div class="bs-sch-grid">
-      <div class="field" data-for="daily"><label for="schInterval">Every (days)</label><input type="number" id="schInterval" min="1" value="1"></div>
+      <div class="field" data-for="daily"><label for="schInterval">Every (days)</label><input type="number" id="schInterval" min="1" step="1" value="1"></div>
       <label class="mini-check" data-for="daily"><input type="checkbox" id="schWeekdays"> Weekdays only</label>
       <div class="field wide" data-for="weekly" hidden><label>Days</label>
         <div class="bs-weekdays" id="schDays">
@@ -401,7 +406,8 @@ SPDX-License-Identifier: Apache-2.0).
       <div class="field" data-for="monthly" hidden><label for="schDayOfMonth">Day of month</label><select id="schDayOfMonth"></select></div>
       <div class="field"><label for="schTime">Time</label><select id="schTime"></select></div>
       <div class="field"><label for="schStart">Start date</label><input type="date" id="schStart"></div>
-      <div class="field"><label for="schEnd">End date</label><input type="date" id="schEnd"></div>
+      <div class="field"><label for="schEnd">End date</label><input type="date" id="schEnd" aria-describedby="schEndHint">
+        <span class="hint" id="schEndHint">Leave blank to keep running.</span></div>
       <div class="field"><label for="schSelection">Programs</label>
         <select id="schSelection">
           <option value="programs">The current selection</option>
@@ -417,7 +423,7 @@ SPDX-License-Identifier: Apache-2.0).
       <button class="btn btn-sm btn-danger" type="button" id="schRemove" hidden>Remove</button>
       <button class="btn btn-sm" type="button" id="schOsCommand" hidden>OS scheduler command…</button>
       <button class="btn btn-sm" type="button" data-close>Cancel</button>
-      <button class="btn btn-sm btn-dark" type="submit" value="save">Schedule</button>
+      <button class="btn btn-sm btn-dark" type="submit" id="schSubmit" value="save">Schedule</button>
     </div>
   </form>
 </dialog>
@@ -427,7 +433,7 @@ SPDX-License-Identifier: Apache-2.0).
     <h2 id="confirmTitle">Are you sure?</h2>
     <div class="dialog-note" id="confirmBody"></div>
     <div class="dialog-actions">
-      <button class="btn btn-sm" type="button" data-close>Cancel</button>
+      <button class="btn btn-sm" type="button" id="confirmCancel" data-close>Cancel</button>
       <button class="btn btn-sm" type="button" id="confirmAlt" hidden>Fix order</button>
       <button class="btn btn-sm btn-dark" type="submit" id="confirmOk" value="ok">Continue</button>
     </div>
@@ -446,16 +452,21 @@ SPDX-License-Identifier: Apache-2.0).
 </dialog>
 
 <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
-  <form method="dialog" id="settingsForm">
+  <form id="settingsForm">
     <h2 id="settingsTitle">Settings</h2>
-    <div class="seg" role="tablist" aria-label="Study language" id="settingsLangSeg">
+    <p class="dialog-note" id="settingsReadOnly" hidden>Only an administrator can change these settings.</p>
+    <div class="field" id="setLanguageField" hidden>
+      <label for="setLanguage">Programs in this study are written in</label>
+      <select id="setLanguage"><option value="sas">SAS</option><option value="r">R</option><option value="python">Python</option></select>
+    </div>
+    <div class="seg" role="tablist" aria-label="Command settings" id="settingsLangSeg">
       <button type="button" class="seg-btn is-on" role="tab" id="settingsLangSas" data-lang="sas" aria-selected="true" aria-controls="settingsPanelSas" tabindex="0">SAS</button>
       <button type="button" class="seg-btn" role="tab" id="settingsLangR" data-lang="r" aria-selected="false" aria-controls="settingsPanelR" tabindex="-1">R</button>
       <button type="button" class="seg-btn" role="tab" id="settingsLangPython" data-lang="python" aria-selected="false" aria-controls="settingsPanelPython" tabindex="-1">Python</button>
     </div>
     <div data-lang-panel="sas" role="tabpanel" id="settingsPanelSas" aria-labelledby="settingsLangSas">
     <div class="field"><label for="setSas">SAS command</label><input type="text" id="setSas" class="mono" spellcheck="false">
-      <span class="hint">The SAS executable, e.g. <span class="mono">C:\Program Files\SASHome\SASFoundation\9.4\sas.exe</span> or <span class="mono">/opt/sas/sas</span>.</span></div>
+      <span class="hint">The SAS executable. Put a path that has spaces and is followed by options in double quotes, e.g. <span class="mono">"C:\Program Files\SASHome\SASFoundation\9.4\sas.exe" -memsize 4G</span>.</span></div>
     <div class="field"><label for="setOptions">Extra SAS options</label><input type="text" id="setOptions" class="mono" spellcheck="false" placeholder="-memsize 4G"></div>
     <div class="field"><label for="setSetup">Shared setup files</label><input type="text" id="setSetup" class="mono" spellcheck="false">
       <span class="hint">Comma-separated. Their LIBNAMEs apply to every program; they are not run as batch rows.</span></div>
@@ -474,12 +485,13 @@ SPDX-License-Identifier: Apache-2.0).
         <button class="btn btn-xs" id="btnPyOptionsDefault" type="button">Use default</button></div>
       <label class="check-label"><input type="checkbox" id="setPyTrace" checked> Log datasets read and created</label>
     </div>
-    <div class="field"><label for="setTimeout">Per-program timeout (minutes, 0 = none)</label><input type="number" id="setTimeout" min="0"></div>
+    <div class="field"><label for="setTimeout">Per-program timeout (minutes, 0 = none)</label><input type="number" id="setTimeout" min="0" step="any"></div>
     <div class="field"><label for="setTheme">Theme</label>
       <select id="setTheme"><option value="auto">Auto (system)</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <p class="dialog-warn" role="alert" id="settingsError" hidden></p>
     <div class="dialog-actions">
-      <button class="btn btn-sm" type="button" data-close>Cancel</button>
-      <button class="btn btn-sm btn-dark" type="submit" value="save">Save settings</button>
+      <button class="btn btn-sm" type="button" id="btnCancelSettings" data-close>Cancel</button>
+      <button class="btn btn-sm btn-dark" type="submit" id="btnSaveSettings">Save settings</button>
     </div>
   </form>
 </dialog>
@@ -524,14 +536,14 @@ SPDX-License-Identifier: Apache-2.0).
       </div>
     </div>
     <div class="about-body">
-      <span class="about-badge" id="aboutVersion">Beta 0.3</span>
-      <p class="about-build" id="aboutBuild">Build date: 2026-12-26</p>
+      <span class="about-badge" id="aboutVersion">Beta 0.3.1</span>
+      <p class="about-build" id="aboutBuild">Build date: 2026-12-29</p>
       <ul class="about-features">
-        <li>First public release of the R Shiny and Python editions.</li>
-        <li>Run programs and open their logs or source directly from the Dependencies Graph and List.</li>
-        <li>See elapsed time beside running programs in both dependency views.</li>
-        <li>Play a short chime when a run started in this browser finishes.</li>
-        <li>Open each copy's own sample folder first, and remember the last study separately for each copy.</li>
+        <li>Count a program as failed when its log has errors, even if it exits normally.</li>
+        <li>Follow the light or dark setting of your computer.</li>
+        <li>Load nothing from the internet: the IBM Plex fonts are included.</li>
+        <li>Refuse to be shown inside a page of another site.</li>
+        <li>Start faster from the README, with a quick start near the top.</li>
       </ul>
       <div class="about-links"><button type="button" class="about-link" id="btnReleaseNotes" aria-haspopup="dialog">Release Notes</button></div>
     </div>

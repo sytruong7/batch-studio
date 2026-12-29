@@ -21,6 +21,7 @@ variable, then a default:
 from __future__ import annotations
 
 import glob
+import ntpath
 import os
 import re
 import shutil
@@ -35,9 +36,9 @@ from . import util
 APP_NAME = "Batch Studio"
 DISPLAY_NAME = "Batch Studio"
 TAGLINE = "Batch Execution for SAS, R and Python"
-VERSION = "0.3.0"
-DISPLAY_VERSION = "Beta 0.3"
-BUILD_DATE = "2026-12-26"
+VERSION = "0.3.1"
+DISPLAY_VERSION = "Beta 0.3.1"
+BUILD_DATE = "2026-12-29"
 EDITION = "python"
 ENGINE = "python"
 START_PORT = 8840
@@ -138,9 +139,29 @@ def clear_version_cache() -> None:
         _VERSIONS.clear()
 
 
-def detect_python() -> str:
-    path = shutil.which("python3") or shutil.which("python") or "python3"
-    return _quote_spaces(path)
+def detect_python(*, windows=util.IS_WINDOWS, which=shutil.which, run=subprocess.run) -> str:
+    def usable(path):
+        return bool(path) and (not windows or "/microsoft/windowsapps/" not in path.replace("\\", "/").lower())
+
+    for name in ("python3", "python"):
+        path = which(name)
+        if usable(path):
+            return _quote_spaces(path)
+    if not windows:
+        return "python3"
+
+    launcher = which("py")
+    if launcher:
+        try:
+            result = run([launcher, "-3", "-c", "import sys; print(sys.executable)"], capture_output=True,
+                         timeout=5, text=True, stdin=subprocess.DEVNULL,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            path = next((line.strip() for line in result.stdout.splitlines() if line.strip()), "")
+            if result.returncode == 0 and usable(path):
+                return _quote_spaces(path)
+        except (OSError, subprocess.SubprocessError, UnicodeError):
+            pass
+    return _quote_spaces(sys.executable)
 
 
 def python_version(exe: str) -> str:
@@ -165,12 +186,21 @@ def python_info() -> dict:
             "defaultOptions": default_python_options(version)}
 
 
-def detect_rscript() -> str:
-    path = shutil.which("Rscript")
-    if not path and util.IS_WINDOWS:
-        found = glob.glob(r"C:\Program Files\R\R-*\bin\Rscript.exe")
-        found.sort(key=lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(os.path.dirname(os.path.dirname(p))))])
-        path = found[-1] if found else None
+def detect_rscript(*, windows=util.IS_WINDOWS, which=shutil.which, glob_paths=glob.glob, env=None) -> str:
+    path = which("Rscript")
+    if not path and windows:
+        env = os.environ if env is None else env
+        program_files = env.get("ProgramFiles") or r"C:\Program Files"
+        roots = [ntpath.join(program_files, "R")]
+        if env.get("LOCALAPPDATA"):
+            roots.append(ntpath.join(env["LOCALAPPDATA"], "Programs", "R"))
+        found = [p for root in roots for p in glob_paths(ntpath.join(root, "R-*", "bin", "Rscript.exe"))]
+
+        def version(executable):
+            folder = ntpath.basename(ntpath.dirname(ntpath.dirname(executable)))
+            return tuple(int(part) for part in re.findall(r"\d+", folder))
+
+        path = max(found, key=version, default=None)
     return _quote_spaces(path or "Rscript")
 
 

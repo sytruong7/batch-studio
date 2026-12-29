@@ -23,9 +23,9 @@
 BS_APP_NAME <- "Batch Studio"
 BS_DISPLAY_NAME <- "Batch Studio"
 BS_TAGLINE <- "Batch Execution for SAS, R and Python"
-BS_VERSION <- "0.3.0"
-BS_DISPLAY_VERSION <- "Beta 0.3"
-BS_BUILD_DATE <- "2026-12-26"
+BS_VERSION <- "0.3.1"
+BS_DISPLAY_VERSION <- "Beta 0.3.1"
+BS_BUILD_DATE <- "2026-12-29"
 BS_EDITION <- "r-shiny"
 BS_START_PORT <- 8840L
 BS_END_PORT <- 8859L
@@ -79,9 +79,21 @@ bs_find_python <- function(hint = "") {
   ""
 }
 
-bs_detect_python <- function(which3 = Sys.which("python3"), which = Sys.which("python")) {
-  path <- if (length(which3) && nzchar(which3[1])) unname(which3[1])
-          else if (length(which) && nzchar(which[1])) unname(which[1]) else "python3"
+bs_detect_python <- function(which3 = Sys.which("python3"), which = Sys.which("python"),
+                             windows = bs_is_windows(), launcher = Sys.which("py"), run = bs_run_non_r) {
+  usable <- function(value) length(value) && nzchar(value[1]) &&
+    (!windows || !grepl("/microsoft/windowsapps/", gsub("\\", "/", value[1], fixed = TRUE), ignore.case = TRUE))
+  path <- if (usable(which3)) unname(which3[1]) else if (usable(which)) unname(which[1]) else ""
+  if (!nzchar(path) && windows && length(launcher) && nzchar(launcher[1])) {
+    result <- tryCatch(run(unname(launcher[1]), c("-3", "-c", "import sys; print(sys.executable)"),
+                           timeout = 5, error_on_status = FALSE), error = function(e) NULL)
+    if (!is.null(result) && isTRUE(result$status == 0L)) {
+      lines <- trimws(strsplit(result$stdout, "\n", fixed = TRUE)[[1]])
+      first <- lines[nzchar(lines)]
+      if (usable(first)) path <- first[1]
+    }
+  }
+  if (!nzchar(path)) path <- "python3"
   if (grepl("(*UCP)\\s", path, perl = TRUE)) path <- paste0('"', path, '"')
   path
 }
@@ -155,10 +167,21 @@ bs_rscript_version <- function(exe, run = processx::run) {
   same <- nzchar(resolved) && identical(
     bs_normcase(normalizePath(resolved, winslash = "/", mustWork = FALSE)),
     bs_normcase(normalizePath(bs_default_rscript(), winslash = "/", mustWork = FALSE)))
-  version <- if (same) as.character(getRversion()) else tryCatch({
-    result <- run(exe, "--version", timeout = 5, error_on_status = FALSE)
-    bs_parse_r_version(c(result$stdout, result$stderr))
-  }, error = function(e) "")
+  if (same) {
+    version <- as.character(getRversion())
+  } else {
+    result <- tryCatch(run(exe, "--version", timeout = 5, error_on_status = FALSE), error = identity)
+    status <- result$status
+    output <- paste(c(result$stdout, result$stderr), collapse = "\n")
+    failed <- inherits(result, "error") || (!is.null(status) && status != 0L)
+    version <- if (failed) "" else bs_parse_r_version(output)
+    if (!nzchar(version)) {
+      if (inherits(result, "error") && !nzchar(trimws(output))) output <- conditionMessage(result)
+      bs_log("Rscript version probe: exit ", if (length(status)) status else "unavailable", ", output: ",
+             substr(gsub("[\r\n]+", " ", output), 1L, 200L))
+      return("")
+    }
+  }
   assign(exe, version, envir = .bs_rscript_versions)
   version
 }

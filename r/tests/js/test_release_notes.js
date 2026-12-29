@@ -33,24 +33,24 @@ test('renders fenced code, separators and an unfinished code fence safely', () =
   assert.ok(html.includes('<pre><code>&lt;unfinished&gt;</code></pre>'));
 });
 
-test('changelog preserves both prior releases and matches Beta 0.3 highlights to About', () => {
+test('changelog preserves the prior releases and matches Beta 0.3.1 highlights to About', () => {
   const lines = fs.readFileSync(path.join(__dirname, '../../CHANGELOG.md'), 'utf8').split(/\r?\n/);
   assert.strictEqual(lines[0], '# Batch Studio release notes');
   const headings = lines.filter(l => l.startsWith('## '));
-  assert.deepStrictEqual(headings, ['## Beta 0.3 · 2026-12-26', '## Beta 0.2 · 2026-10-27', '## Beta 0.1 · 2026-10-23']);
+  assert.deepStrictEqual(headings, ['## Beta 0.3.1 · 2026-12-29', '## Beta 0.3 · 2026-12-26', '## Beta 0.2 · 2026-10-27', '## Beta 0.1 · 2026-10-23']);
   const current = lines.slice(lines.indexOf('### Highlights')+1,lines.indexOf('### Additional updates'));
   const features = current.filter(l => l.startsWith('- ')).map(l => l.slice(2));
   assert.strictEqual(features.length, 5);
   const about = fs.readFileSync(path.join(__dirname, '../../www/index.html'), 'utf8');
   const list = about.match(/<ul class="about-features">([\s\S]*?)<\/ul>/)[1];
   assert.deepStrictEqual(Array.from(list.matchAll(/<li>(.*?)<\/li>/g), m => m[1]), features);
-  assert.ok(about.includes('Build date: 2026-12-26'));
-  assert.ok(about.includes('id="aboutVersion">Beta 0.3'));
+  assert.ok(about.includes('Build date: 2026-12-29'));
+  assert.ok(about.includes('id="aboutVersion">Beta 0.3.1<'));
   const r = fs.readFileSync('R/config.R','utf8'), py = fs.readFileSync('python/batch_studio.py','utf8');
-  assert.ok(r.includes('BS_VERSION <- "0.3.0"'));assert.ok(r.includes('BS_DISPLAY_VERSION <- "Beta 0.3"'));
-  assert.ok(r.includes('BS_BUILD_DATE <- "2026-12-26"'));
-  assert.ok(py.includes('VERSION = "0.3.0"'));assert.ok(py.includes('DISPLAY_VERSION = "Beta 0.3"'));
-  assert.ok(py.includes('BUILD_DATE = "2026-12-26"'));
+  assert.ok(r.includes('BS_VERSION <- "0.3.1"'));assert.ok(r.includes('BS_DISPLAY_VERSION <- "Beta 0.3.1"'));
+  assert.ok(r.includes('BS_BUILD_DATE <- "2026-12-29"'));
+  assert.ok(py.includes('VERSION = "0.3.1"'));assert.ok(py.includes('DISPLAY_VERSION = "Beta 0.3.1"'));
+  assert.ok(py.includes('BUILD_DATE = "2026-12-29"'));
   const previous = lines.slice(lines.indexOf('## Beta 0.1 · 2026-10-23'));
   assert.strictEqual(previous.filter(l=>l.startsWith('- ')).length,10);
   lines.forEach(line => {

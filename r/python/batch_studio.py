@@ -65,9 +65,9 @@ import scheduler
 import store
 
 APP_NAME = "Batch Studio"
-VERSION = "0.3.0"
-DISPLAY_VERSION = "Beta 0.3"
-BUILD_DATE = "2026-12-26"
+VERSION = "0.3.1"
+DISPLAY_VERSION = "Beta 0.3.1"
+BUILD_DATE = "2026-12-29"
 MIN_PYTHON = (3, 9)
 START_PORT, END_PORT = 8840, 8859
 DEFAULT_DOMAIN_ORDER = ROOT / "config" / "domain_order.json"
@@ -273,16 +273,18 @@ def browse(path: str) -> dict:
     target = Path(path)
     if not target.is_dir():
         raise FileNotFoundError(path)
-    dirs = []
+    dirs, extensions = [], set()
     try:
         for entry in sorted(target.iterdir(), key=lambda p: p.name.lower()):
             if entry.is_dir() and not entry.name.startswith("."):
                 dirs.append(entry.name)
+            elif entry.suffix.lower() in (".sas", ".r", ".py") and entry.is_file():
+                extensions.add(entry.suffix.lower())
     except PermissionError:
         pass
-    sas_here = any(p.suffix.lower() == ".sas" for p in target.iterdir() if p.is_file())
     parent = str(target.parent) if target.parent != target else ""
-    return {"path": str(target), "parent": parent, "dirs": dirs[:500], "hasSas": sas_here}
+    return {"path": str(target), "parent": parent, "dirs": dirs[:500],
+            "hasSas": ".sas" in extensions, "hasPrograms": bool(extensions)}
 
 
 # ---------------------------------------------------------------------------
@@ -500,6 +502,9 @@ def cmd_check(args) -> int:
 
 def cmd_plan(args) -> int:
     root = norm_root(args.root)
+    if not Path(root).is_dir():
+        print(f"ERROR: study folder not found: {root}", file=sys.stderr)
+        return 3
     programs = sasdeps.scan_study(root, setup_names=settings().get("setupNames"))
     plan = make_plan(root, programs)
     if args.json:

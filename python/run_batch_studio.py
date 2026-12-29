@@ -58,7 +58,10 @@ def parse(args):
         elif a == "--port":
             value = need()
             try:
-                opts["port"] = int(value)
+                port = int(value)
+                if not 1 <= port <= 65535:
+                    raise ValueError
+                opts["port"] = port
             except ValueError:
                 usage()
                 print(f"error: argument --port: invalid int value: '{value}'")

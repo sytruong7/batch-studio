@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import sys
 import threading
@@ -31,6 +32,7 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "setupNames": ["setup.sas", "autoexec.sas"],
     "timeoutMinutes": 0,
 }
+OPTIONAL_COMMAND_SETTINGS = {"rExecutable", "rOptions", "pythonExecutable", "pythonOptions"}
 
 DATA_DIR: Optional[Path] = None
 _LOCKS: Dict[str, threading.Lock] = {}
@@ -131,19 +133,44 @@ def load_settings() -> Dict[str, Any]:
     stored = read_json(data_dir() / "settings.json", {})
     settings = dict(DEFAULT_SETTINGS)
     if isinstance(stored, dict):
-        settings.update({k: v for k, v in stored.items() if k in DEFAULT_SETTINGS})
+        settings.update({k: v for k, v in stored.items() if k in DEFAULT_SETTINGS or k in OPTIONAL_COMMAND_SETTINGS})
     env_cmd = os.environ.get("BATCH_STUDIO_SAS_CMD", "").strip()
     if env_cmd:
         settings["sasExecutable"] = env_cmd
     return settings
 
 
+def timeout_number(value: Any) -> float:
+    try:
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            raise ValueError
+        number = float(value) if isinstance(value, str) else value
+        if math.isfinite(number) and number >= 0:
+            return number
+    except (ValueError, OverflowError):
+        pass
+    raise ValueError("Timeout must be 0 or more minutes")
+
+
 def save_settings(values: Dict[str, Any]) -> Dict[str, Any]:
     settings = load_settings()
     for key, value in (values or {}).items():
-        if key not in DEFAULT_SETTINGS:
+        if key not in DEFAULT_SETTINGS and key not in OPTIONAL_COMMAND_SETTINGS:
             continue
-        if key == "maxWorkers":
+        if key == "timeoutMinutes":
+            value = timeout_number(value)
+        elif key in ("sasExecutable", "rExecutable", "pythonExecutable", "sasOptions"):
+            if not isinstance(value, str):
+                raise ValueError(f"{key} must be text")
+        elif key in ("rOptions", "pythonOptions"):
+            if value is not None and not isinstance(value, str):
+                raise ValueError(f"{key} must be text")
+            if value is None or not value.strip():
+                value = None
+        elif key == "setupNames":
+            if not isinstance(value, list) or not all(isinstance(name, str) for name in value):
+                raise ValueError("setupNames must be a list of text")
+        elif key == "maxWorkers":
             value = max(1, min(16, int(value)))
         settings[key] = value
     write_json(data_dir() / "settings.json", settings)
@@ -153,6 +180,13 @@ def save_settings(values: Dict[str, Any]) -> Dict[str, Any]:
 def recent_studies() -> List[Dict[str, Any]]:
     rows = read_json(data_dir() / "studies.json", [])
     return rows if isinstance(rows, list) else []
+
+
+def forget_study(root: str) -> List[Dict[str, Any]]:
+    """Take one study off the recent list; its files stay."""
+    rows = [r for r in recent_studies() if r.get("root") != root]
+    write_json(data_dir() / "studies.json", rows)
+    return rows
 
 
 def remember_study(root: str, name: str = "") -> None:

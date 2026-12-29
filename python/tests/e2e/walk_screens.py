@@ -202,10 +202,10 @@ class Walk:
         self.page.click('#settingsForm button[type="submit"]')
         self.e.wait_settings_saved()
 
-    def set_language(self, button, ext):
+    def set_language(self, language, ext):
         self.e.menu("settings")
         self.page.wait_for_selector("#settingsDialog[open]")
-        self.page.click(button)
+        self.page.select_option("#setLanguage", language)
         self.save_settings()
         if ext:
             self.page.wait_for_function(
@@ -218,9 +218,9 @@ class Walk:
         rec = self.e.start_run_ui()
         st = {p["name"]: p["status"] for p in rec.get("programs", [])}
         notes.append(f"{label} run: {st}")
-        bad = {k: v for k, v in st.items() if v != "Ran"}
+        bad = {k: v for k, v in st.items() if v != ("Error" if k == "t_ae.r" else "Ran")}   # t_ae.r logs two example errors
         self.expect(issues, rec.get("status") == "finished", f"{label} run status {rec.get('status')}")
-        self.expect(issues, not bad, f"{label} programs not Ran: {bad}")
+        self.expect(issues, not bad, f"{label} unexpected program status: {bad}")
         for p in rec.get("programs", []):
             if p["status"] == "Error":      # say why in the job log
                 tail = " / ".join((p.get("console") or "").strip().splitlines()[-4:])
@@ -287,18 +287,13 @@ def walk(w: Walk):
         w.expect(issues, any(i.startswith("exit") for i in items), "no Exit item in the main menu")
         for needs_study in ("save-script", "open-script", "export-deps-pdf", "copy-plan", "domain-order"):
             w.open_menu()
-            shown = page.locator(f'#mainMenu [data-action="{needs_study}"]').is_visible()
-            w.close()
-            if not shown:
+            item = page.locator(f'#mainMenu [data-action="{needs_study}"]')
+            if item.is_visible():
+                w.expect(issues, item.is_disabled(), f"{needs_study} is available with no study open")
+            else:
                 notes.append(f"{needs_study} hidden")
-                continue
-            e.clear_toast()
-            e.menu(needs_study)
-            page.wait_for_timeout(600)
-            toast = page.inner_text("#toast").strip()
-            w.expect(issues, "Open a study first" in toast, f"{needs_study} with no study open: toast {toast!r}")
             w.close()
-    w.step("S04", "Main menu with no study: every study action asks for a study", s04)
+    w.step("S04", "Main menu with no study: every study action is unavailable", s04)
 
     def s05(issues, notes):
         e.menu("settings")
@@ -597,7 +592,7 @@ def walk(w: Walk):
     w.step("S25", "Recent studies menu", s25)
 
     def s26(issues, notes):
-        w.set_language("#settingsLangPython", "py")
+        w.set_language("python", "py")
         names = sorted(w.rows())
         w.expect(issues, names == sorted(py_names), f"Python programs listed {names}")
         order = w.rows()
@@ -616,7 +611,7 @@ def walk(w: Walk):
     w.step("S27", "Run all Python programs and read a log", s27)
 
     def s28(issues, notes):
-        w.set_language("#settingsLangSas", "")
+        w.set_language("sas", "")
         page.wait_for_timeout(1500)
         for tab in ("order", "deps", "program", "log", "history"):
             e.tab(tab)
@@ -629,7 +624,7 @@ def walk(w: Walk):
         for where in ("#railTree", "#runTable"):
             text = page.inner_text(where)
             w.expect(issues, "No SAS programs in this folder" in text, f"{where} empty message {text[:80]!r}")
-        w.set_language("#settingsLangR", "r")
+        w.set_language("r", "r")
     w.step("S28", "Settings: SAS study with no SAS programs, back to R", s28)
 
     def s29(issues, notes):

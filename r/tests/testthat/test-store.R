@@ -52,6 +52,26 @@ test_that("settings keep known keys only and clamp maxWorkers to 1-16", {
   expect_identical(bs_load_settings()$sasExecutable, "/opt/sas/sas")
 })
 
+test_that("settings reject invalid values without writing", {
+  ctx <- bs_test_ctx()
+  bs_save_settings(list(timeoutMinutes = 2))
+  path <- file.path(bs_data_dir(), "settings.json")
+  before <- bs_read_text(path)
+  for (value in list("soon", -1, TRUE)) {
+    expect_error(bs_save_settings(list(maxWorkers = 4, timeoutMinutes = value)),
+                 "Timeout must be 0 or more minutes")
+    expect_identical(bs_read_text(path), before)
+  }
+  reply <- bs_call(ctx, "POST", "/api/config/settings", list(timeoutMinutes = "soon"))
+  expect_identical(reply$status, 400L)
+  expect_identical(reply$body$error, "Timeout must be 0 or more minutes")
+  expect_identical(bs_read_text(path), before)
+  expect_error(bs_save_settings(list(sasExecutable = 4)), "sasExecutable must be text")
+  expect_identical(bs_read_text(path), before)
+  expect_equal(bs_save_settings(list(timeoutMinutes = "5"))$timeoutMinutes, 5)
+  expect_equal(bs_read_json(path, list())$timeoutMinutes, 5)
+})
+
 test_that("recent studies are de-duplicated, newest first, capped at 20", {
   bs_test_ctx()
   for (i in 1:25) bs_remember_study(sprintf("/s/study%02d", i))
@@ -153,13 +173,28 @@ test_that("detected R info is returned by GET but is never saved", {
   expect_identical(names(stored), names(BS_DEFAULT_SETTINGS))
 })
 
+test_that("Windows Python detection skips Store placeholders and uses the launcher", {
+  alias <- "C:\\Users\\sample\\AppData\\Local\\Microsoft\\WINDOWSAPPS\\python3.EXE"
+  launcher <- "C:\\Windows\\py.exe"
+  path <- "C:\\Installed Python\\python.exe"
+  run <- function(command, args, timeout, error_on_status) {
+    expect_identical(command, launcher)
+    expect_identical(args, c("-3", "-c", "import sys; print(sys.executable)"))
+    expect_equal(timeout, 5)
+    expect_false(error_on_status)
+    list(status = 0L, stdout = paste0(path, "\n"))
+  }
+  expect_identical(bs_detect_python(alias, alias, windows = TRUE, launcher = launcher, run = run), paste0('"', path, '"'))
+  expect_identical(bs_detect_python("/usr/bin/python3", "/opt/python", windows = FALSE), "/usr/bin/python3")
+})
+
 test_that("Python detection defaults, quoting, and overrides match R settings behaviour", {
   bs_test_ctx()
   withr::local_envvar(c(BATCH_STUDIO_PYTHON_CMD = NA))
   expect_identical(bs_detect_python("/usr/bin/python3", ""), "/usr/bin/python3")
   expect_identical(bs_detect_python("/usr/bin/python3", "/other/python"), "/usr/bin/python3")
   expect_identical(bs_detect_python("", "/opt/py/bin/python"), "/opt/py/bin/python")
-  expect_identical(bs_detect_python("", ""), "python3")
+  expect_identical(bs_detect_python("", "", windows = FALSE), "python3")
   detected <- bs_detect_python("/opt/Python with spaces/python3", "")
   expect_identical(detected, '"/opt/Python with spaces/python3"')
   expect_length(bs_split_command(detected), 1L)
@@ -315,9 +350,15 @@ test_that("Rscript probes are cached and the running R does not spawn a process"
   failed <- file.path(bs_tmpdir(), "missing-Rscript")
   errors <- 0L
   fail <- function(...) { errors <<- errors + 1L; stop("timeout") }
-  expect_identical(bs_rscript_version(failed, run = fail), "")
-  expect_identical(bs_rscript_version(failed, run = fail), "")
-  expect_identical(errors, 1L)
+  expect_message(expect_identical(bs_rscript_version(failed, run = fail), ""), "timeout")
+  expect_message(expect_identical(bs_rscript_version(failed, run = fail), ""), "timeout")
+  expect_identical(errors, 2L)
+  expect_message(expect_identical(bs_rscript_version(failed, run = function(...) {
+    list(status = 1L, stdout = "", stderr = "probe failed")
+  }), ""), "exit 1.*probe failed")
+  expect_identical(bs_rscript_version(failed, run = function(...) {
+    list(status = 0L, stdout = "Rscript (R) version 4.6.1", stderr = "")
+  }), "4.6.1")
 })
 
 test_that("R defaults follow the configured interpreter and migrate blanks and legacy defaults", {
@@ -375,4 +416,15 @@ test_that("batch names are cleaned and preserved across recent-study updates", {
   }
   bs_remember_study("/s/a", " \t\n")
   expect_identical(bs_study_name("/s/a"), "Nightly SDTM")
+})
+
+test_that("a study can be taken off the recent list", {
+  ctx <- bs_test_ctx()
+  bs_remember_study("/a")
+  bs_remember_study("/b")
+  reply <- bs_call(ctx, "DELETE", "/api/studies?root=%2Fa")
+  expect_identical(reply$status, 200L)
+  expect_identical(vapply(bs_recent_studies(), `[[`, "", "root"), "/b")
+  bs_forget_study("/b")
+  expect_length(bs_recent_studies(), 0L)
 })

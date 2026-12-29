@@ -33,3 +33,15 @@ test_that("another site cannot show the app in a frame, but a host can", {
   expect_true(check("document", "cross-site"))
   expect_true(check("iframe", "cross-site", list(guard = "", allowed_hosts = character())))
 })
+
+test_that("the page carries the same security headers as the Python edition", {
+  app <- function(guard) bs_with_headers(list(httpHandler = function(req) {
+    if (identical(req, "page")) shiny::httpResponse(200L, "text/html", "x", list(Kept = "1"))
+  }), list(guard = guard))
+  headers <- app("local")$httpHandler("page")$headers
+  expect_identical(headers[["X-Content-Type-Options"]], "nosniff")
+  expect_identical(headers[["X-Frame-Options"]], "SAMEORIGIN")
+  expect_identical(headers$Kept, "1")
+  expect_null(app("")$httpHandler("page")$headers[["X-Frame-Options"]])
+  expect_null(app("local")$httpHandler("other"))
+})

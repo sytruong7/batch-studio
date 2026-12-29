@@ -27,6 +27,23 @@ rows_of <- function(record) {
 
 ts <- function(value) bs_dt_parse(value)$epoch
 
+test_that("an existing executable path with spaces is a single command token", {
+  executable <- file.path(withr::local_tempdir(pattern = "SAS home "), "sas.exe")
+  file.create(executable)
+
+  expect_identical(bs_split_command(executable), executable)
+  expect_identical(bs_split_command(paste0('  "', executable, '"  ')), executable)
+  with_options <- bs_split_command(paste0('"', executable, '" -memsize 4G'))
+  expect_identical(sub('^"(.*)"$', "\\1", with_options), c(executable, "-memsize", "4G"))
+  expect_identical(bs_split_command("sas -nosplash"), c("sas", "-nosplash"))
+})
+
+test_that("an invalid stored timeout is ignored", {
+  bs_test_ctx()
+  bs_write_json(file.path(bs_data_dir(), "settings.json"), list(timeoutMinutes = "soon"))
+  expect_equal(bs_normalize_options(list(), bs_load_settings())$timeoutMinutes, 0)
+})
+
 test_that("waves never start a consumer before its producer", {
   s <- run_study()
   r <- start_run(s)
@@ -133,6 +150,18 @@ test_that("skip dependents only", {
   expect_identical(rows$ts.sas$issues$notes, as.integer(bs_log_summarize(rows$ts.sas$logPath)$counts$notes))
   expect_gte(rows$ts.sas$issues$notes, 1L)
   expect_identical(rows$adsl.sas$exitCode, 2L)
+})
+
+test_that("errors in the log fail the program even when it exits 0", {
+  s <- run_study(fake = "sleep=0.05 exit=0")
+  xyz101_set_fake(s$root, "adsl.sas", "sleep=0.1 exit=0 error=1")
+  rec <- bs_wait_run(start_run(s)$body$runId, 90)
+  rows <- rows_of(rec)
+  expect_identical(rows$adsl.sas$status, "Error")
+  expect_identical(rows$adsl.sas$exitCode, 0L)
+  expect_identical(rows$adsl.sas$skipReason, "errors in the log")
+  expect_identical(rows$adae.sas$skipReason, "upstream failed: adsl.sas")
+  expect_identical(rec$summary$errors, 1L)
 })
 
 test_that("continue runs everything", {

@@ -26,3 +26,21 @@ bs_request_allowed <- function(request, cfg) {
   origin_host <- bs_host_name(netloc)
   nzchar(origin_host) && (netloc == host || origin_host %in% cfg$allowed_hosts)
 }
+
+# The Python edition's response headers, for the page. A host such as Posit Connect shows apps in a
+# frame, so framing is limited only on this computer.
+bs_page_headers <- function(cfg) {
+  c(list("Cache-Control" = "no-store, must-revalidate", "X-Content-Type-Options" = "nosniff",
+         "Referrer-Policy" = "same-origin"),
+    if (identical(cfg$guard, "local")) list("X-Frame-Options" = "SAMEORIGIN"))
+}
+
+bs_with_headers <- function(app, cfg) {
+  handler <- app$httpHandler
+  app$httpHandler <- function(req) {
+    reply <- handler(req)
+    if (inherits(reply, "httpResponse")) reply$headers <- utils::modifyList(as.list(reply$headers), bs_page_headers(cfg))
+    reply
+  }
+  app
+}

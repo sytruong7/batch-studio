@@ -133,14 +133,35 @@ bs_load_settings <- function() {
   settings
 }
 
+bs_timeout_number <- function(value) {
+  if (is.character(value) && length(value) == 1L) value <- suppressWarnings(as.numeric(value))
+  if (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value < 0) {
+    bs_value_error("Timeout must be 0 or more minutes")
+  }
+  value
+}
+
 bs_save_settings <- function(values) {
   settings <- bs_load_settings()
+  is_text <- function(value) is.character(value) && length(value) == 1L && !is.na(value)
   if (is.list(values) && length(values)) {
     for (k in names(values)) {
       if (!k %in% names(BS_DEFAULT_SETTINGS)) next
       value <- values[[k]]
-      if (k %in% c("rOptions", "pythonOptions") && (is.null(value) || !nzchar(trimws(value)))) value <- NULL
-      if (k == "maxWorkers") value <- max(1L, min(16L, bs_py_int(value)))
+      if (k == "timeoutMinutes") {
+        value <- bs_timeout_number(value)
+      } else if (k %in% c("sasExecutable", "rExecutable", "pythonExecutable", "sasOptions")) {
+        if (!is_text(value)) bs_value_error(paste(k, "must be text"))
+      } else if (k %in% c("rOptions", "pythonOptions")) {
+        if (!is.null(value) && !is_text(value)) bs_value_error(paste(k, "must be text"))
+        if (is.null(value) || !nzchar(trimws(value))) value <- NULL
+      } else if (k == "setupNames") {
+        if (!is.list(value) || bs_is_obj(value) || !all(vapply(value, is_text, logical(1)))) {
+          bs_value_error("setupNames must be a list of text")
+        }
+      } else if (k == "maxWorkers") {
+        value <- max(1L, min(16L, bs_py_int(value)))
+      }
       settings[k] <- list(value)
     }
   }
@@ -162,6 +183,13 @@ bs_study_name <- function(root) {
   rows <- Filter(function(r) identical(bs_get(r, "root"), root), bs_recent_studies())
   name <- if (length(rows)) bs_clean_batch_name(bs_get(rows[[1]], "name")) else ""
   if (nzchar(name)) name else bs_path_name(root)
+}
+
+# Take one study off the recent list; its files stay.
+bs_forget_study <- function(root) {
+  rows <- Filter(function(r) !identical(bs_get(r, "root"), root), bs_recent_studies())
+  bs_write_json(file.path(bs_data_dir(), "studies.json"), rows)
+  rows
 }
 
 bs_remember_study <- function(root, name = "") {

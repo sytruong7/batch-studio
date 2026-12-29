@@ -25,6 +25,41 @@ test_that("403: paths outside scanned roots", {
   expect_identical(bs_call(ctx, "GET", "/api/program", query = list(path = file.path(root, "..", "..", "etc")))$status, 403L)
 })
 
+test_that("log and program endpoints only open their file types", {
+  ctx <- bs_test_ctx()
+  root <- bs_temp_study()
+  bs_write_text(file.path(root, "notes.txt"), "Sample notes")
+  bs_write_text(file.path(root, "dm.log"), "NOTE: sample log")
+  bs_write_text(file.path(root, "dm.LOG"), "NOTE: sample log")
+  bs_write_text(file.path(root, "dm.sas"), "data work.dm; run;")
+  expect_identical(bs_call(ctx, "POST", "/api/scan", list(root = root))$status, 200L)
+  get_file <- function(route, name) bs_call(ctx, "GET", paste0("/api/", route), query = list(path = file.path(root, name)))
+  for (route in c("log", "program")) {
+    reply <- get_file(route, "notes.txt")
+    expect_identical(reply$status, 403L)
+    expect_identical(reply$body$error, paste("not a", route, "file"))
+  }
+  for (name in c("dm.log", "dm.LOG")) expect_identical(get_file("log", name)$status, 200L)
+  expect_identical(get_file("program", "dm.sas")$status, 200L)
+  missing <- get_file("log", "missing.log")
+  expect_identical(missing$status, 200L)
+  expect_false(missing$body$found)
+})
+
+test_that("log endpoint checks the symlink target file type", {
+  skip_on_os("windows")
+  ctx <- bs_test_ctx()
+  root <- bs_temp_study()
+  notes <- file.path(root, "notes.txt")
+  bs_write_text(notes, "Sample notes")
+  link <- file.path(root, "x.log")
+  expect_true(file.symlink(notes, link))
+  expect_identical(bs_call(ctx, "POST", "/api/scan", list(root = root))$status, 200L)
+  reply <- bs_call(ctx, "GET", "/api/log", query = list(path = link))
+  expect_identical(reply$status, 403L)
+  expect_identical(reply$body$error, "not a log file")
+})
+
 test_that("404: unknown run, schedule, endpoint; missing program file", {
   ctx <- bs_test_ctx()
   root <- bs_temp_study()
@@ -56,12 +91,41 @@ test_that("server roots: browse, scan and open stay inside the allowlist", {
 
 test_that("settings changes are admin-only when admins are configured", {
   ctx <- bs_test_ctx(admins = "boss")
+  reply <- bs_call(ctx, "GET", "/api/whoami", session = fake_session("jdoe"))
+  expect_false(reply$body$isAdmin)
   r <- bs_call(ctx, "POST", "/api/config/settings", list(maxWorkers = 3L), session = fake_session("jdoe"))
   expect_identical(r$status, 403L)
   r <- bs_call(ctx, "POST", "/api/config/settings", list(maxWorkers = 3L), session = fake_session("boss"))
   expect_identical(r$status, 200L)
   expect_identical(r$body$maxWorkers, 3L)
   expect_identical(bs_call(ctx, "GET", "/api/config/settings", session = fake_session("jdoe"))$status, 200L)
+})
+
+test_that("whoami reports admin access by default and settings report a missing SAS command", {
+  ctx <- bs_test_ctx()
+  expect_true(bs_call(ctx, "GET", "/api/whoami")$body$isAdmin)
+  command <- file.path(bs_tmpdir(), "missing-sas")
+  reply <- bs_call(ctx, "POST", "/api/config/settings", list(sasExecutable = command))
+  expect_identical(reply$status, 200L)
+  expect_false(reply$body$sasInfo$found)
+  expect_null(bs_call(ctx, "GET", "/api/config/settings")$body$sasInfo)
+})
+
+test_that("scanning a relative path requires a full path", {
+  ctx <- bs_test_ctx()
+  reply <- bs_call(ctx, "POST", "/api/scan", list(root = "."))
+  expect_identical(reply$status, 400L)
+  expect_identical(reply$body$error, "Give the full path of the study folder")
+})
+
+test_that("browse detects programs other than SAS", {
+  ctx <- bs_test_ctx()
+  root <- bs_tmpdir()
+  bs_write_text(file.path(root, "a.R"), "1 + 1\n")
+  reply <- bs_call(ctx, "GET", "/api/browse", query = list(path = root))
+  expect_identical(reply$status, 200L)
+  expect_true(reply$body$hasPrograms)
+  expect_false(reply$body$hasSas)
 })
 
 test_that("browse lists folders, the parent and whether .sas files are here", {

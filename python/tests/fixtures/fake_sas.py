@@ -6,14 +6,14 @@ Fake SAS for tests and demos. Never needs a SAS licence.
     python fake_sas.py -sysin prog.sas -log prog.log [-print prog.lst] [other options ignored]
 
 Reads an optional header in the program:
-    /* fake: sleep=0.3 exit=0 error=0 */
+    /* fake: sleep=0.3 exit=0 error=0 warn=2 */
 then writes a SAS-like log:
   * NOTE: Libref blocks for LIBNAME statements in the program and in any
     setup.sas found in a parent folder,
   * the program echoed with line numbers,
   * NOTE lines for each permanent dataset read and written (DATA, SET/MERGE,
     PROC SQL CREATE TABLE / FROM / JOIN), so log evidence works after a run,
-  * an ERROR line when error=1, and a real time line.
+  * an ERROR line when error=1, WARNING lines when warn > 0, and a real time line.
 It writes the first half of the log, sleeps, then the rest, so tailing can be
 seen. Exits with exit=<n> (default 0, or 2 when error=1).
 """
@@ -92,6 +92,8 @@ def main(argv):
     if error:
         rest += ["ERROR: Fake failure requested by the program header.",
                  "NOTE: The SAS System stopped processing this step because of errors."]
+    for i in range(int(opts.get("warn", "0"))):
+        rest.append(f"WARNING: Fake warning {i + 1} requested by the program header.")
     rest += ["NOTE: DATA statement used (Total process time):",
              f"      real time           {sleep:.2f} seconds",
              "      cpu time            0.01 seconds"]

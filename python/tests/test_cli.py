@@ -79,6 +79,13 @@ class CliTest(AppTest):
         self.assertIn(f"Study {root}: 1 programs, 0 with logs", out)
         self.assertEqual(self.cli("plan", "--root", root)[1].strip(), "wave 0: a.py [other]")
 
+    def test_plan_on_a_missing_folder_reports_the_path_and_exits_3(self):
+        root = util.norm_root(os.path.join(self.tmp, "missing"))
+        for mode in ((), ("--json",)):
+            with self.subTest(mode=mode):
+                code, stdout, stderr = self.cli("plan", "--root", root, *mode)
+                self.assertEqual((code, stdout, stderr.strip()), (3, "", f"ERROR: study folder not found: {root}"))
+
     def test_run_schedule_fires_that_schedule_now_once_per_minute(self):
         root = self.study("sleep=0.05 exit=0")
         rec = scheduler.save({"studyRoot": util.norm_root(root),

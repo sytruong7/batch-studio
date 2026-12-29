@@ -40,7 +40,17 @@ bs_launcher_args <- function(args) {
   while (i <= length(args)) {
     a <- args[i]
     if (a %in% c("-h", "--help")) { bs_launcher_usage(); quit(status = 0) }
-    else if (a == "--port") { opts$port <- as.integer(need()); i <- i + 1L }
+    else if (a == "--port") {
+      value <- need()
+      port <- if (grepl("^[0-9]+$", value)) suppressWarnings(as.integer(value)) else NA_integer_
+      if (is.na(port) || port < 1L || port > 65535L) {
+        bs_launcher_usage()
+        cat("error: argument --port: invalid int value: '", value, "'\n", sep = "", file = stderr())
+        quit(save = "no", status = 2L)
+      }
+      opts$port <- port
+      i <- i + 1L
+    }
     else if (a == "--host") { opts$host <- need(); i <- i + 1L }
     else if (a == "--no-open") opts$open <- FALSE
     else if (a == "--root") { opts$roots <- c(opts$roots, need()); i <- i + 1L }

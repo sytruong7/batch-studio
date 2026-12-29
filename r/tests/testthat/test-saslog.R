@@ -243,3 +243,13 @@ test_that("summary cache evicts oldest entries and invalidates modified logs", {
   Sys.setFileTime(paths[3], Sys.time() + 2)
   expect_identical(bs_log_summarize(paths[3])$counts$errors, 1L)
 })
+
+test_that("R log lines that only begin with the word Error are not errors", {
+  path <- file.path(bs_tmpdir(), "words.log")
+  cases <- c("Error bars drawn" = 0L, "Error rate: 5%" = 0L, "Errors: 0" = 0L, "Error: boom" = 1L,
+             "Error : boom" = 1L, "Error in f(x) : boom" = 1L, "Error in `f()`:" = 1L)
+  for (text in names(cases)) {
+    bs_write_text(path, paste0(text, "\n"))
+    expect_identical(bs_code_log_summary(path, "r")$actionable$errors, cases[[text]], info = text)
+  }
+})

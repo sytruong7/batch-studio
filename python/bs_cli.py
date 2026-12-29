@@ -166,6 +166,9 @@ def classify_order(ctx, root):
 
 def cmd_plan(ctx, opts) -> int:
     root = util.norm_root(opts["root"])
+    if not os.path.isdir(root):
+        err("ERROR: study folder not found: ", root)
+        return 3
     settings = store.load_settings()
     programs = sasdeps.scan_study(root, setup_names=settings.get("setupNames") or sasdeps.DEFAULT_SETUP_NAMES,
                                   language=store.study_language(root))

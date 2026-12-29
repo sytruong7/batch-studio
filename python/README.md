@@ -1,6 +1,6 @@
 # Batch Studio — Python edition
 
-The Python edition of Batch Studio (Beta 0.3). It orders, runs, schedules and inspects batches of SAS, R and Python programs, with the same screens, controls, API replies, files, CLI commands and exit codes as the R Shiny edition in `../r`.
+The Python edition of Batch Studio (Beta 0.3.1). It orders, runs, schedules and inspects batches of SAS, R and Python programs, with the same screens, controls, API replies, files, CLI commands and exit codes as the R Shiny edition in `../r`.
 
 - **Same browser app.** `www/` is the R edition's, byte for byte, except three `index.html` head lines and one script: `js/bs-py-bridge.js` replaces `js/bs-shiny-bridge.js`. `tools/check_www_parity.py` enforces this against the R edition's manifest.
 - **Same answers.** Every `/api/*` route is answered in Python. Recorded goldens from the R edition (`tests/parity/`) prove the replies match, route by route, and a differential corpus proves the parsers match R's output on thousands of generated inputs.
@@ -52,7 +52,7 @@ python3 bs_cli.py run   --schedule <id>                     # what the OS schedu
 |---|---|
 | 0 | All programs ran |
 | 1 | Warnings |
-| 2 | An error, or a program was skipped |
+| 2 | An error, including errors in a log, or a program was skipped |
 | 3 | The run could not start, for example because another run holds the study |
 
 ### Try it without SAS
@@ -62,7 +62,7 @@ python3 tests/fixtures/sample_study.py /tmp/xyz101
 BATCH_STUDIO_SAS_CMD="python3 \"$PWD/tests/fixtures/fake_sas.py\"" python3 run_batch_studio.py --root /tmp/xyz101
 ```
 
-**Sample study.** Open `sample/` for programs in R and Python. The R programs use base R. For the Python programs, run `python3 -m pip install -r requirements-sample.txt` in the environment Batch Studio uses. The programs write outputs next to the source files, and the repository's `.gitignore` covers those outputs. The warnings and errors printed by `t_ae.r` are deliberate examples.
+**Sample study.** Open `sample/` for programs in R and Python. The R programs use base R. For the Python programs, run `python3 -m pip install -r requirements-sample.txt` in the environment Batch Studio uses. The programs write outputs next to the source files, and the repository's `.gitignore` covers those outputs. The warnings and errors printed by `t_ae.r` are deliberate examples, so that program ends as an error.
 
 ## How runs work
 

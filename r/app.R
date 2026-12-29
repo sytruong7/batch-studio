@@ -67,7 +67,7 @@ bs_app <- function(app_dir = getOption("batch_studio.app_dir"), overrides = getO
   }
 
   onStop(function() bs_scheduler_stop(ctx))
-  shinyApp(ui, server)
+  bs_with_headers(shinyApp(ui, server), cfg)
 }
 
 bs_app()

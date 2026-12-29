@@ -166,6 +166,7 @@
     }
 
     function rowHtml(item, prefix) {
+      prefix = prefix || '';
       if (item.type === 'gap') {
         return '<button type="button" class="bs-log-gap mono" data-gap="' + item.from + '-' + item.to + '">… ' +
           item.count.toLocaleString() + ' line' + (item.count === 1 ? '' : 's') + ' …</button>';

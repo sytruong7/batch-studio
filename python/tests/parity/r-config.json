@@ -136,7 +136,10 @@
           "setup.sas",
           "autoexec.sas"
         ],
-        "timeoutMinutes": 0
+        "timeoutMinutes": 0,
+        "sasInfo": {
+          "found": false
+        }
       }
     },
     {
@@ -168,7 +171,10 @@
           "setup.sas",
           "autoexec.sas"
         ],
-        "timeoutMinutes": 0
+        "timeoutMinutes": 0,
+        "sasInfo": {
+          "found": false
+        }
       }
     },
     {
@@ -2157,7 +2163,8 @@
           "pgm",
           "Zeta"
         ],
-        "hasSas": true
+        "hasSas": true,
+        "hasPrograms": true
       }
     },
     {
@@ -2172,7 +2179,8 @@
         "path": "<root>/pgm/sdtm",
         "parent": "<root>/pgm",
         "dirs": [],
-        "hasSas": true
+        "hasSas": true,
+        "hasPrograms": true
       }
     },
     {
@@ -2255,10 +2263,10 @@
       "query": {
         "path": "<root>/pgm/adam"
       },
-      "status": 400,
+      "status": 403,
       "json": {
         "ok": false,
-        "error": "[Errno 21] Is a directory: '<root>/pgm/adam'"
+        "error": "not a program file"
       }
     },
     {
@@ -2476,10 +2484,10 @@
       "name": "delete unknown",
       "method": "DELETE",
       "path": "/api/studies",
-      "status": 404,
+      "status": 400,
       "json": {
         "ok": false,
-        "error": "unknown endpoint DELETE /api/studies"
+        "error": "root is required"
       }
     },
     {

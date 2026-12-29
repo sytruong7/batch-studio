@@ -39,7 +39,7 @@ def _py_list_repr(values) -> str:
 # Building a run
 # ---------------------------------------------------------------------------
 
-def normalize_options(options: Any, settings: dict) -> dict:
+def normalize_options(options: Any, settings: dict, ctx=None) -> dict:
     options = options if isinstance(options, dict) else {}
     mode = options.get("executionMode") or "sequential"
     policy = options.get("failurePolicy") or "skip-dependents"
@@ -48,6 +48,13 @@ def normalize_options(options: Any, settings: dict) -> dict:
     if not isinstance(policy, str) or policy not in POLICIES:
         raise RunRequestError("failurePolicy must be one of " + _py_list_repr(sorted(POLICIES)))
     sas_opt = options.get("sasOptions")
+    timeout = options.get("timeoutMinutes")
+    if not timeout:
+        try:
+            timeout = store.timeout_number(settings.get("timeoutMinutes", 0))
+        except ValueError:
+            config.log("Ignoring invalid stored timeoutMinutes; using 0 minutes.", ctx=ctx)
+            timeout = 0
     return {
         "executionMode": mode,
         "maxWorkers": max(1, min(16, util.py_int(options.get("maxWorkers") or settings.get("maxWorkers") or 2))),
@@ -55,7 +62,7 @@ def normalize_options(options: Any, settings: dict) -> dict:
         "productionOnly": bool(options.get("productionOnly")),
         "deleteOldLogs": bool(options.get("deleteOldLogs")),
         "sasOptions": util.py_str(sas_opt if sas_opt is not None else (settings.get("sasOptions") or "")),
-        "timeoutMinutes": util.py_float(options.get("timeoutMinutes") or settings.get("timeoutMinutes") or 0),
+        "timeoutMinutes": util.py_float(timeout),
     }
 
 
@@ -70,7 +77,7 @@ def _executable_command(executable: Any) -> List[str]:
 
 
 def build_record(req: dict, settings: Optional[dict] = None, programs: Optional[List[dict]] = None,
-                 app_dir: str = config.APP_DIR) -> dict:
+                 app_dir: str = config.APP_DIR, ctx=None) -> dict:
     """Validate a RunRequest and turn it into a 'queued' run record."""
     settings = store.load_settings() if settings is None else settings
     root = util.expanduser(util.py_str(req.get("root") or ""))
@@ -79,7 +86,7 @@ def build_record(req: dict, settings: Optional[dict] = None, programs: Optional[
     names = [util.py_str(x) for x in (req.get("programs") or [])]
     if not names:
         raise RunRequestError("At least one program must be selected.")
-    options = normalize_options(req.get("options"), settings)
+    options = normalize_options(req.get("options"), settings, ctx=ctx)
     language = store.study_language(root)
     if programs is None:
         programs = sasdeps.scan_study(root, setup_names=settings.get("setupNames") or sasdeps.DEFAULT_SETUP_NAMES,
@@ -308,7 +315,8 @@ def start_run(ctx, body: dict, source: str = "manual", user: Optional[dict] = No
     req["source"] = body.get("source") or source
     if req.get("user") is None:
         req["user"] = user if user is not None else study.whoami(ctx, None)
-    record = build_record(req, settings=store.load_settings(), programs=state["programs"], app_dir=ctx.cfg["app_dir"])
+    record = build_record(req, settings=store.load_settings(), programs=state["programs"],
+                          app_dir=ctx.cfg["app_dir"], ctx=ctx)
     return launch_record(ctx, record)
 
 
