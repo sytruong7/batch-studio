@@ -48,7 +48,7 @@ test_that("weekly Mon and Thu", {
     fires <- c(fires, format(bs_dt_date(cursor)))
   }
   expect_identical(fires, c("2026-10-22", "2026-10-26", "2026-10-29", "2026-11-02", "2026-11-05", "2026-11-09"))
-  expect_identical(rec$summaryText, "Runs every Monday and Thursday at 2:00 AM. Starts on October 20 to December 31, 2026.")
+  expect_identical(rec$summaryText, "Runs every Monday and Thursday at 2:00 AM, from October 20, 2026 to December 31, 2026.")
 })
 
 test_that("monthly day 31 is clamped to 28 and fires in February", {
@@ -95,6 +95,25 @@ test_that("validation messages", {
   expect_error(bs_sched_normalize(sched_payload(startDate = "2026-11-20", endDate = "2026-11-10"), now), "End Date must be after Start Date")
   expect_error(bs_sched_normalize(sched_payload(startDate = "2026-10-01"), now), "Start Date and Time must be after")
   expect_error(bs_sched_normalize(sched_payload(type = "weekly", daysOfWeek = list()), now), "At least one day of week")
+})
+
+test_that("a schedule with no end runs past ninety days", {
+  rec <- bs_sched_normalize(sched_payload(endDate = ""), at("2026-10-19T12:00:00"))
+  expect_identical(rec$recurrence$endDate, "")
+  expect_identical(rec$summaryText, "Runs every day at 2:00 AM, from October 20, 2026.")
+  next_run <- bs_sched_next_fire(rec, at("2027-02-01T03:00:00"))
+  expect_identical(format(bs_dt_date(next_run)), "2027-02-02")
+})
+
+test_that("an open-ended Windows command quotes the sanitized name", {
+  raw <- sched_payload(endDate = "")
+  raw$name <- 'a"b & sample'
+  rec <- bs_sched_normalize(raw, at("2026-10-19T12:00:00"))
+  run <- list(exe = "C:/R/bin/Rscript.exe", script = "C:/bs/bs_cli.R")
+  command <- bs_sched_os_command(rec, "windows", run)$command
+  expect_match(command, '/TN "Batch Studio\\a-b & sample" /TR ', fixed = TRUE)
+  expect_false(grepl(" /ED ", command, fixed = TRUE))
+  expect_identical(rec$name, raw$name)
 })
 
 test_that("OS commands for the R edition", {
@@ -184,4 +203,11 @@ test_that("run-now starts the schedule's programs through a worker", {
   record <- bs_wait_run(r$body$runId, 60)
   expect_identical(vapply(record$programs, `[[`, character(1), "name"), c("ts.sas", "dm.sas", "ex.sas", "ae.sas"))
   expect_identical(record$source, paste0("schedule:", id))
+})
+
+test_that("weekdays only stays off weekends in both OS commands", {
+  rec <- bs_sched_normalize(sched_payload(weekdaysOnly = TRUE), at("2026-10-19T12:00:00"))
+  run <- list(exe = "Rscript", script = "bs_cli.R")
+  expect_match(bs_sched_os_command(rec, "windows", run)$command, " /SC WEEKLY /D MON,TUE,WED,THU,FRI ", fixed = TRUE)
+  expect_match(bs_sched_os_command(rec, "linux", run)$command, " * * 1-5 ", fixed = TRUE)
 })

@@ -4,11 +4,11 @@
 #
 #   Rscript fake_sas.R -sysin prog.sas -log prog.log [-print prog.lst] [other options ignored]
 #
-# Reads an optional header in the program:   /* fake: sleep=0.3 exit=0 error=0 */
+# Reads an optional header in the program:   /* fake: sleep=0.3 exit=0 error=0 warn=2 */
 # and writes the same SAS-like log as fake_sas.py, byte for byte: Libref
 # blocks (setup.sas in a parent folder, then the program's own LIBNAMEs), the
 # program echoed with line numbers, NOTE lines for each permanent dataset read
-# and written, an ERROR when error=1, and a real time line. The first half is
+# and written, an ERROR when error=1, WARNING lines when warn > 0, and a real time line. The first half is
 # written, then it sleeps, then the rest. Exits with exit=<n> (default 0, or 2
 # when error=1).
 
@@ -125,6 +125,10 @@ fake_main <- function(argv) {
   if (error) {
     rest <- c(rest, "ERROR: Fake failure requested by the program header.",
               "NOTE: The SAS System stopped processing this step because of errors.")
+  }
+  warnings <- max(0L, if (is.null(opts$warn)) 0L else as.integer(opts$warn))
+  for (i in seq_len(warnings)) {
+    rest <- c(rest, sprintf("WARNING: Fake warning %d requested by the program header.", i))
   }
   rest <- c(rest, "NOTE: DATA statement used (Total process time):",
             sprintf("      real time           %.2f seconds", sleep),

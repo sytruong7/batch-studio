@@ -14,7 +14,7 @@
   var LS_STUDY = 'bs-last-study';
 
   var S = {
-    root: '', name: '', version: '', serverOs: '', language: 'sas', settingsLanguage: 'sas', programs: [], byName: {}, plan: null, selected: {}, linked: {}, chips: { sdtm: true, adam: true, tlf: true, other: true },
+    root: '', name: '', version: '', serverOs: '', language: 'sas', programs: [], byName: {}, plan: null, selected: {}, linked: {}, chips: { sdtm: true, adam: true, tlf: true, other: true },
     mode: 'dependency', manualOrder: [], focus: null, depsFocus: null, tab: 'order', run: null, runRows: {}, polling: null, runMonitor: null,
     runPending: false, runDoneUntil: 0, runDoneTimer: null, graphRunId: null,
     schedules: [], runs: [], historySel: null, historyOpen: {}, historySplit: true, me: null, historyScope: 'mine',
@@ -44,6 +44,9 @@
         }
         return data;
       });
+    }).catch(function (err) {
+      if (err && typeof err === 'object') err.fromApi = true;
+      throw err;
     });
   }
 
@@ -57,6 +60,18 @@
     el.className = 'toast show' + (kind ? ' ' + kind : '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.className = 'toast'; }, ms || 3600);
+  }
+
+  var recentApiErrors = new Set();
+  function reportUnhandledApiError(event) {
+    var err = event.reason;
+    if (!err || !err.fromApi) return;
+    event.preventDefault();
+    var message = err.message;
+    if (recentApiErrors.has(message)) return;
+    recentApiErrors.add(message);
+    setTimeout(function () { recentApiErrors.delete(message); }, 5000);
+    toast(message, 'err');
   }
 
   function banner(text, kind, actions) {
@@ -78,18 +93,23 @@
     });
   }
 
-  function confirmDialog(title, bodyHtml, okLabel, altLabel) {
+  function confirmDialog(title, bodyHtml, okLabel, altLabel, cancelLabel) {
     return new Promise(function (resolve) {
       var dlg = $('confirmDialog');
       $('confirmTitle').textContent = title;
       $('confirmBody').innerHTML = bodyHtml;
+      $('confirmCancel').textContent = cancelLabel || 'Cancel';
       $('confirmOk').textContent = okLabel || 'Continue';
       $('confirmAlt').hidden = !altLabel;
       $('confirmAlt').textContent = altLabel || '';
       var done = function (value) { dlg.close(); cleanup(); resolve(value); };
       var onAlt = function () { done('alt'); };
       var onClose = function () { cleanup(); resolve(dlg.returnValue === 'ok' ? 'ok' : 'cancel'); };
-      function cleanup() { $('confirmAlt').removeEventListener('click', onAlt); dlg.removeEventListener('close', onClose); }
+      function cleanup() {
+        $('confirmCancel').textContent = 'Cancel';
+        $('confirmAlt').removeEventListener('click', onAlt);
+        dlg.removeEventListener('close', onClose);
+      }
       $('confirmAlt').addEventListener('click', onAlt);
       dlg.addEventListener('close', onClose);
       dlg.returnValue = '';
@@ -135,6 +155,13 @@
     var showLoading = opts && opts.showLoading, pending = true, shown = false, percent = 1, logsPercent;
     var hadStudy = !!S.root, loadingTimer, scanProgress;
     var scannedRoot;
+    function restoreStudyDisplay() {
+      if (shown) {
+        if (hadStudy) renderRail();
+        else { $('emptyState').hidden = false; $('appFrame').hidden = true; }
+      }
+      updateRunState();
+    }
     if (root !== S.root) {
       $('btnStudyMenu').classList.add('is-loading');
       $('btnStudyMenu').disabled = true;
@@ -164,11 +191,28 @@
     var body = { root: root };
     if (name) body.name = name;
     return api('POST', '/api/scan', body).then(function (scan) {
-      scannedRoot = scan.root;
       pending = false;
+      if (opts && opts.cancelled && opts.cancelled()) {
+        restoreStudyDisplay();
+        return false;
+      }
+      scannedRoot = scan.root;
       if (shown) $('railTree').innerHTML = U.loadingProgramsHtml(100, logsPercent === undefined || logsPercent === 'none' ? logsPercent : 100);
-      var keepSelection = S.root === scan.root ? Object.assign({}, S.selected) : null;
+      var switched = S.root !== scan.root;
+      var keepSelection = switched ? null : Object.assign({}, S.selected);
+      if (switched) {
+        S.run = null;
+        S.runRows = {};
+        S.runs = [];
+        S.historySel = null;
+        S.runPending = false;
+        S.runDoneUntil = 0;
+        clearTimeout(S.runDoneTimer);
+        clearTimeout(S.polling);
+        S.runMonitor = null;
+      }
       S.root = scan.root;
+      if (switched) restoreRunOptions();
       S.name = scan.name;
       S.recent = [{ root: scan.root, name: scan.name }].concat((S.recent || []).filter(function (s) { return s.root !== scan.root; }));
       S.language = scan.language || 'sas';
@@ -184,12 +228,14 @@
       try { localStorage.setItem(lastStudyKey(), S.root); } catch (e) { /* storage unavailable */ }
       $('emptyState').hidden = true;
       $('appFrame').hidden = false;
-      ['btnSchedule'].forEach(function (id) { $(id).disabled = false; });
+      $('btnSchedule').disabled = false;
+      $('phoneSchedule').disabled = false;
       $('folderPath').hidden = false;
       $('folderPath').textContent = S.root;
       document.title = 'Batch Studio - ' + S.name;
       return shown ? Promise.all([loadPlan(), new Promise(function (resolve) { setTimeout(resolve, 600); })]) : loadPlan();
-    }).then(function () {
+    }).then(function (opened) {
+      if (opened === false) return false;
       renderAll();
       $('navLabel').textContent = S.name;
       $('navLabel').classList.remove('is-empty');
@@ -209,12 +255,9 @@
         $('navLabel').classList.remove('is-empty');
         $('navLabel').title = S.root;
       }
-      if (showLoading) {
-        if (hadStudy) renderRail();
-        else { $('emptyState').hidden = false; $('appFrame').hidden = true; }
-      }
-      $('runState').textContent = 'no study';
-      toast('Could not open study: ' + err.message, 'err', 6000);
+      restoreStudyDisplay();
+      if (opts && opts.onError) opts.onError(err);
+      else toast('Could not open study: ' + err.message, 'err', 6000);
       return false;
     }).finally(function () {
       $('btnStudyMenu').classList.remove('is-loading');
@@ -229,6 +272,32 @@
 
   // Copies of Batch Studio share localhost storage, so each remembers its own last study by its sample folder.
   function lastStudyKey() { return LS_STUDY + ':' + (S.sampleRoot || ''); }
+
+  function runOptionsKey() { return lastStudyKey() + ':run-options:' + S.root; }
+
+  function saveRunOptions() {
+    if (!S.root) return;
+    try {
+      localStorage.setItem(runOptionsKey(), JSON.stringify({
+        executionMode: S.execMode, maxWorkers: +$('optWorkers').value,
+        failurePolicy: $('optPolicy').value, productionOnly: $('optProduction').checked
+      }));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function restoreRunOptions() {
+    var options;
+    try { options = JSON.parse(localStorage.getItem(runOptionsKey())) || {}; } catch (e) { options = {}; }
+    function restoreSelect(id, value, fallback) {
+      var control = $(id), text = String(value);
+      control.value = Array.from(control.options || []).some(function (option) { return option.value === text; }) ? text : fallback;
+    }
+    S.execMode = options.executionMode === 'waves' ? 'waves' : 'sequential';
+    restoreSelect('optWorkers', options.maxWorkers, '2');
+    restoreSelect('optPolicy', options.failurePolicy, 'skip-dependents');
+    $('optProduction').checked = options.productionOnly === true;
+    $('optDeleteLogs').checked = false;
+  }
 
   function loadPlan() {
     return api('POST', '/api/plan', { root: S.root, orderMode: 'dependency' }).then(function (plan) {
@@ -304,7 +373,7 @@
     });
     var html = U.CLASSES.filter(function (c) { return groups[c]; }).map(function (c) {
       var collapsed = S['collapsed_' + c];
-      return '<button type="button" class="rail-group' + (collapsed ? ' is-collapsed' : '') + '" data-group="' + c + '">' +
+      return '<button type="button" class="rail-group' + (collapsed ? ' is-collapsed' : '') + '" data-group="' + c + '" aria-expanded="' + !collapsed + '">' +
         '<span class="rail-group-chevron">▾</span><span class="rail-group-name">' + U.CLASS_LABEL[c] + '</span>' +
         '<span class="rail-group-count mono">' + groups[c].length + '</span></button>' +
         (collapsed ? '' : groups[c].map(function (n) {
@@ -313,7 +382,10 @@
           var counts = RL.railCounts(p, S.runRows[n]);
           var group = S.plan ? S.plan.waveOf[n] : 0;
           var dot = st === 'error' ? ' error' : st === 'warning' ? ' warning' : st === 'none' || st === 'idle' || st === 'skipped' || st === 'cancelled' ? ' bs-dot-none' : st === 'running' ? ' bs-dot-running' : '';
-          return '<div class="rail-item' + (S.focus === n ? ' is-selected' : '') + '" data-name="' + U.esc(n) + '" role="button" tabindex="0">' +
+          var off = S.chips[c] === false;
+          return '<div class="rail-item' + (S.focus === n ? ' is-selected' : '') + (off ? ' is-run-excluded' : '') +
+            '" data-name="' + U.esc(n) + '" role="button" tabindex="0"' +
+            (off ? ' title="Not in the run: ' + U.esc(U.CLASS_LABEL[c]) + ' is switched off"' : '') + '>' +
             '<input type="checkbox" class="rail-check" data-check="' + U.esc(n) + '"' + (S.selected[n] ? ' checked' : '') + ' aria-label="Include ' + U.esc(n) + '">' + RL.linkIcon(n, S.selected, S.linked) +
             '<span class="rail-dot' + dot + '" title="' + U.esc(RL.statusInfo(p, S.runRows[n], isRunning()).label) + '"></span>' +
             '<span class="rail-item-body"><span class="rail-name-line"><span class="rail-number mono" title="' + U.esc(n) + '">' + U.esc(U.baseName(n)) + '</span>' + RL.changeBadgeHtml(p.change) + '</span>' +
@@ -337,7 +409,26 @@
     return 'No ' + label + ' programs in this folder. To list another language, change it in ⋯ → Settings.';
   }
 
+  function updateRunOptions() {
+    var busy = isRunning() || S.runPending;
+    document.querySelectorAll('#runBar [data-mode]').forEach(function (button) { button.disabled = busy; });
+    ['optPolicy', 'optProduction', 'optDeleteLogs'].forEach(function (id) { $(id).disabled = busy; });
+    $('optWorkers').disabled = busy || S.execMode !== 'waves';
+    $('runBar').title = busy ? 'These apply to the next run' : '';
+  }
+
+  function syncExecutionMode() {
+    document.querySelectorAll('.bs-mode-seg .seg-btn').forEach(function (button) {
+      var selected = button.getAttribute('data-mode') === S.execMode;
+      button.classList.toggle('is-on', selected);
+      button.setAttribute('aria-checked', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+  }
+
   function renderOrder() {
+    syncExecutionMode();
+    updateRunOptions();
     if (!S.plan) return;
     var ord = order();
     $('runTable').innerHTML = RL.renderTable({
@@ -393,6 +484,8 @@
   function renderWorkHead() {
     $('workEyebrow').textContent = '\u200e' + S.root + '\u200e';
     $('workEyebrow').title = S.root;
+    $('workStudyName').textContent = S.name || U.baseName(S.root);
+    $('workStudyName').title = S.root;
     var p = S.focus && S.byName[S.focus];
     var showProgram = p && (S.tab === 'program' || S.tab === 'log');
     $('workTitle').hidden = !showProgram;
@@ -468,8 +561,8 @@
       badge.className = 'ctx-badge mono ' + (a.errors ? 'error' : a.warnings ? 'warning' : 'ok');
       var items = payload.issues.slice(0, 3).map(function (i) {
         var cls = i.kind === 'error' ? 'err' : i.kind === 'warning' ? 'warn' : 'bs-notable';
-        return '<li class="' + cls + ' clickable" data-issue-line="' + i.line + '">' + U.esc(i.text.replace(/^\d+\s+/, '').slice(0, 140)) +
-          '<span class="where">line ' + i.line + (i.criterion ? ' · ' + i.criterion + ' ' + U.esc(i.condition) : '') + '</span></li>';
+        return '<li class="' + cls + ' clickable" data-issue-line="' + i.line + '"><button type="button" class="bs-link">' + U.esc(i.text.replace(/^\d+\s+/, '').slice(0, 140)) +
+          '<span class="where">line ' + i.line + (i.criterion ? ' · ' + i.criterion + ' ' + U.esc(i.condition) : '') + '</span></button></li>';
       });
       if (payload.issues.length > 3) items.push('<li class="issue-empty">+' + (payload.issues.length - 3) + ' more in the Log tab</li>');
       $('issueList').innerHTML = items.join('') || '<li class="issue-empty">Clean log.</li>';
@@ -491,7 +584,7 @@
     $('lastRunLines').innerHTML =
       '<div><dt>when</dt><dd class="mono">' + U.esc(U.shortTime(r.startedAt || r.createdAt)) + '</dd></div>' +
       '<div><dt>result</dt><dd>' + (s.ran || 0) + ' ran · ' + U.plural(s.errors || 0, 'error') + ' · ' + (s.skipped || 0) + ' skipped</dd></div>' +
-      '<div><dt>mode</dt><dd class="mono">' + U.esc(((r.options || {}).executionMode) || '') + '</dd></div>';
+      '<div><dt>mode</dt><dd class="mono">' + U.esc(U.modeLabel((r.options || {}).executionMode)) + '</dd></div>';
   }
 
   function updateRunState() {
@@ -528,10 +621,13 @@
     if (tab === 'log') showLogTab();
   }
 
-  function scrollOrderTo(name, block) {
+  function scrollOrderTo(name, block, focusRow) {
     if (S.tab !== 'order') return;
     var row = document.querySelector('#runTable tr[data-name="' + CSS.escape(name) + '"]');
-    if (row) row.scrollIntoView({ block: block || 'nearest' });
+    if (row) {
+      if (focusRow) row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: block || 'nearest' });
+    }
   }
 
   function focus(name, opts) {
@@ -545,7 +641,7 @@
     if (S.tab === 'program') openProgram(name);
     if (S.tab === 'log') { if (runOrder().length > 1) S.logDrill = name; showLogTab(opts && opts.kind); }
     document.body.classList.remove('rail-open');
-    scrollOrderTo(name, opts && opts.center ? 'center' : 'nearest');
+    scrollOrderTo(name, opts && opts.center ? 'center' : 'nearest', opts && opts.focusRow);
   }
 
   /* ----------------------------------------------------------- program */
@@ -554,8 +650,10 @@
     if (!p) return;
     $('programStatus').textContent = 'Loading ' + name + '…';
     api('GET', '/api/program?path=' + q(p.path) + '&root=' + q(S.root)).then(function (payload) {
+      clearProgramSearchMark();
       S.programPayload = payload;
       $('programView').innerHTML = PG.render(payload);
+      if (!$('programSearch').hidden) programSearch(0);
       var writes = payload.io.filter(function (i) { return i.kind === 'write'; }).length;
       var reads = payload.io.filter(function (i) { return i.kind === 'read'; }).length;
       $('programStatus').innerHTML = '<span class="mono">' + U.esc(p.path) + '</span> · ▲ ' + writes + ' write · ▼ ' + reads + ' read · log ' + U.esc(payload.logState);
@@ -570,7 +668,82 @@
     api('GET', '/api/log?path=' + q(p.log.path)).then(function (payload) {
       var model = LV.create(payload);
       el.innerHTML = model.renderHtml({ idPrefix: 'S' });
+    }).catch(function (err) { el.textContent = 'Could not read log: ' + err.message; });
+  }
+
+  var programSearchHits = [], programSearchIndex = -1, programSearchHit = null;
+
+  function clearProgramSearchMark() {
+    if (!programSearchHit) return;
+    programSearchHit.code.innerHTML = programSearchHit.original;
+    programSearchHit.line.classList.remove('is-target');
+    programSearchHit = null;
+  }
+
+  function markProgramText(code, query) {
+    var pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    var matches = Array.from(code.textContent.matchAll(pattern));
+    var walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+    var nodes = [], offset = 0, index = 0;
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, end = offset + text.length;
+      if (index < matches.length && matches[index].index < end) {
+        var fragment = document.createDocumentFragment(), cursor = 0;
+        while (index < matches.length && matches[index].index < end) {
+          var match = matches[index];
+          var start = Math.max(0, match.index - offset);
+          var stop = Math.min(text.length, match.index + match[0].length - offset);
+          var mark = document.createElement('mark');
+          mark.className = 'log-hit';
+          mark.textContent = text.slice(start, stop);
+          fragment.append(text.slice(cursor, start), mark);
+          cursor = stop;
+          if (match.index + match[0].length > end) break;
+          index += 1;
+        }
+        fragment.append(text.slice(cursor));
+        node.replaceWith(fragment);
+      }
+      offset = end;
     });
+  }
+
+  function programSearch(dir) {
+    var query = $('programSearchInput').value;
+    clearProgramSearchMark();
+    if (dir === 0) {
+      programSearchHits = S.programPayload ? PG.searchLines(S.programPayload.text, query) : [];
+      programSearchIndex = programSearchHits.length ? 0 : -1;
+    } else if (programSearchHits.length) {
+      programSearchIndex = (programSearchIndex + dir + programSearchHits.length) % programSearchHits.length;
+    }
+    $('programSearchCounter').textContent = !query ? '' : programSearchHits.length
+      ? (programSearchIndex + 1) + ' of ' + programSearchHits.length : 'No results';
+    var line = programSearchIndex >= 0 && $('P' + programSearchHits[programSearchIndex]);
+    var code = line && line.querySelector('.pt');
+    if (!code) return;
+    programSearchHit = { line: line, code: code, original: code.innerHTML };
+    markProgramText(code, query);
+    line.classList.add('is-target');
+    line.scrollIntoView({ block: 'center' });
+  }
+
+  function openProgramSearch() {
+    $('programSearch').hidden = false;
+    $('btnProgramSearch').setAttribute('aria-expanded', 'true');
+    $('programSearchInput').focus();
+  }
+
+  function closeProgramSearch() {
+    clearProgramSearchMark();
+    programSearchHits = [];
+    programSearchIndex = -1;
+    $('programSearch').hidden = true;
+    $('programSearchInput').value = '';
+    $('programSearchCounter').textContent = '';
+    $('btnProgramSearch').setAttribute('aria-expanded', 'false');
+    $('btnProgramSearch').focus();
   }
 
   /* --------------------------------------------------------------- log */
@@ -989,6 +1162,14 @@
     renderGraph();
   }
 
+  function focusGraphNode(name) {
+    Array.from($('graphWrap').querySelectorAll('.bs-node[data-name], .dep-card[data-name]')).some(function (item) {
+      if (item.getAttribute('data-name') !== name) return false;
+      item.focus();
+      return true;
+    });
+  }
+
   function depsNodeClick(name, clicks) {
     if (clicks >= 2) {
       focus(name);
@@ -1180,11 +1361,15 @@
   }
 
   function updateHistoryOverflow() {
-    var ids = HI.markOverflow($('historyList'));
-    var open = S.runs.some(function (run) { return S.historyOpen[run.runId]; });
+    HI.markOverflow($('historyList'));
+    var runs = historyRunsToExpand();
+    var open = runs.length > 0 && runs.every(function (run) { return S.historyOpen[run.runId]; });
     $('btnHistoryExpandAll').textContent = open ? 'Collapse all' : 'Expand all';
     $('btnHistoryExpandAll').setAttribute('aria-pressed', String(open));
-    return ids;
+  }
+
+  function historyRunsToExpand() {
+    return S.historyQuery ? S.runs.filter(function (run) { return S.historyMatches.indexOf(run.runId) >= 0; }) : S.runs;
   }
 
   function renderHistory() {
@@ -1313,10 +1498,12 @@
       renderOrder();
       renderRail();
       return api('POST', '/api/runs', body).then(function (res) {
+        if (body.root !== S.root) return;
         toast('Run started: ' + U.plural(list.length, 'program'));
         attachRun(res.runId, true);
         if (opts.onStarted) opts.onStarted(res.runId);
       }).catch(function (err) {
+        if (body.root !== S.root) return;
         S.runPending = false;
         S.run = previousRun;
         S.runRows = previousRows;
@@ -1367,6 +1554,7 @@
     function readRecord() {
       return api('GET','/api/runs/'+q(runId)).then(function(rec) {
         if(!current()) return 0;
+        if (rec.studyRoot && rec.studyRoot !== root) { monitor.done = true; return 0; }
         S.run=rec;
         S.runPending=false;
         S.runRows=Object.assign({},S.runRows);
@@ -1474,8 +1662,13 @@
   }
 
   function cancelRun() {
-    if (!S.run) return;
-    api('POST', '/api/runs/' + q(S.run.runId) + '/cancel').then(function () { toast('Cancelling…', 'warn'); });
+    if (!isRunning() || $('confirmDialog').open) return;
+    var id = S.run.runId;
+    return confirmDialog('Cancel run', 'Stop this batch? Programs that are running now are stopped and the rest are not started.',
+      'Stop the batch', null, 'Keep running').then(function (choice) {
+      if (choice !== 'ok' || !isRunning() || S.run.runId !== id) return;
+      return api('POST', '/api/runs/' + q(id) + '/cancel').then(function () { toast('Cancelling…', 'warn'); });
+    }).catch(function (err) { toast('Could not cancel run: ' + err.message, 'err'); });
   }
 
   /* --------------------------------------------------------- ordering */
@@ -1553,13 +1746,14 @@
       $('scheduleBadge').textContent = String(S.schedules.length);
       var missed = S.schedules.filter(function (s) { return s.history && s.history[0] && s.history[0].result === 'missed'; });
       if (missed.length) banner(U.plural(missed.length, 'scheduled run') + ' missed while Batch Studio was closed: ' + missed.map(function (s) { return s.name; }).join(', ') + '.', 'warn');
-    });
+    }).catch(function (err) { toast('Could not load schedules: ' + err.message, 'err'); });
   }
 
   function openScheduleDialog(rec) {
     S.editingSchedule = rec || null;
     var r = rec ? rec.recurrence : SC.defaults();
     $('scheduleDialogTitle').textContent = rec ? 'Edit schedule' : 'Schedule batch run';
+    $('schSubmit').textContent = rec ? 'Save' : 'Schedule';
     $('schName').value = rec ? rec.name : (S.name + ' nightly');
     S.scheduleType = r.type;
     S.scheduleDays = (r.daysOfWeek && r.daysOfWeek.length ? r.daysOfWeek : ['Mon']).slice();
@@ -1581,7 +1775,7 @@
   }
 
   function scheduleRecurrence() {
-    return { type: S.scheduleType, interval: +$('schInterval').value || 1, weekdaysOnly: $('schWeekdays').checked,
+    return { type: S.scheduleType, interval: S.scheduleType === 'daily' ? +$('schInterval').value : 1, weekdaysOnly: $('schWeekdays').checked,
       daysOfWeek: S.scheduleDays.slice(), dayOfMonth: +$('schDayOfMonth').value || 1, time: $('schTime').value,
       startDate: $('schStart').value, endDate: $('schEnd').value };
   }
@@ -1604,25 +1798,41 @@
     $('schSummary').textContent = SC.summaryText(scheduleRecurrence()) + ' Runs ' + sel + ', ' + (S.execMode === 'waves' ? 'in parallel groups' : 'sequentially') + '.';
   }
 
+  function showScheduleError(message, field) {
+    $('schError').textContent = message;
+    $('schError').hidden = false;
+    if (field) $(field).focus();
+  }
+
   function saveSchedule() {
+    var submit = $('schSubmit');
+    if (submit.disabled) return;
+    $('schError').hidden = true;
+    var name = $('schName').value.trim();
+    if (!name) { showScheduleError('Give the schedule a name.', 'schName'); return; }
+    var recurrence = scheduleRecurrence();
+    if (recurrence.type === 'daily' && (!Number.isInteger(recurrence.interval) || recurrence.interval < 1)) {
+      showScheduleError('Every (days) must be 1 or more.', 'schInterval');
+      return;
+    }
     var sel = $('schSelection').value;
     var body = {
-      id: S.editingSchedule ? S.editingSchedule.id : undefined, name: $('schName').value, studyRoot: S.root,
-      recurrence: scheduleRecurrence(), missedRunPolicy: $('schMissed').value,
+      id: S.editingSchedule ? S.editingSchedule.id : undefined, name: name, studyRoot: S.root,
+      recurrence: recurrence, missedRunPolicy: $('schMissed').value,
       selection: { mode: sel, programs: sel === 'programs' ? runOrder() : (S.editingSchedule ? S.editingSchedule.selection.programs : []),
         classes: U.CLASSES.filter(function (c) { return S.chips[c] !== false; }), replanAtRun: true },
       options: { executionMode: S.execMode, maxWorkers: +$('optWorkers').value, failurePolicy: $('optPolicy').value,
         productionOnly: $('optProduction').checked },
       enabled: S.editingSchedule ? S.editingSchedule.enabled : true
     };
-    api('POST', '/api/schedules', body).then(function (rec) {
+    submit.disabled = true;
+    return api('POST', '/api/schedules', body).then(function (rec) {
       $('scheduleDialog').close();
       toast('Scheduled: ' + rec.summaryText);
       loadSchedules();
     }).catch(function (err) {
-      $('schError').hidden = false;
-      $('schError').textContent = err.message;
-    });
+      showScheduleError(err.message);
+    }).finally(function () { submit.disabled = false; });
   }
 
   function showOsCommand(rec, os) {
@@ -1637,13 +1847,15 @@
       $('osCommand').textContent = cmd.command;
       $('osNotes').textContent = cmd.notes;
       if (!$('osDialog').open) $('osDialog').showModal();
-    });
+    }).catch(function (err) { toast('Could not load the scheduler command: ' + err.message, 'err'); });
   }
 
   /* ---------------------------------------------------------- dialogs */
   function openStudyDialog() {
     // With no study open, start the folder picker on the bundled sample study.
     var start = S.root || S.sampleRoot || '';
+    S.studyDialogVersion = (S.studyDialogVersion || 0) + 1;
+    $('studyError').hidden = true;
     $('studyPath').value = start;
     S.batchNameEdited = false;
     syncBatchName();
@@ -1661,8 +1873,31 @@
     if (!S.batchNameEdited) $('studyBatchName').value = batchNameFor($('studyPath').value);
   }
 
-  function submitStudyDialog() {
-    openStudy($('studyPath').value, $('studyBatchName').value.trim(), { showLoading: true });
+  function submitStudyDialog(event) {
+    if (event) event.preventDefault();
+    var submit = $('studySubmit'), input = $('studyPath'), error = $('studyError'), dialog = $('studyDialog');
+    if (submit.disabled) return;
+    var root = input.value.trim(), version = S.studyDialogVersion;
+    if (!root) {
+      error.textContent = 'Type or pick a folder.';
+      error.hidden = false;
+      input.focus();
+      return;
+    }
+    error.hidden = true;
+    submit.disabled = true;
+    ++S.browseVersion;
+    function cancelled() { return !dialog.open || S.studyDialogVersion !== version; }
+    return openStudy(root, $('studyBatchName').value.trim(), {
+      showLoading: true, cancelled: cancelled,
+      onError: function (err) {
+        if (cancelled()) return;
+        error.textContent = err.message.replace(/^not found: /, '');
+        error.hidden = false;
+      }
+    }).then(function (opened) {
+      if (opened && !cancelled()) dialog.close();
+    }).finally(function () { submit.disabled = false; });
   }
 
   function studyPathChanged() {
@@ -1694,7 +1929,7 @@
     data.dirs.forEach(function (d) {
       rows.push('<button type="button" class="bs-browse-row mono" data-browse="' + U.esc(U.joinPath(data.path, d)) + '">📁 ' + U.esc(d) + '</button>');
     });
-    $('studyBrowse').innerHTML = (data.hasSas ? '<div class="bs-browse-note">This folder has .sas programs.</div>' : '') + rows.join('');
+    $('studyBrowse').innerHTML = (data.hasPrograms ? '<div class="bs-browse-note">This folder has programs.</div>' : '') + rows.join('');
     $('studyPathList').innerHTML = data.dirs.map(function (d) {
       return '<option value="' + U.esc(U.joinPath(data.path, d)) + '"></option>';
     }).join('');
@@ -1762,8 +1997,9 @@
     });
   }
 
+  // The language buttons and the list above them always show the same language; Save uses the list.
   function selectSettingsLanguage(lang) {
-    S.settingsLanguage = lang;
+    if (!S.settingsReadOnly) $('setLanguage').value = lang;
     document.querySelectorAll('#settingsLangSeg [data-lang]').forEach(function (button) {
       var selected = button.getAttribute('data-lang') === lang;
       button.classList.toggle('is-on', selected);
@@ -1777,10 +2013,19 @@
 
   function openSettings() {
     var root = S.root;
-    Promise.all([api('GET', '/api/config/settings'), root ? api('GET', '/api/config/language?root=' + q(root)) : Promise.resolve({ language: 'sas' })]).then(function (replies) {
+    Promise.all([api('GET', '/api/config/settings'), root ? api('GET', '/api/config/language?root=' + q(root)) : Promise.resolve({ language: 'sas' }), S.historyIdentityReady]).then(function (replies) {
       var cfg = replies[0];
       S.settings = cfg;
-      S.language = replies[1].language;
+      S.settingsRoot = root;
+      S.settingsInitialLanguage = replies[1].language;
+      S.settingsReadOnly = S.me && S.me.isAdmin === false;
+      $('setLanguageField').hidden = !root;
+      $('setLanguage').value = S.settingsInitialLanguage;
+      $('settingsReadOnly').hidden = !S.settingsReadOnly;
+      $('settingsError').hidden = true;
+      document.querySelectorAll('#settingsForm input, #setLanguage, #btnROptionsDefault, #btnPyOptionsDefault').forEach(function (field) {
+        field.disabled = !!S.settingsReadOnly;
+      });
       $('setSas').value = cfg.sasExecutable;
       $('setOptions').value = cfg.sasOptions;
       $('setSetup').value = (cfg.setupNames || []).join(', ');
@@ -1798,13 +2043,44 @@
       $('setPyInfo').textContent = pyInfo ? 'Detected: ' + pyInfo.python + ' \u00b7 Python ' + (pyInfo.version || 'unknown') + ' \u00b7 default: ' + pyInfo.defaultOptions : 'python3 or a full path to the Python executable.';
       $('setTimeout').value = cfg.timeoutMinutes || 0;
       $('setTheme').value = window.MXTheme.preference();
-      selectSettingsLanguage(S.language);
+      selectSettingsLanguage(S.settingsInitialLanguage);
       $('settingsDialog').showModal();
     }).catch(function (err) { toast('Could not load settings: ' + err.message, 'err'); });
   }
 
-  function saveSettings() {
-    var root = S.root, language = S.settingsLanguage;
+  function saveSettings(event) {
+    event.preventDefault();
+    var save = $('btnSaveSettings');
+    if (save.disabled) return;
+    var root = S.settingsRoot, language = $('setLanguage').value, theme = $('setTheme').value;
+    var error = $('settingsError');
+    error.hidden = true;
+    save.disabled = true;
+    $('btnCancelSettings').disabled = true;
+    var pending = S.settingsReadOnly ? Promise.resolve() : postSettings(root, language);
+    return pending.then(function (cfg) {
+      try { localStorage.setItem('bs-theme', theme); } catch (e) { /* storage unavailable */ }
+      window.MXTheme.apply();
+      $('settingsDialog').close();
+      if (cfg && root && language === 'sas' && cfg.sasInfo && cfg.sasInfo.found === false) {
+        toast('Settings saved. The SAS command was not found on this server.', 'warn');
+      } else {
+        toast('Settings saved');
+      }
+      if (cfg && root && root === S.root) {
+        S.language = language;
+        refreshStudy();
+      }
+    }).catch(function (err) {
+      error.textContent = err.message;
+      error.hidden = false;
+    }).finally(function () {
+      save.disabled = false;
+      $('btnCancelSettings').disabled = false;
+    });
+  }
+
+  function postSettings(root, language) {
     if (!$('setROptions').value.trim()) {
       var rInfo = S.settings && S.settings.rInfo;
       $('setROptions').value = (rInfo && rInfo.defaultOptions) || '--verbose --slave';
@@ -1813,9 +2089,7 @@
       var pyInfo = S.settings && S.settings.pyInfo;
       $('setPyOptions').value = (pyInfo && pyInfo.defaultOptions) || '-u -W always -X tracemalloc=25';
     }
-    try { localStorage.setItem('bs-theme', $('setTheme').value); } catch (e) { /* storage unavailable */ }
-    window.MXTheme.apply();
-    api('POST', '/api/config/settings', {
+    return api('POST', '/api/config/settings', {
       sasExecutable: $('setSas').value.trim() || 'sas', sasOptions: $('setOptions').value,
       rExecutable: $('setR').value.trim() || 'Rscript', rOptions: $('setROptions').value, rTrace: $('setRTrace').checked,
       pythonExecutable: $('setPy').value.trim() || 'python3', pythonOptions: $('setPyOptions').value, pythonTrace: $('setPyTrace').checked,
@@ -1823,22 +2097,21 @@
       timeoutMinutes: +$('setTimeout').value || 0
     }).then(function (cfg) {
       S.settings = cfg;
-      return root ? api('POST', '/api/config/language?root=' + q(root), { language: language }) : null;
-    }).then(function () {
-      S.language = language;
-      toast('Settings saved');
-      if (root && root === S.root) refreshStudy();
-    }).catch(function (err) { toast('Could not save settings: ' + err.message, 'err'); });
+      if (root && language !== S.settingsInitialLanguage) {
+        return api('POST', '/api/config/language?root=' + q(root), { language: language }).then(function () { return cfg; });
+      }
+      return cfg;
+    });
   }
 
   function openDomainOrder() {
-    api('GET', '/api/config/domain-order?root=' + q(S.root)).then(function (order) {
+    return api('GET', '/api/config/domain-order?root=' + q(S.root)).then(function (order) {
       var payload = { description: order.description || '', sdtm_domains: order.sdtm.map(function (r) { return { domain: r.name, groupName: r.groupName }; }),
         adam_datasets: order.adam.map(function (r) { return { dataset: r.name, groupName: r.groupName }; }) };
       $('domainText').value = JSON.stringify(payload, null, 2);
       $('domainError').hidden = true;
       $('domainDialog').showModal();
-    });
+    }).catch(function (err) { toast('Could not open domain order: ' + err.message, 'err'); });
   }
 
   function saveDomainOrder() {
@@ -1931,12 +2204,29 @@
     }).join('');
   }
 
+  // A listed study whose folder is gone can be taken off the list.
+  function openRecent(root) {
+    var missing = null;
+    return openStudy(root, '', { onError: function (err) {
+      if (err.status === 404) missing = err;
+      else toast('Could not open study: ' + err.message, 'err', 6000);
+    } }).then(function () {
+      if (!missing) return;
+      return confirmDialog('Folder not found', '<span class="mono">' + U.esc(root) + '</span> is no longer there. Remove it from the recent studies? No files are deleted.',
+        'Remove from list', null, 'Keep').then(function (choice) {
+        if (choice === 'ok') return api('DELETE', '/api/studies?root=' + q(root)).then(renderRecent);
+      });
+    }).catch(function (err) { toast('Could not update the recent studies: ' + err.message, 'err'); });
+  }
+
   /* ------------------------------------------------------------ events */
   function closeMenus() {
+    menuVersion += 1;
     document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
     document.querySelectorAll('[aria-haspopup="true"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
   }
 
+  var menuVersion = 0;
   function toggleMenu(btn, menu) {
     var open = menu.hidden;
     closeMenus();
@@ -1944,18 +2234,85 @@
     btn.setAttribute('aria-expanded', String(open));
   }
 
+  function wireMenuKeys(btn, menu, prepare) {
+    var pending;
+    function move(key) {
+      var items = Array.from(menu.querySelectorAll('[role^="menuitem"]')).filter(function (item) {
+        return !item.hidden && !item.disabled && item.getAttribute('aria-disabled') !== 'true' && item.offsetWidth !== 0;
+      });
+      if (!items.length) return;
+      var i = items.indexOf(document.activeElement);
+      if (key === 'Home') i = 0;
+      else if (key === 'End') i = items.length - 1;
+      else if (i < 0) i = key === 'ArrowUp' ? items.length - 1 : 0;
+      else i = (i + (key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+      items[i].focus();
+    }
+    function waiting() { return pending && pending.version === menuVersion; }
+    function open(key) {
+      if (waiting()) {
+        if (key) pending.key = key;
+        return pending.promise;
+      }
+      closeMenus();
+      var request = { version: menuVersion, key: key };
+      function show(ok) {
+        if (ok === false || request.version !== menuVersion) return;
+        toggleMenu(btn, menu);
+        if (request.key) move(request.key);
+      }
+      var ready = prepare && prepare();
+      if (!ready) { show(); return; }
+      pending = request;
+      request.promise = ready.then(show).finally(function () { if (pending === request) pending = null; });
+      return request.promise;
+    }
+    function onKey(event) {
+      var key = event.key;
+      if (key === 'Escape' || key === 'Tab') {
+        if (menu.hidden && !waiting()) return;
+        closeMenus();
+        btn.focus();
+        if (key === 'Escape') { event.preventDefault(); event.stopPropagation(); }
+        return;
+      }
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(key) < 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (menu.hidden) return open(key);
+      move(key);
+    }
+    btn.addEventListener('click', function () {
+      if (!menu.hidden || waiting()) closeMenus();
+      else open();
+    });
+    btn.addEventListener('keydown', onKey);
+    menu.addEventListener('keydown', onKey);
+  }
+
   // Main-menu actions that need an open study (Settings, About and Open study do not).
-  var STUDY_ACTIONS = ['save-script', 'open-script', 'export-deps-pdf', 'copy-plan', 'domain-order'];
+  var STUDY_ACTIONS = ['save-script', 'open-script', 'export-deps-pdf', 'copy-plan', 'domain-order', 'schedule'];
+  function prepareMainMenu(menu) {
+    menu.querySelectorAll('[data-action]').forEach(function (item) {
+      var action = item.getAttribute('data-action');
+      if (action === 'schedule') item.disabled = $('btnSchedule').disabled;
+      else if (STUDY_ACTIONS.indexOf(action) >= 0) item.disabled = !S.root;
+    });
+  }
 
   function menuAction(action) {
     closeMenus();
     if (STUDY_ACTIONS.indexOf(action) >= 0 && !S.root) { toast('Open a study first.', 'warn'); return; }
     if (action === 'open-study') openStudyDialog();
+    else if (action === 'schedule') { if (!$('btnSchedule').disabled) openScheduleDialog(null); }
     else if (action === 'save-script') saveRunScript();
     else if (action === 'open-script') openRunScript();
     else if (action === 'export-deps-pdf') { if (S.root) exportDepsPdf(); else toast('Open a study first.', 'warn'); }
     else if (action === 'copy-plan') {
-      navigator.clipboard.writeText(JSON.stringify(S.plan, null, 2)).then(function () { toast('Plan copied'); });
+      U.copyText(JSON.stringify(S.plan, null, 2)).then(function (copied) {
+        if (copied) toast('Plan copied');
+        else toast('Could not copy the plan in this browser.', 'err');
+      });
     } else if (action === 'settings') openSettings();
     else if (action === 'domain-order') { if (S.root) openDomainOrder(); else toast('Open a study first.', 'warn'); }
     else if (action === 'about') $('aboutDialog').showModal();
@@ -1968,20 +2325,40 @@
     });
   }
 
+  function historyRunKey(event) {
+    if ((event.key !== 'Enter' && event.key !== ' ') || !event.target.matches('.version-head')) return;
+    var row = event.target.closest('[data-run]');
+    if (!row) return;
+    event.preventDefault();
+    S.historySel = row.getAttribute('data-run');
+    renderHistory();
+    var head = $('historyList').querySelector('.version-row.is-selected .version-head');
+    if (head) head.focus();
+  }
+
   function bind() {
+    window.addEventListener('unhandledrejection', reportUnhandledApiError);
     document.addEventListener('click', function (e) {
       if (!e.target.closest('.menu-wrap')) closeMenus();
       var t;
       if ((t = e.target.closest('[data-export-xlsx]')) && t.getAttribute('data-export-xlsx') === 'log') { exportLogXlsx(); return; }
       if (t && t.getAttribute('data-export-xlsx') === 'history') { exportHistoryXlsx(); return; }
-      if ((t = e.target.closest('[data-recent]'))) { closeMenus(); openStudy(t.getAttribute('data-recent')); return; }
+      if ((t = e.target.closest('[data-recent]'))) { closeMenus(); openRecent(t.getAttribute('data-recent')); return; }
       if ((t = e.target.closest('[data-action]'))) { menuAction(t.getAttribute('data-action')); return; }
       if ((t = e.target.closest('[data-focus]'))) { focus(t.getAttribute('data-focus')); return; }
       if ((t = e.target.closest('[data-close]'))) { t.closest('dialog').close(); }
     });
-    $('btnMainMenu').addEventListener('click', function () { toggleMenu($('btnMainMenu'), $('mainMenu')); });
-    $('btnStudyMenu').addEventListener('click', function () {
-      api('GET', '/api/studies').then(renderRecent).then(function () { toggleMenu($('btnStudyMenu'), $('studyMenu')); });
+    wireMenuKeys($('btnMainMenu'), $('mainMenu'), function () { prepareMainMenu($('mainMenu')); });
+    wireMenuKeys($('btnStudyMenu'), $('studyMenu'), function () {
+      return api('GET', '/api/studies').then(renderRecent).catch(function (err) {
+        toast('Could not load recent studies: ' + err.message, 'err');
+        return false;
+      });
+    });
+    $('skipToPrograms').addEventListener('click', function (e) {
+      e.preventDefault();
+      if (window.matchMedia('(max-width:1024px)').matches && !document.body.classList.contains('rail-open')) $('btnBurger').click();
+      (document.querySelector('#railTree .rail-item') || $('btnOpenStudyEmpty')).focus();
     });
     $('navLabel').addEventListener('click', openStudyDialog);
     $('btnPickFolder').addEventListener('click', openStudyDialog);
@@ -2062,7 +2439,7 @@
     });
 
     // run order
-    $('btnOrderMode').addEventListener('click', function () { toggleMenu($('btnOrderMode'), $('orderMenu')); });
+    wireMenuKeys($('btnOrderMode'), $('orderMenu'));
     $('orderMenu').addEventListener('click', function (e) {
       var b = e.target.closest('[data-order]');
       if (!b) return;
@@ -2073,19 +2450,6 @@
       if (mode === 'changed') selectChanged();
       $('btnOrderMode').focus();
     });
-    function orderMenuKey(e) {
-      if (e.key === 'Escape') {
-        e.preventDefault(); e.stopPropagation(); closeMenus(); $('btnOrderMode').focus(); return;
-      }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault(); e.stopPropagation();
-      if ($('orderMenu').hidden) toggleMenu($('btnOrderMode'), $('orderMenu'));
-      var items = Array.from($('orderMenu').querySelectorAll('[data-order]'));
-      var i = items.indexOf(document.activeElement);
-      items[i < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
-    }
-    $('btnOrderMode').addEventListener('keydown', orderMenuKey);
-    $('orderMenu').addEventListener('keydown', orderMenuKey);
     document.querySelector('.bs-select-links').addEventListener('click', function (e) {
       var b = e.target.closest('[data-select]');
       if (b) selectBy(b.getAttribute('data-select'));
@@ -2093,6 +2457,41 @@
     $('btnUp').addEventListener('click', function () { moveFocus(-1); });
     $('btnDown').addEventListener('click', function () { moveFocus(1); });
     $('btnFixOrder').addEventListener('click', fixOrder);
+    // A press on a row also focuses it. Drawing the table again then would cancel a drag, so wait for the click.
+    var rowPressed = false;
+    $('runTable').addEventListener('pointerdown', function () { rowPressed = true; });
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+      document.addEventListener(type, function () { rowPressed = false; });
+    });
+    $('runTable').addEventListener('focusin', function (event) {
+      var row = event.target;
+      if (rowPressed || !row.matches('tr.bs-row')) return;
+      var name = row.getAttribute('data-name');
+      if (S.focus !== name) focus(name, { focusRow: true });
+    });
+    $('runTable').addEventListener('keydown', function (event) {
+      var row = event.target, key = event.key;
+      if (!row.matches('tr.bs-row') || event.ctrlKey || event.metaKey) return;
+      if (['ArrowUp', 'ArrowDown', ' ', 'Enter'].indexOf(key) < 0) return;
+      var name = row.getAttribute('data-name');
+      event.preventDefault();
+      event.stopPropagation();
+      if (key === 'Enter') { focus(name); setTab('program'); return; }
+      if (key === ' ') {
+        toggleProgram(name, !S.selected[name]);
+        scrollOrderTo(name, 'nearest', true);
+        return;
+      }
+      var delta = key === 'ArrowUp' ? -1 : 1;
+      if (event.altKey) {
+        moveFocus(delta);
+        scrollOrderTo(name, 'nearest', true);
+        return;
+      }
+      var visible = order().filter(orderVisible);
+      var next = visible[Math.max(0, Math.min(visible.length - 1, visible.indexOf(name) + delta))];
+      if (next && next !== name) focus(next, { focusRow: true });
+    });
     $('runTable').addEventListener('click', function (e) {
       var t;
       if ((t = e.target.closest('[data-select-all]'))) {
@@ -2113,7 +2512,7 @@
         renderCards(); renderRail(); renderOrder();
         return;
       }
-      if ((t = e.target.closest('tr.bs-row'))) focus(t.getAttribute('data-name'));
+      if ((t = e.target.closest('tr.bs-row'))) focus(t.getAttribute('data-name'), { focusRow: true });
     });
     var dragName = null;
     $('runTable').addEventListener('dragstart', function (e) {
@@ -2144,18 +2543,28 @@
       renderRail();
     });
     $('runTable').addEventListener('dragend', function () { dragName = null; renderOrder(); });
-    document.querySelector('.bs-mode-seg').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mode]');
-      if (!b) return;
+    var executionModes = document.querySelector('.bs-mode-seg');
+    var modeButtons = Array.from(executionModes.querySelectorAll('[data-mode]'));
+    function selectExecutionMode(b) {
+      if (!b || b.disabled) return;
       S.execMode = b.getAttribute('data-mode');
-      document.querySelectorAll('.bs-mode-seg .seg-btn').forEach(function (x) {
-        var on = x === b;
-        x.classList.toggle('is-on', on);
-        x.setAttribute('aria-checked', String(on));
-      });
-      $('optWorkers').disabled = S.execMode !== 'waves';
+      syncExecutionMode();
+      updateRunOptions();
+      saveRunOptions();
+    }
+    executionModes.addEventListener('click', function (e) { selectExecutionMode(e.target.closest('[data-mode]')); });
+    executionModes.addEventListener('keydown', function (e) {
+      var delta = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      var index = modeButtons.indexOf(e.target);
+      if (!delta || index < 0 || e.target.disabled) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var next = modeButtons[(index + delta + modeButtons.length) % modeButtons.length];
+      selectExecutionMode(next);
+      next.focus();
     });
-    $('optWorkers').disabled = true;
+    ['optWorkers', 'optPolicy', 'optProduction'].forEach(function (id) { $(id).addEventListener('change', saveRunOptions); });
+    updateRunOptions();
 
     // program tab
     $('btnRunThis').addEventListener('click', function () { if (S.focus) startRun([S.focus]); });
@@ -2188,23 +2597,17 @@
       }
     });
     $('btnProgramSearch').addEventListener('click', function () {
-      $('programSearch').hidden = !$('programSearch').hidden;
-      if (!$('programSearch').hidden) $('programSearchInput').focus();
+      if ($('programSearch').hidden) openProgramSearch();
+      else closeProgramSearch();
     });
-    var pHits = [], pIndex = -1;
-    function programSearch(dir) {
-      if (!S.programPayload) return;
-      if (dir === 0) { pHits = PG.searchLines(S.programPayload.text, $('programSearchInput').value); pIndex = pHits.length ? 0 : -1; }
-      else if (pHits.length) pIndex = (pIndex + dir + pHits.length) % pHits.length;
-      $('programSearchCounter').textContent = !$('programSearchInput').value ? '' : pHits.length ? (pIndex + 1) + ' of ' + pHits.length : 'No results';
-      $('programView').querySelectorAll('.is-target').forEach(function (x) { x.classList.remove('is-target'); });
-      if (pIndex >= 0) { var el = $('P' + pHits[pIndex]); el.classList.add('is-target'); el.scrollIntoView({ block: 'center' }); }
-    }
     $('programSearchInput').addEventListener('input', function () { programSearch(0); });
     $('programSearchInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); programSearch(e.shiftKey ? -1 : 1); } });
     document.querySelector('#programSearch').addEventListener('click', function (e) {
       var b = e.target.closest('[data-psearch]');
-      if (b) programSearch(b.getAttribute('data-psearch') === 'prev' ? -1 : 1);
+      if (!b) return;
+      var action = b.getAttribute('data-psearch');
+      if (action === 'close') closeProgramSearch();
+      else programSearch(action === 'prev' ? -1 : 1);
     });
     $('btnExpand').addEventListener('click', function () {
       setExpanded(!document.body.classList.contains('bs-expanded'));
@@ -2245,7 +2648,7 @@
       if (ln) {
         e.preventDefault();
         history.replaceState(null, '', ln.getAttribute('href'));
-        scrollToLine(+ln.getAttribute('href').slice(2));
+        scrollToLine(+ln.closest('.log-line').dataset.n);
       }
     });
     $('btnLogSearch').addEventListener('click', function () { toggleLogSearch(); });
@@ -2346,17 +2749,12 @@
     });
     $('graphWrap').addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && handleGraphAction(e)) return;
-      if (e.key === 'Escape') { e.preventDefault(); S.depsFocus = null; renderGraph(); return; }
       var node = e.target.closest('.bs-node, .dep-card');
       if (node && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         var name = node.getAttribute('data-name');
         toggleDepsFocus(name);
-        Array.from($('graphWrap').querySelectorAll('[data-name]')).some(function (item) {
-          if (item.getAttribute('data-name') !== name) return false;
-          item.focus();
-          return true;
-        });
+        focusGraphNode(name);
       }
     });
     ['mouseover', 'focusin', 'mouseout', 'focusout'].forEach(function (type) {
@@ -2377,7 +2775,7 @@
     $('btnGraphExport').addEventListener('click', exportDepsPdf);
 
     // history
-    $('btnHistoryScope').addEventListener('click', function () { toggleMenu($('btnHistoryScope'), $('historyScopeMenu')); });
+    wireMenuKeys($('btnHistoryScope'), $('historyScopeMenu'));
     $('historyScopeMenu').addEventListener('click', function (e) {
       var item = e.target.closest('[data-scope]');
       if (!item || item.disabled) return;
@@ -2395,19 +2793,6 @@
       loadRuns().catch(function (err) { toast('Could not load history: ' + err.message, 'err'); });
       $('btnHistoryScope').focus();
     });
-    function historyScopeKey(e) {
-      if (e.key === 'Escape') {
-        e.preventDefault(); e.stopPropagation(); closeMenus(); $('btnHistoryScope').focus(); return;
-      }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault(); e.stopPropagation();
-      if ($('historyScopeMenu').hidden) toggleMenu($('btnHistoryScope'), $('historyScopeMenu'));
-      var items = Array.from($('historyScopeMenu').querySelectorAll('[data-scope]')).filter(function (item) { return !item.disabled; });
-      var i = items.indexOf(document.activeElement);
-      if (items.length) items[i < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
-    }
-    $('btnHistoryScope').addEventListener('keydown', historyScopeKey);
-    $('historyScopeMenu').addEventListener('keydown', historyScopeKey);
     $('btnHistorySearch').addEventListener('click', function () { toggleHistorySearch(); });
     $('historySearchInput').addEventListener('input', function () {
       clearTimeout(historySearchTimer);
@@ -2430,10 +2815,11 @@
       try { localStorage.setItem('bs-history-split', String(S.historySplit)); } catch (e) { /* storage unavailable */ }
     });
     $('btnHistoryExpandAll').addEventListener('click', function () {
-      var ids = updateHistoryOverflow();
-      var collapse = S.runs.some(function (run) { return S.historyOpen[run.runId]; });
+      var runs = historyRunsToExpand();
+      if (!runs.length) return;
+      var collapse = runs.every(function (run) { return S.historyOpen[run.runId]; });
       S.historyOpen = {};
-      if (!collapse) ids.forEach(function (id) { S.historyOpen[id] = true; });
+      if (!collapse) runs.forEach(function (run) { S.historyOpen[run.runId] = true; });
       renderHistory();
     });
     $('historyList').addEventListener('click', function (e) {
@@ -2447,6 +2833,7 @@
       var row = e.target.closest('[data-run]');
       if (row) { S.historySel = row.getAttribute('data-run'); renderHistory(); }
     });
+    $('historyList').addEventListener('keydown', historyRunKey);
     $('historyDetail').addEventListener('click', function (e) {
       var b = e.target.closest('[data-rerun]');
       if (b && S.historyRecord) {
@@ -2478,7 +2865,10 @@
           attachRun(r.runId, true);
           loadSchedules();
         }).catch(function (err) { toast(err.message, 'err'); });
-      } else if (act === 'toggle') api('POST', '/api/schedules/' + q(id) + '/enable', { enabled: !rec.enabled }).then(loadSchedules);
+      } else if (act === 'toggle') {
+        api('POST', '/api/schedules/' + q(id) + '/enable', { enabled: !rec.enabled }).then(loadSchedules)
+          .catch(function (err) { toast('Could not ' + (rec.enabled ? 'pause' : 'resume') + ' schedule: ' + err.message, 'err'); });
+      }
     });
     document.querySelector('.bs-sch-type').addEventListener('click', function (e) {
       var b = e.target.closest('[data-type]');
@@ -2499,7 +2889,16 @@
     $('scheduleForm').addEventListener('submit', function (e) { e.preventDefault(); saveSchedule(); });
     $('schRemove').addEventListener('click', function () {
       var rec = S.editingSchedule;
-      api('DELETE', '/api/schedules/' + q(rec.id)).then(function () { $('scheduleDialog').close(); toast('Schedule removed'); loadSchedules(); });
+      if (!rec || $('schSubmit').disabled) return;
+      return confirmDialog('Remove schedule', 'Remove ' + U.esc(rec.name) + '? This cannot be undone.', 'Remove').then(function (choice) {
+        if (choice !== 'ok') return;
+        $('schError').hidden = true;
+        return api('DELETE', '/api/schedules/' + q(rec.id)).then(function () {
+          $('scheduleDialog').close();
+          toast('Schedule removed');
+          loadSchedules();
+        });
+      }).catch(function (err) { showScheduleError('Could not remove schedule: ' + err.message); });
     });
     $('schOsCommand').addEventListener('click', function () { showOsCommand(S.editingSchedule); });
     $('osSeg').addEventListener('click', function (e) {
@@ -2507,10 +2906,22 @@
       if (b && S.osSchedule) showOsCommand(S.osSchedule, b.getAttribute('data-os'));
     });
     $('osCopy').addEventListener('click', function () {
-      navigator.clipboard.writeText($('osCommand').textContent).then(function () { toast('Command copied'); });
+      var command = $('osCommand');
+      U.copyText(command.textContent).then(function (copied) {
+        if (copied) { toast('Command copied'); return; }
+        var selection = window.getSelection();
+        if (selection) {
+          var range = document.createRange();
+          range.selectNodeContents(command);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        toast('Could not copy. Press Ctrl+C (Cmd+C on a Mac).', 'err');
+      });
     });
 
     // settings + domain order
+    $('setLanguage').addEventListener('change', function () { selectSettingsLanguage(this.value); });
     $('settingsLangSeg').addEventListener('click', function (e) {
       var button = e.target.closest('[data-lang]');
       if (button) selectSettingsLanguage(button.getAttribute('data-lang'));
@@ -2531,11 +2942,39 @@
       if (S.settings && S.settings.pyInfo) $('setPyOptions').value = S.settings.pyInfo.defaultOptions;
     });
     $('settingsForm').addEventListener('submit', saveSettings);
+    $('settingsDialog').addEventListener('cancel', function (e) {
+      if ($('btnSaveSettings').disabled) e.preventDefault();
+    });
     $('domainForm').addEventListener('submit', function (e) { e.preventDefault(); saveDomainOrder(); });
 
     // keyboard
     document.addEventListener('keydown', function (e) {
       if (document.querySelector('dialog[open]')) return;
+      if (e.key === 'Escape' && document.querySelector('.menu:not([hidden])')) return;
+      if (S.tab === 'program' && e.key === 'Escape' && !$('programSearch').hidden) {
+        e.preventDefault();
+        closeProgramSearch();
+        return;
+      }
+      if (S.tab === 'deps' && e.key === 'Escape' && S.depsFocus && !document.querySelector('.menu:not([hidden])')) {
+        var graphName = S.depsFocus;
+        e.preventDefault();
+        S.depsFocus = null;
+        renderGraph();
+        focusGraphNode(graphName);
+        return;
+      }
+      if (e.key === 'Escape' && document.body && document.body.classList.contains('bs-expanded')) {
+        var issuesSearch = $('logIssuesSearch');
+        var searching = S.tab === 'log' && (S.logIssuesExpanded || !$('logSearch').hidden || (issuesSearch && !issuesSearch.hidden)) ||
+          S.tab === 'history' && !$('historySearch').hidden;
+        if (!searching) {
+          e.preventDefault();
+          setExpanded(false);
+          return;
+        }
+      }
+      if (S.tab === 'order' && e.target.closest && e.target.closest('tr.bs-row')) return;
       var mod = e.ctrlKey || e.metaKey;
       if (S.tab === 'log') {
         if (e.key === 'F8') { e.preventDefault(); jumpLog('error', e.shiftKey ? -1 : 1); }
@@ -2560,8 +2999,7 @@
         else if (e.key === 'Enter' && e.target === $('historySearchInput')) { e.preventDefault(); stepHistorySearch(e.shiftKey ? -1 : 1); }
       } else if (S.tab === 'program' && mod && e.key.toLowerCase() === 'f') {
         e.preventDefault();
-        $('programSearch').hidden = false;
-        $('programSearchInput').focus();
+        openProgramSearch();
       } else if (S.tab === 'order' && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault();
         moveFocus(e.key === 'ArrowUp' ? -1 : 1);
@@ -2594,6 +3032,7 @@
     }).then(updateHistoryScope);
     var versionReady = api('GET', '/api/version').then(function (v) {
       S.serverOs = v.os;
+      if (v.os === 'windows') $('studyPath').placeholder = 'C:\\studies\\xyz101';
       var ext = S.serverOs === 'windows' ? '.bat' : '.sh';
       $('saveScriptLabel').textContent = 'Save run script (' + ext + ')';
       $('openScriptLabel').textContent = 'Open run script (' + ext + ')';

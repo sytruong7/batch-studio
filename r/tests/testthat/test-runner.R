@@ -27,6 +27,23 @@ rows_of <- function(record) {
 
 ts <- function(value) bs_dt_parse(value)$epoch
 
+test_that("an existing executable path with spaces is a single command token", {
+  executable <- file.path(withr::local_tempdir(pattern = "SAS home "), "sas.exe")
+  file.create(executable)
+
+  expect_identical(bs_split_command(executable), executable)
+  expect_identical(bs_split_command(paste0('  "', executable, '"  ')), executable)
+  with_options <- bs_split_command(paste0('"', executable, '" -memsize 4G'))
+  expect_identical(sub('^"(.*)"$', "\\1", with_options), c(executable, "-memsize", "4G"))
+  expect_identical(bs_split_command("sas -nosplash"), c("sas", "-nosplash"))
+})
+
+test_that("an invalid stored timeout is ignored", {
+  bs_test_ctx()
+  bs_write_json(file.path(bs_data_dir(), "settings.json"), list(timeoutMinutes = "soon"))
+  expect_equal(bs_normalize_options(list(), bs_load_settings())$timeoutMinutes, 0)
+})
+
 test_that("waves never start a consumer before its producer", {
   s <- run_study()
   r <- start_run(s)

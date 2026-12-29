@@ -22,7 +22,7 @@ function element(id) {
   return elements[id];
 }
 const env={S,U,setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length;},clearTimeout:()=>{},window:{addEventListener:(name,fn)=>{listeners[name]=fn;},removeEventListener:(name)=>{delete listeners[name];}},$:element,
-  api:(method,url,body)=>{calls.push({method,url,body});return new Promise(()=>{});},browseTo:root=>browsed.push(root),toast:()=>{}};
+  api:(method,url,body)=>{calls.push({method,url,body});return new Promise(()=>{});},browseTo:root=>{browsed.push(root);},toast:()=>{},updateRunState:()=>{}};
 vm.createContext(env);vm.runInContext(code,env);
 let passed=0;
 function test(name,fn){fn();passed++;console.log('ok - '+name);}
@@ -30,6 +30,18 @@ function body(){return JSON.parse(JSON.stringify(calls[calls.length-1].body));}
 test('plain scans omit the optional name',()=>{env.openStudy('/s/a');assert.deepStrictEqual(body(),{root:'/s/a'});});
 test('named scans include the Batch Name',()=>{env.openStudy('/s/a','Nightly');assert.deepStrictEqual(body(),{root:'/s/a',name:'Nightly'});});
 test('opening the dialog prefills the saved name',()=>{env.openStudyDialog();assert.strictEqual(elements.studyBatchName.value,'Nightly');assert.strictEqual(S.batchNameEdited,false);});
+test('path changes leave the folder list in place while a button is pressed',()=>{
+  elements.studyPath.value='/s/b';
+  S.studyPointerDown=false;
+  env.studyPathChanged();
+  assert.deepStrictEqual(browsed,['/s/a','/s/b']);
+  S.studyPointerDown=true;
+  elements.studyPath.value='/s/a';
+  env.studyPathChanged();
+  assert.deepStrictEqual(browsed,['/s/a','/s/b']);
+  assert.strictEqual(elements.studyBatchName.value,'Nightly');
+  S.studyPointerDown=false;
+});
 test('default and unknown folder names leave the field blank',()=>{
   elements.studyPath.value='/s/b';env.syncBatchName();assert.strictEqual(elements.studyBatchName.value,'');
   elements.studyPath.value='/s/new';env.syncBatchName();assert.strictEqual(elements.studyBatchName.value,'');
@@ -37,18 +49,10 @@ test('default and unknown folder names leave the field blank',()=>{
 test('browsing does not overwrite a name edited by the user',()=>{
   S.batchNameEdited=true;elements.studyBatchName.value='Typed name';elements.studyPath.value='/s/a';env.syncBatchName();assert.strictEqual(elements.studyBatchName.value,'Typed name');
 });
-test('changing the folder path browses unless a dialog button is being clicked',()=>{
-  const previousBrowseCount=browsed.length;
-  S.studyPointerDown=false;
-  env.studyPathChanged();
-  assert.deepStrictEqual(browsed.slice(previousBrowseCount),[elements.studyPath.value]);
-  S.studyPointerDown=true;
-  env.studyPathChanged();
-  assert.strictEqual(browsed.length,previousBrowseCount+1);
-  S.studyPointerDown=false;
-});
 test('dialog submission trims the name',()=>{
   elements.studyBatchName.value='  My batch ';env.submitStudyDialog();assert.deepStrictEqual(body(),{root:'/s/a',name:'My batch'});
+  // The scan above stays pending in this fixture. Start a separate submission.
+  elements.studySubmit.disabled=false;
   elements.studyBatchName.value='  ';env.submitStudyDialog();assert.deepStrictEqual(body(),{root:'/s/a'});
 });
 test('Batch Name is an optional capped field above Folder path',()=>{
@@ -59,6 +63,7 @@ test('Batch Name is an optional capped field above Folder path',()=>{
   assert.ok(input.includes('maxlength="80"'));assert.ok(!input.includes('required'));
 });
 test('dialog scans show delayed Loading Programs and react to progress',()=>{
+  elements.studySubmit.disabled=false;
   elements.studyPath.value='/s/a';elements.studyBatchName.value='Nightly';env.submitStudyDialog();
   const timer=timers[timers.length-1];assert.strictEqual(timer.ms,250);timer.fn();
   assert.ok(elements.railTree.innerHTML.includes('Loading Programs...'));assert.ok(elements.railTree.innerHTML.includes('1.0%'));

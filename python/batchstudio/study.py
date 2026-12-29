@@ -50,7 +50,7 @@ def in_server_roots(ctx, path: str) -> bool:
 
 def require_server_root(ctx, path: str) -> bool:
     if not in_server_roots(ctx, path):
-        raise HttpError(403, "path outside the server roots")
+        raise HttpError(403, "path outside the server roots. Allowed: " + ", ".join(ctx.cfg["server_roots"]))
     return True
 
 
@@ -294,14 +294,16 @@ def browse(ctx, path: str) -> dict:
         entries = os.listdir(path)
     except OSError:
         entries = []
-    dirs, has_sas = [], False
+    dirs, extensions = [], set()
     for e in entries:
         full = os.path.join(path, e)
         if os.path.isdir(full):
             if not e.startswith("."):
                 dirs.append(e)
-        elif util.path_suffix(e).lower() == ".sas" and os.path.isfile(full):
-            has_sas = True
+        else:
+            suffix = util.path_suffix(e).lower()
+            if suffix in (".sas", ".r", ".py") and os.path.isfile(full):
+                extensions.add(suffix)
     dirs.sort(key=str.lower)
     parent = util.path_parent(path)
     parent = "" if parent == path else parent
@@ -309,7 +311,8 @@ def browse(ctx, path: str) -> dict:
         at_top = any(os.path.normcase(norm_root(r)) == os.path.normcase(path) for r in ctx.cfg["server_roots"])
         if at_top or not in_server_roots(ctx, parent):
             parent = ""
-    return {"path": path, "parent": parent, "dirs": dirs[:500], "hasSas": has_sas}
+    return {"path": path, "parent": parent, "dirs": dirs[:500],
+            "hasSas": ".sas" in extensions, "hasPrograms": bool(extensions)}
 
 
 # ---------------------------------------------------------------------------

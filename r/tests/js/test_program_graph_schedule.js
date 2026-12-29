@@ -248,7 +248,11 @@ test('graph nodes carry Run, Log and Program buttons', () => {
 /* schedule */
 test('summary text matches the server wording', () => {
   assert.strictEqual(SC.summaryText({ type: 'weekly', daysOfWeek: ['Thu', 'Mon'], time: '02:00', startDate: '2026-10-20', endDate: '2026-12-31' }),
-    'Runs every Monday and Thursday at 2:00 AM. Starts on October 20 to December 31, 2026.');
+    'Runs every Monday and Thursday at 2:00 AM, from October 20, 2026 to December 31, 2026.');
+  const daily = { type: 'daily', time: '02:00', startDate: '2026-12-30' };
+  assert.strictEqual(SC.summaryText(daily), 'Runs every day at 2:00 AM, from December 30, 2026.');
+  assert.strictEqual(SC.summaryText({ ...daily, endDate: '2027-12-30' }),
+    'Runs every day at 2:00 AM, from December 30, 2026 to December 30, 2027.');
   assert.strictEqual(SC.summaryText({ type: 'daily', interval: 1, weekdaysOnly: true, time: '14:30' }), 'Runs every weekday at 2:30 PM');
   assert.strictEqual(SC.summaryText({ type: 'monthly', dayOfMonth: 22, time: '00:15' }), 'Runs on the 22nd of every month at 12:15 AM');
   assert.strictEqual(SC.timeOptions().length, 96);
@@ -323,11 +327,11 @@ test('history expansion survives renders without changing the selected run', () 
   vm.createContext(env);
   vm.runInContext(source.slice(source.indexOf('  var historyResizeObserver'),source.indexOf('  /* --------------------------------------------------------------- run */')),env);
   const start=source.indexOf("    $('btnHistoryExpandAll').addEventListener");
-  vm.runInContext(source.slice(start,source.indexOf("    $('historyDetail').addEventListener",start)),env);
+  vm.runInContext(source.slice(start,source.indexOf("    $('historyList').addEventListener('keydown'",start)),env);
   env.renderHistory();env.renderHistory();resize();
   assert.strictEqual(observers,1);assert.strictEqual(observed,1);
   events.all();
-  assert.strictEqual(S.historyOpen['r-1'],true);assert.ok(!S.historyOpen['r-2']);
+  assert.strictEqual(S.historyOpen['r-1'],true);assert.strictEqual(S.historyOpen['r-2'],true);
   assert.ok(elements.historyList.innerHTML.includes('aria-expanded="true"'));
   assert.strictEqual(elements.btnHistoryExpandAll.textContent,'Collapse all');
   assert.strictEqual(elements.btnHistoryExpandAll['aria-pressed'],'true');
@@ -516,7 +520,8 @@ test('dependency focus toggles independently of the current program', () => {
   const handlers=source.slice(source.indexOf('  function renderGraph('),source.indexOf('  /* ----------------------------------------------------------- history */'));
   const S={plan:{edges:[],waveOf:{}},depsView:'list',byName:{},focus:'ae.r',depsFocus:null,programs:[]};
   const calls=[],focused=[],svg=[],elements={},events={},opened=[];
-  const env={S,document:{querySelectorAll:()=>[]},
+  const env={S,document:{querySelectorAll:()=>[],querySelector:()=>null,
+      addEventListener:(type,fn)=>{events['document-'+type]=fn;}},
     $:id=>elements[id]||(elements[id]={getAttribute:()=> 'false',querySelectorAll:()=>[],addEventListener:(type,fn)=>{events[type]=fn;}}),order:()=>['dm.r','ae.r'],
     isRunning:()=>false,
     renderWorkHead:()=>{},
@@ -534,12 +539,14 @@ test('dependency focus toggles independently of the current program', () => {
   S.depsView='list';env.setTab('deps');assert.strictEqual(calls.pop(),null);
   env.openProgram=n=>opened.push(n);
   vm.runInContext(source.slice(source.indexOf("    $('graphWrap').addEventListener('click'"),source.indexOf("    $('btnGraphFit').addEventListener('click'")),env);
+  const keyStart=source.indexOf("    document.addEventListener('keydown'",source.indexOf('    // keyboard'));
+  vm.runInContext(source.slice(keyStart,source.indexOf('    });',keyStart)+7),env);
   const node={getAttribute:()=> 'dm.r'};
   function event(key,all) { return {key,preventDefault:()=>{},target:{closest:selector=>selector==='[data-act]'?null:selector==='[data-deps-all]'?(all?{}:null):node}}; }
   events.click(event());assert.strictEqual(calls.pop(),'dm.r');
   events.click(event());assert.strictEqual(calls.pop(),null);
   events.keydown(event('Enter'));assert.strictEqual(calls.pop(),'dm.r');
-  events.keydown(event('Escape'));assert.strictEqual(calls.pop(),null);
+  events['document-keydown'](event('Escape'));assert.strictEqual(calls.pop(),null);
   events.keydown(event(' '));assert.strictEqual(calls.pop(),'dm.r');
   events.click(event(undefined,true));assert.strictEqual(calls.pop(),null);
   events.click({...event(),detail:2});assert.strictEqual(S.tab,'program');

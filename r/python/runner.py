@@ -17,6 +17,7 @@ adapted from DoLoup.
 
 from __future__ import annotations
 
+import logging
 import os
 import math
 import re
@@ -82,6 +83,13 @@ def _normalize_options(options: Optional[dict], settings: dict) -> dict:
         raise RunRequestError(f"executionMode must be one of {sorted(MODES)}")
     if policy not in POLICIES:
         raise RunRequestError(f"failurePolicy must be one of {sorted(POLICIES)}")
+    timeout = options.get("timeoutMinutes")
+    if not timeout:
+        try:
+            timeout = store.timeout_number(settings.get("timeoutMinutes", 0))
+        except ValueError:
+            logging.getLogger(__name__).warning("Ignoring invalid stored timeoutMinutes; using 0 minutes.")
+            timeout = 0
     return {
         "executionMode": mode,
         "maxWorkers": max(1, min(16, int(options.get("maxWorkers") or settings.get("maxWorkers") or 2))),
@@ -90,7 +98,7 @@ def _normalize_options(options: Optional[dict], settings: dict) -> dict:
         "deleteOldLogs": bool(options.get("deleteOldLogs")),
         "sasOptions": str(options.get("sasOptions") if options.get("sasOptions") is not None
                           else settings.get("sasOptions") or ""),
-        "timeoutMinutes": float(options.get("timeoutMinutes") or settings.get("timeoutMinutes") or 0),
+        "timeoutMinutes": float(timeout),
     }
 
 

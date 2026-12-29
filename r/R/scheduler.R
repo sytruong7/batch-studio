@@ -129,10 +129,10 @@ bs_sched_summary_text <- function(rec) {
       base <- sprintf("Runs every day at %s", when)
     }
   }
-  if (bs_truthy(r$startDate) && bs_truthy(r$endDate)) {
-    return(sprintf("%s. Starts on %s to %s.", base, bs_date_label(r$startDate, FALSE), bs_date_label(r$endDate, TRUE)))
-  }
-  base
+  if (!bs_truthy(r$startDate)) return(base)
+  base <- paste0(base, ", from ", bs_date_label(r$startDate, TRUE))
+  if (bs_truthy(r$endDate)) base <- paste0(base, " to ", bs_date_label(r$endDate, TRUE))
+  paste0(base, ".")
 }
 
 # ---------------------------------------------------------------------------
@@ -172,15 +172,18 @@ bs_sched_normalize <- function(payload, now = NULL, existing = NULL) {
   if (kind == "weekly" && !length(days)) bs_value_error("At least one day of week must be selected for a weekly schedule")
   today <- bs_dt_date(now)
   start <- bs_parse_date(bs_get(rec_in, "startDate"), "startDate", today)
-  end <- bs_parse_date(bs_get(rec_in, "endDate"), "endDate", today)
+  raw_end <- bs_strip(bs_py_str(bs_or(bs_get(rec_in, "endDate"), "")))
+  end <- if (nzchar(raw_end)) bs_parse_date(raw_end, "endDate", today) else ""
   start_dt <- bs_dt_at(start, time_value, now$off)
-  end_dt <- bs_dt_at(end, time_value, now$off)
   old <- if (is.list(existing)) bs_or(existing$recurrence, list()) else list()
   if (!identical(start, bs_get(old, "startDate")) || !identical(time_value, bs_get(old, "time"))) {
     if (start_dt$epoch <= now$epoch) bs_value_error("Start Date and Time must be after the current date and time")
   }
-  if (end_dt$epoch <= now$epoch) bs_value_error("End Date and Time must be after the current date and time")
-  if (end_dt$epoch <= start_dt$epoch) bs_value_error("End Date must be after Start Date")
+  if (nzchar(end)) {
+    end_dt <- bs_dt_at(end, time_value, now$off)
+    if (end_dt$epoch <= now$epoch) bs_value_error("End Date and Time must be after the current date and time")
+    if (end_dt$epoch <= start_dt$epoch) bs_value_error("End Date must be after Start Date")
+  }
 
   selection <- if (bs_is_obj(bs_get(payload, "selection"))) payload$selection else list()
   sel_mode <- bs_or(bs_get(selection, "mode"), if (bs_truthy(bs_get(payload, "programs"))) "programs" else "classes")
@@ -248,8 +251,10 @@ bs_day_matches <- function(r, day, start) {
 bs_sched_next_fire <- function(rec, after) {
   r <- rec$recurrence
   start <- as.Date(r$startDate)
-  end <- as.Date(r$endDate)
   day <- max(start, bs_dt_date(after))
+  end <- if (bs_truthy(r$endDate)) as.Date(r$endDate) else {
+    min(as.Date("9999-12-31"), day + max(366, as.numeric(bs_or(r$interval, 1L)) + 1) - 1)
+  }
   while (day <= end) {
     candidate <- bs_dt_at(format(day, "%Y-%m-%d"), r$time, after$off)
     if (candidate$epoch > after$epoch && bs_day_matches(r, day, start)) return(candidate)
@@ -503,13 +508,17 @@ bs_sched_os_command <- function(rec, target_os, run_cmd, cfg = NULL) {
       freq <- paste0("/SC WEEKLY /D ", paste(toupper(unlist(r$daysOfWeek)), collapse = ","))
     } else if (identical(r$type, "monthly")) {
       freq <- paste0("/SC MONTHLY /D ", r$dayOfMonth)
+    } else if (bs_truthy(r$weekdaysOnly)) {
+      freq <- "/SC WEEKLY /D MON,TUE,WED,THU,FRI"
     } else {
       freq <- paste0("/SC DAILY /MO ", r$interval)
     }
     start <- format(as.Date(r$startDate), "%m/%d/%Y")
-    end <- format(as.Date(r$endDate), "%m/%d/%Y")
-    command <- sprintf("schtasks /Create /TN \"Batch Studio\\%s\" /TR \"%s\" %s /ST %s /SD %s /ED %s",
-                       rec$name, gsub("\"", "\\\"", run, fixed = TRUE), freq, r$time, start, end)
+    end <- if (bs_truthy(r$endDate)) paste0(" /ED ", format(as.Date(r$endDate), "%m/%d/%Y")) else ""
+    task_name <- gsub('(*UCP)["<>|\\\\/:*?%[:cntrl:]]', "-", rec$name, perl = TRUE)
+    if (!grepl("(*UCP)[^\\s-]", task_name, perl = TRUE)) task_name <- rec$id
+    command <- sprintf("schtasks /Create /TN \"Batch Studio\\%s\" /TR \"%s\" %s /ST %s /SD %s%s",
+                       task_name, gsub("\"", "\\\"", run, fixed = TRUE), freq, r$time, start, end)
     notes <- "Run in a Command Prompt as the user who should own the job."
   } else {
     if (identical(r$type, "weekly")) {
@@ -526,8 +535,9 @@ bs_sched_os_command <- function(rec, target_os, run_cmd, cfg = NULL) {
                   if (length(run_cmd$extra)) paste0(" ", paste(vapply(run_cmd$extra, bs_shlex_quote, character(1)), collapse = " ")) else "",
                   " run --schedule ", rec$id)
     command <- sprintf("%d %d %s * %s %s", as.integer(hm[2]), as.integer(hm[1]), dom, dow, run)
-    notes <- sprintf(paste0("Add this line with `crontab -e`. cron has no end date: remove the line after %s. ",
-                            "Every-%s-days uses day-of-month steps in cron."), r$endDate, r$interval)
+    notes <- "Add this line with `crontab -e`."
+    if (bs_truthy(r$endDate)) notes <- paste0(notes, " cron has no end date: remove the line after ", r$endDate, ".")
+    notes <- paste0(notes, " Every-", r$interval, "-days uses day-of-month steps in cron.")
   }
   list(command = command, notes = notes, os = target_os)
 }

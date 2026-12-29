@@ -538,7 +538,7 @@
         "lastRunAt": "",
         "lastRunId": "",
         "history": [],
-        "summaryText": "Runs every Monday and Friday at 2:30 AM. Starts on January 7 to December 31, 2030.",
+        "summaryText": "Runs every Monday and Friday at 2:30 AM, from January 7, 2030 to December 31, 2030.",
         "nextRunAt": "2030-01-07T02:30:00<off>"
       }
     },
@@ -863,7 +863,7 @@
         "lastRunAt": "",
         "lastRunId": "",
         "history": [],
-        "summaryText": "Runs on the 28th of every month at 7:05 AM. Starts on February 1 to February 1, 2031.",
+        "summaryText": "Runs on the 28th of every month at 7:05 AM, from February 1, 2030 to February 1, 2031.",
         "nextRunAt": "2030-02-28T07:05:00<off>"
       }
     },
@@ -922,7 +922,7 @@
         "lastRunAt": "",
         "lastRunId": "",
         "history": [],
-        "summaryText": "Runs every 3 days at 11:59 PM. Starts on March 1 to April 1, 2030.",
+        "summaryText": "Runs every 3 days at 11:59 PM, from March 1, 2030 to April 1, 2030.",
         "nextRunAt": "2030-03-01T23:59:00<off>"
       }
     },
@@ -985,7 +985,7 @@
         "lastRunAt": "",
         "lastRunId": "",
         "history": [],
-        "summaryText": "Runs every weekday at 12:00 PM. Starts on March 1 to April 1, 2030.",
+        "summaryText": "Runs every weekday at 12:00 PM, from March 1, 2030 to April 1, 2030.",
         "nextRunAt": "2030-03-01T12:00:00<off>"
       }
     },
@@ -1039,7 +1039,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs every Monday and Friday at 2:30 AM. Starts on January 7 to December 31, 2030.",
+            "summaryText": "Runs every Monday and Friday at 2:30 AM, from January 7, 2030 to December 31, 2030.",
             "nextRunAt": "2030-01-07T02:30:00<off>"
           },
           {
@@ -1080,7 +1080,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs on the 28th of every month at 7:05 AM. Starts on February 1 to February 1, 2031.",
+            "summaryText": "Runs on the 28th of every month at 7:05 AM, from February 1, 2030 to February 1, 2031.",
             "nextRunAt": "2030-02-28T07:05:00<off>"
           },
           {
@@ -1118,7 +1118,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs every 3 days at 11:59 PM. Starts on March 1 to April 1, 2030.",
+            "summaryText": "Runs every 3 days at 11:59 PM, from March 1, 2030 to April 1, 2030.",
             "nextRunAt": "2030-03-01T23:59:00<off>"
           },
           {
@@ -1158,7 +1158,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs every weekday at 12:00 PM. Starts on March 1 to April 1, 2030.",
+            "summaryText": "Runs every weekday at 12:00 PM, from March 1, 2030 to April 1, 2030.",
             "nextRunAt": "2030-03-01T12:00:00<off>"
           }
         ]
@@ -1211,7 +1211,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs every Monday and Friday at 2:30 AM. Starts on January 7 to December 31, 2030.",
+            "summaryText": "Runs every Monday and Friday at 2:30 AM, from January 7, 2030 to December 31, 2030.",
             "nextRunAt": "2030-01-07T02:30:00<off>"
           },
           {
@@ -1252,7 +1252,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs on the 28th of every month at 7:05 AM. Starts on February 1 to February 1, 2031.",
+            "summaryText": "Runs on the 28th of every month at 7:05 AM, from February 1, 2030 to February 1, 2031.",
             "nextRunAt": "2030-02-28T07:05:00<off>"
           },
           {
@@ -1290,7 +1290,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs every 3 days at 11:59 PM. Starts on March 1 to April 1, 2030.",
+            "summaryText": "Runs every 3 days at 11:59 PM, from March 1, 2030 to April 1, 2030.",
             "nextRunAt": "2030-03-01T23:59:00<off>"
           },
           {
@@ -1330,7 +1330,7 @@
             "lastRunAt": "",
             "lastRunId": "",
             "history": [],
-            "summaryText": "Runs every weekday at 12:00 PM. Starts on March 1 to April 1, 2030.",
+            "summaryText": "Runs every weekday at 12:00 PM, from March 1, 2030 to April 1, 2030.",
             "nextRunAt": "2030-03-01T12:00:00<off>"
           }
         ]

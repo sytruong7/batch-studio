@@ -19,14 +19,17 @@ bs_py_list_repr <- function(x) paste0("[", paste0("'", x, "'", collapse = ", "),
 bs_split_command <- function(value) {
   if (is.list(value)) return(vapply(value, function(v) bs_py_str(v), character(1)))
   if (is.character(value) && length(value) > 1L) return(value)
-  bs_shlex_split(bs_py_str(bs_or(value, "sas")))
+  command <- bs_py_str(bs_or(value, "sas"))
+  executable <- sub("^([\"'])(.*)\\1$", "\\2", trimws(command), perl = TRUE)
+  if (bs_is_file(executable)) return(executable)
+  bs_shlex_split(command)
 }
 
 # ---------------------------------------------------------------------------
 # Building a run
 # ---------------------------------------------------------------------------
 
-bs_normalize_options <- function(options, settings) {
+bs_normalize_options <- function(options, settings, ctx = NULL) {
   options <- if (is.list(options)) options else list()
   mode <- bs_or(bs_get(options, "executionMode"), "sequential")
   policy <- bs_or(bs_get(options, "failurePolicy"), "skip-dependents")
@@ -37,6 +40,14 @@ bs_normalize_options <- function(options, settings) {
     bs_run_request_error(paste0("failurePolicy must be one of ", bs_py_list_repr(sort(BS_POLICIES, method = "radix"))))
   }
   sas_opt <- bs_get(options, "sasOptions")
+  timeout <- bs_get(options, "timeoutMinutes")
+  if (!bs_truthy(timeout)) {
+    stored <- if ("timeoutMinutes" %in% names(settings)) settings$timeoutMinutes else 0L
+    timeout <- tryCatch(bs_timeout_number(stored), error = function(e) {
+      bs_log("Ignoring invalid stored timeoutMinutes; using 0 minutes.", ctx = ctx)
+      0L
+    })
+  }
   list(
     executionMode = mode,
     maxWorkers = max(1L, min(16L, bs_py_int(bs_or(bs_get(options, "maxWorkers"), bs_or(settings$maxWorkers, 2L))))),
@@ -44,7 +55,7 @@ bs_normalize_options <- function(options, settings) {
     productionOnly = bs_truthy(bs_get(options, "productionOnly")),
     deleteOldLogs = bs_truthy(bs_get(options, "deleteOldLogs")),
     sasOptions = bs_py_str(if (!is.null(sas_opt)) sas_opt else bs_or(settings$sasOptions, "")),
-    timeoutMinutes = bs_py_float(bs_or(bs_get(options, "timeoutMinutes"), bs_or(settings$timeoutMinutes, 0)))
+    timeoutMinutes = bs_py_float(timeout)
   )
 }
 
@@ -60,13 +71,13 @@ bs_run_summary <- function(rows) {
 bs_new_run_id <- function() paste0("r-", format(Sys.time(), "%Y%m%d-%H%M%S"), "-", bs_hex(4))
 
 # Validate a RunRequest and turn it into a 'queued' run record (runner.build_record).
-bs_build_record <- function(req, settings = NULL, programs = NULL, app_dir = bs_app_dir()) {
+bs_build_record <- function(req, settings = NULL, programs = NULL, app_dir = bs_app_dir(), ctx = NULL) {
   settings <- if (is.null(settings)) bs_load_settings() else settings
   root <- bs_expanduser(bs_py_str(bs_or(bs_get(req, "root"), "")))
   if (!nzchar(root) || !dir.exists(root)) bs_run_request_error(paste0("study folder not found: ", root))
   names_v <- vapply(bs_or(bs_get(req, "programs"), list()), bs_py_str, character(1))
   if (!length(names_v)) bs_run_request_error("At least one program must be selected.")
-  options <- bs_normalize_options(bs_get(req, "options"), settings)
+  options <- bs_normalize_options(bs_get(req, "options"), settings, ctx = ctx)
   language <- bs_study_language(root)
   if (is.null(programs)) {
     programs <- bs_scan_study(root, setup_names = bs_or(settings$setupNames, BS_DEFAULT_SETUP_NAMES), language = language)
@@ -288,7 +299,8 @@ bs_start_run <- function(ctx, body, source = "manual", session = NULL) {
   req$root <- root
   req$source <- bs_or(bs_get(body, "source"), source)
   if (is.null(bs_get(req, "user"))) req$user <- bs_whoami(session)
-  record <- bs_build_record(req, settings = bs_load_settings(), programs = state$programs, app_dir = ctx$cfg$app_dir)
+  record <- bs_build_record(req, settings = bs_load_settings(), programs = state$programs,
+                            app_dir = ctx$cfg$app_dir, ctx = ctx)
   bs_launch_record(ctx, record)
 }
 

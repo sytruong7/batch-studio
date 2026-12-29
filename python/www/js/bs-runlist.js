@@ -300,6 +300,7 @@
     var noTopPrograms = view.showSubfolders === false && order.length > 0;
     order = order.filter(function(n) { return view.showSubfolders !== false || railVisible(view.byName[n], '', false); });
     noTopPrograms = noTopPrograms && !order.length;
+    var tabbable = order.indexOf(view.focus) >= 0 ? view.focus : order[0];
     var bad = {};
     violations(order, view.edges, view.cycles).forEach(function (v) { if (!bad[v.consumer]) bad[v.consumer] = v.producer; });
     var inRun = {};
@@ -308,11 +309,11 @@
     (view.cycles || []).forEach(function (c) { c.forEach(function (n) { cyc[n] = true; }); });
 
     var head = '<thead><tr>' +
-      '<th class="c-handle" aria-label="Drag"></th><th class="c-order">#</th>' +
-      '<th class="c-select"><input type="checkbox" class="row-select" data-select-all aria-label="Select all"' +
+      '<th scope="col" class="c-handle" aria-label="Drag"></th><th scope="col" class="c-order">#</th>' +
+      '<th scope="col" class="c-select"><input type="checkbox" class="row-select" data-select-all aria-label="Select all"' +
       (order.length && order.every(function (n) { return view.selected[n]; }) ? ' checked' : '') + '></th>' +
-      '<th>Group</th><th>Program</th><th>Category</th><th>Status</th><th>Depends on</th>' +
-      '<th>Last run</th><th>Runtime</th><th>Output</th></tr></thead>';
+      '<th scope="col">Group</th><th scope="col">Program</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Depends on</th>' +
+      '<th scope="col">Last run</th><th scope="col">Runtime</th><th scope="col">Output</th></tr></thead>';
     var rows = [];
     var lastClass = null, index = 0;
     order.forEach(function (name) {
@@ -346,7 +347,7 @@
       var cls = ['bs-row'];
       if (view.focus === name) cls.push('is-selected');
       if (!view.selected[name]) cls.push('is-off');
-      rows.push('<tr class="' + cls.join(' ') + '" data-name="' + U.esc(name) + '" draggable="' + (view.mode !== 'dependency') + '">' +
+      rows.push('<tr class="' + cls.join(' ') + '" data-name="' + U.esc(name) + '" tabindex="' + (name === tabbable ? 0 : -1) + '" draggable="' + (view.mode !== 'dependency') + '">' +
         '<td class="c-handle" data-label=""><span class="drag-handle" aria-hidden="true">⋮⋮</span></td>' +
         '<td class="c-order" data-label="#"><span class="order-cell">' + index + '</span></td>' +
         '<td class="c-select" data-label="Run"><input type="checkbox" class="row-select" data-select="' + U.esc(name) + '"' +

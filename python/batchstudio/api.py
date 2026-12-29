@@ -21,6 +21,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import traceback
 from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, unquote
@@ -79,6 +80,13 @@ def require_path(ctx, path: str) -> str:
         raise HttpError(403, "path outside study root")
     study.require_server_root(ctx, path)
     return os.path.abspath(path)
+
+
+def require_file_type(path: str, extensions: tuple, kind: str) -> str:
+    real = os.path.realpath(path)
+    if any(os.path.splitext(candidate)[1].lower() not in extensions for candidate in (path, real)):
+        raise HttpError(403, f"not a {kind} file")
+    return real
 
 
 def require_root(ctx, root: Any) -> str:
@@ -196,7 +204,7 @@ def route(ctx, req: Request, progress: Optional[Callable] = None) -> dict:
 
     # Transport-level routes ------------------------------------------------
     if key == ("GET", "whoami"):
-        return reply_json(200, study.whoami(ctx, req.user))
+        return reply_json(200, {**study.whoami(ctx, req.user), "isAdmin": is_admin(ctx, req.user)})
     if key == ("GET", "version"):
         return reply_json(200, version_payload(ctx))
     if key == ("GET", "scan-progress"):
@@ -237,10 +245,16 @@ def _route_locked(ctx, req: Request, parts: List[str], head: str, progress: Opti
             study.require_server_root(ctx, q["path"])
     if key in (("GET", "program"), ("GET", "log")) and active and q.get("path"):
         study.require_server_root(ctx, q["path"])
-    if key == ("POST", "scan") and active:
+    if key == ("POST", "scan"):
         b = body()
-        if b.get("root"):
-            study.require_server_root(ctx, b["root"])
+        requested = util.py_str(b.get("root") or "").strip()
+        if not requested:
+            raise HttpError(400, "root is required")
+        scan_root = util.expanduser(requested)
+        if not os.path.isabs(scan_root):
+            raise HttpError(400, "Give the full path of the study folder")
+        if active:
+            study.require_server_root(ctx, scan_root)
     if head == "config" and len(parts) > 1 and parts[1] in ("settings", "language") and method == "POST" \
             and not is_admin(ctx, req.user):
         raise HttpError(403, "only an administrator can change Settings on this server")
@@ -255,13 +269,15 @@ def _route_locked(ctx, req: Request, parts: List[str], head: str, progress: Opti
 
     if key == ("GET", "studies"):
         return reply_json(200, store.recent_studies())
+    if key == ("DELETE", "studies"):
+        if not q.get("root"):
+            raise HttpError(400, "root is required")
+        return reply_json(200, store.forget_study(q["root"]))
     if key == ("GET", "browse"):
         return reply_json(200, study.browse(ctx, q.get("path") or ""))
     if key == ("POST", "scan"):
         b = body()
-        root = util.norm_root(b.get("root") or "")
-        if not b.get("root"):
-            raise HttpError(400, "root is required")
+        root = util.norm_root(scan_root)
         if "name" in b and not isinstance(b["name"], str):
             raise HttpError(400, "name must be text")
         use_logs = bool(b["useLogs"]) if "useLogs" in b else True
@@ -271,6 +287,7 @@ def _route_locked(ctx, req: Request, parts: List[str], head: str, progress: Opti
         return reply_json(200, study.plan_payload(ctx, require_root(ctx, b.get("root")), b))
     if key == ("GET", "program"):
         target = require_path(ctx, q.get("path") or "")
+        require_file_type(target, (".sas", ".r", ".py"), "program")
         root = ""
         for r in ctx.allowed_roots:
             if study.path_allowed(ctx, target) and os.path.normcase(target).startswith(r):
@@ -279,7 +296,7 @@ def _route_locked(ctx, req: Request, parts: List[str], head: str, progress: Opti
         return reply_json(200, study.program_io(ctx, util.norm_root(q.get("root") or root), target))
     if key == ("GET", "log"):
         target = require_path(ctx, q.get("path") or "")
-        real = os.path.normcase(os.path.realpath(target))
+        real = os.path.normcase(require_file_type(target, (".log",), "log"))
         roots = [r for r in ctx.allowed_roots if util.within(real, os.path.normcase(os.path.realpath(r)))]
         roots.sort(key=len, reverse=True)
         language = store.study_language(roots[0]) if roots else "sas"
@@ -415,7 +432,14 @@ def route_config(ctx, req: Request, parts: List[str]) -> dict:
             settings["pyInfo"] = config.python_info()
             return reply_json(200, settings)
         if method == "POST":
-            return reply_json(200, store.save_settings(req.body()))
+            settings = store.save_settings(req.body())
+            try:
+                command = util.split_command(settings["sasExecutable"])
+            except ValueError:
+                command = []
+            executable = config._unquote(command[0]) if command else ""
+            settings["sasInfo"] = {"found": bool(executable and (os.path.isfile(executable) or shutil.which(executable)))}
+            return reply_json(200, settings)
     if what == "language":
         root = require_root(ctx, q.get("root"))
         if method == "GET":

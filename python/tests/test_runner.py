@@ -38,6 +38,23 @@ def fake_processes_for(root: str) -> int:
 
 
 class RunnerTest(AppTest):
+    def test_split_command_preserves_an_existing_executable_path_with_spaces(self):
+        directory = os.path.join(self.tmp, "SAS home")
+        os.mkdir(directory)
+        executable = os.path.join(directory, "sas.exe")
+        with open(executable, "w", encoding="utf-8"):
+            pass
+
+        self.assertEqual(util.split_command(executable), [executable])
+        self.assertEqual(util.split_command(f'  "{executable}"  '), [executable])
+        self.assertEqual(util.unquote_args(util.split_command(f'"{executable}" -memsize 4G')),
+                         [executable, "-memsize", "4G"])
+        self.assertEqual(util.split_command("sas -nosplash"), ["sas", "-nosplash"])
+
+    def test_invalid_stored_timeout_is_ignored(self):
+        store.write_json(os.path.join(store.data_dir(), "settings.json"), {"timeoutMinutes": "soon"})
+        self.assertEqual(runner.normalize_options({}, store.load_settings())["timeoutMinutes"], 0)
+
     def test_waves_never_start_a_consumer_before_its_producer(self):
         root = self.run_study()
         status, body = self.start(root)

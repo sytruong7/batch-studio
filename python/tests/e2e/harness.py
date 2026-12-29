@@ -128,6 +128,77 @@ def set_fake_header(path: Path, header: str) -> None:
 # Servers
 # ---------------------------------------------------------------------------
 
+def find_rscript(env=None, *, windows=None, which=shutil.which):
+    env = os.environ if env is None else env
+    windows = os.name == "nt" if windows is None else windows
+    configured = env.get("BATCH_STUDIO_RSCRIPT", "").strip().strip('"')
+    if configured:
+        path = Path(configured).expanduser()
+        if path.is_file():
+            return str(path.resolve())
+        resolved = which(configured, path=env.get("PATH"))
+        if resolved:
+            return resolved
+    on_path = which("Rscript", path=env.get("PATH"))
+    if on_path or not windows:
+        return on_path
+
+    folders = [Path(env.get("ProgramFiles") or r"C:\Program Files") / "R"]
+    if env.get("LOCALAPPDATA"):
+        folders.insert(0, Path(env["LOCALAPPDATA"]) / "Programs" / "R")
+    installs = []
+    for folder in folders:
+        for path in folder.glob("R-*/bin/Rscript.exe"):
+            version = path.parents[1].name[2:].split(".")
+            if path.is_file() and all(part.isdecimal() for part in version):
+                installs.append((tuple(int(part) for part in version), path))
+    newest = max(installs, key=lambda entry: entry[0], default=None)
+    return str(newest[1]) if newest else None
+
+
+def start_server_process(command, **kwargs):
+    if os.name == "nt":
+        return subprocess.Popen(command, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP, **kwargs)
+    return subprocess.Popen(command, start_new_session=True, **kwargs)
+
+
+def stop_server_process(process, *, windows=None):
+    if process.poll() is not None:
+        return
+    windows = os.name == "nt" if windows is None else windows
+    if windows:
+        try:
+            result = subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, timeout=10)
+            if result.returncode and process.poll() is None:
+                process.kill()
+        except (OSError, subprocess.TimeoutExpired):
+            if process.poll() is None:
+                process.kill()
+        process.wait(timeout=10)
+        return
+    try:
+        os.killpg(process.pid, signal.SIGINT)
+        process.wait(timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=10)
+
+
+def launch_browser(chromium, *, headless):
+    try:
+        return chromium.launch(headless=headless)
+    except Exception:
+        for channel in ("msedge", "chrome"):
+            try:
+                return chromium.launch(headless=headless, channel=channel)
+            except Exception:
+                continue
+        raise
+
+
 class Server:
     def __init__(self, name: str, data_dir: Path, log_dir: Path, env=None, args=None, coverage_rc=None,
                  edition="python", r_app=APP.parent / "r", sample=False):
@@ -161,7 +232,10 @@ class Server:
         if self.edition == "r":
             app, default_timeout = self.app, 60
             env["BATCH_STUDIO_ENGINE"] = "r"
-            cmd = ["Rscript", str(app / "run_batch_studio.R")]
+            rscript = find_rscript(env)
+            if not rscript:
+                raise RuntimeError("Rscript was not found. Set BATCH_STUDIO_RSCRIPT to its path.")
+            cmd = [rscript, str(app / "run_batch_studio.R")]
         else:
             app, default_timeout = self.app, 30
             if self.coverage_rc:
@@ -172,8 +246,7 @@ class Server:
                 "--port", str(self.port), "--data-dir", str(self.data_dir)] + self.args
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._log = open(self.log_path, "w", encoding="utf-8")
-        self.proc = subprocess.Popen(cmd, cwd=str(app), env=env, stdout=self._log, stderr=subprocess.STDOUT,
-                                     start_new_session=True)
+        self.proc = start_server_process(cmd, cwd=str(app), env=env, stdout=self._log, stderr=subprocess.STDOUT)
         timeout = default_timeout if timeout is None else timeout
         deadline = time.time() + timeout
         while time.time() < deadline:
@@ -191,17 +264,12 @@ class Server:
         return self.proc is not None and self.proc.poll() is None
 
     def stop(self):
-        if self.alive():
-            try:
-                os.killpg(self.proc.pid, signal.SIGINT)
-                self.proc.wait(timeout=10)
-            except Exception:  # noqa: BLE001
-                try:
-                    os.killpg(self.proc.pid, signal.SIGKILL)
-                except Exception:  # noqa: BLE001
-                    pass
-        if getattr(self, "_log", None):
-            self._log.close()
+        try:
+            if self.proc is not None:
+                stop_server_process(self.proc)
+        finally:
+            if getattr(self, "_log", None):
+                self._log.close()
 
     def log_tail(self, n=15) -> str:
         try:

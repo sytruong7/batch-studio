@@ -49,7 +49,11 @@
       base = interval > 1 ? 'Runs every ' + interval + ' days at ' + when
         : (r.weekdaysOnly ? 'Runs every weekday at ' + when : 'Runs every day at ' + when);
     }
-    if (r.startDate && r.endDate) base += '. Starts on ' + dateLabel(r.startDate, false) + ' to ' + dateLabel(r.endDate, true) + '.';
+    if (r.startDate) {
+      base += ', from ' + dateLabel(r.startDate, true);
+      if (r.endDate) base += ' to ' + dateLabel(r.endDate, true);
+      base += '.';
+    }
     return base;
   }
 
@@ -76,11 +80,22 @@
     return out;
   }
 
+  // The server's own clock time, as the reply states it. The saved zone name can be a season old
+  // ("EST" in July), so the zone shown comes from this run's offset.
   function nextLabel(iso) {
     if (!iso) return 'not scheduled';
-    var d = new Date(iso);
-    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' +
-      d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d).*?(Z|[+-]\d\d:\d\d)?$/.exec(iso);
+    if (!m) return iso;
+    var clock = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+    var text = clock.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' ' +
+      clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+    if (!m[6]) return text;
+    var offset = m[6] === 'Z' ? 0 : (m[6].charAt(0) === '-' ? -1 : 1) * (+m[6].slice(1, 3) * 60 + +m[6].slice(4));
+    var at = new Date(iso), zone = '';
+    if (-at.getTimezoneOffset() === offset) {
+      zone = (at.toLocaleTimeString('en-US', { timeZoneName: 'short' }).match(/[^\d\s]*(?:[+-][\d:]+)?$/) || [''])[0];
+    }
+    return text + ' · ' + (zone || 'UTC' + (offset ? m[6] : ''));
   }
 
   function renderList(schedules) {

@@ -288,7 +288,13 @@ def split_command(value: Any) -> List[str]:
     """R: bs_split_command."""
     if isinstance(value, (list, tuple)):
         return [py_str(v) for v in value]
-    return shlex_split(py_str(value or "sas"))
+    command = py_str(value or "sas")
+    executable = command.strip()
+    if len(executable) >= 2 and executable[0] in {'"', "'"} and executable[-1] == executable[0]:
+        executable = executable[1:-1]
+    if os.path.isfile(executable):
+        return [executable]
+    return shlex_split(command)
 
 
 def unquote_args(args: Iterable[str]) -> List[str]:

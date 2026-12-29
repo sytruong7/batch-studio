@@ -17,6 +17,12 @@
     return n + ' ' + (n === 1 ? word : (many || word + 's'));
   }
 
+  function modeLabel(mode) {
+    if (mode === 'sequential') return 'Sequential';
+    if (mode === 'waves') return 'Parallel Group';
+    return mode || '';
+  }
+
   function shortTime(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -285,9 +291,41 @@
     return html + esc(text.slice(pos));
   }
 
-  var api = { markText: markText, fileKind: fileKind, fileIconHtml: fileIconHtml, scanPercent: scanPercent, logScanPercent: logScanPercent, loadingProgramsHtml: loadingProgramsHtml, formatBytes: formatBytes, esc: esc, plural: plural, shortTime: shortTime, friendlyTime: friendlyTime, age: age, duration: duration, elapsedLabel: elapsedLabel,
+  async function copyText(text) {
+    try {
+      var clipboard = root.navigator && root.navigator.clipboard;
+      if (clipboard && typeof clipboard.writeText === 'function') {
+        await clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) { /* Try the fallback below. */ }
+
+    var active, textarea;
+    try {
+      var doc = root.document;
+      active = doc.activeElement;
+      var dialog = active && active.closest && active.closest('dialog[open]');
+      var parent = dialog || doc.querySelector('dialog[open]') || doc.body;
+      textarea = doc.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      parent.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      return !!doc.execCommand('copy');
+    } catch (err) {
+      return false;
+    } finally {
+      if (textarea) try { textarea.remove(); } catch (err) { /* The dialog may have closed. */ }
+      if (active && active.focus) try { active.focus({ preventScroll: true }); } catch (err) { /* Focus is unavailable. */ }
+    }
+  }
+
+  var api = { copyText: copyText, markText: markText, fileKind: fileKind, fileIconHtml: fileIconHtml, scanPercent: scanPercent, logScanPercent: logScanPercent, loadingProgramsHtml: loadingProgramsHtml, formatBytes: formatBytes, esc: esc, plural: plural, shortTime: shortTime, friendlyTime: friendlyTime, age: age, duration: duration, elapsedLabel: elapsedLabel,
     parseProgress: parseProgress, applyProgress: applyProgress, runPercent: runPercent, runButtonHtml: runButtonHtml, renderReleaseNotes: renderReleaseNotes, baseName: baseName, dirName: dirName, splitPath: splitPath, completeDir: completeDir, joinPath: joinPath,
-    CLASS_LABEL: CLASS_LABEL, CLASS_ORDER: CLASS_ORDER, CLASSES: CLASSES };
+    modeLabel: modeLabel, CLASS_LABEL: CLASS_LABEL, CLASS_ORDER: CLASS_ORDER, CLASSES: CLASSES };
   root.BSUtil = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

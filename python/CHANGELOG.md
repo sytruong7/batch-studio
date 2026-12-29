@@ -1,6 +1,6 @@
 # Batch Studio release notes
 
-## Beta 0.3.1 · 2026-12-27
+## Beta 0.3.1 · 2026-12-29
 
 ### Highlights
 
@@ -15,6 +15,14 @@
 - Skip or stop the dependents of a program with log errors, as the failure setting says; the headless run exits with 2.
 - Stop counting R output such as "Error bars drawn" as an error.
 - Rename the internal Python package; save generated run scripts again so dataset tracing keeps working.
+- Keep a weekdays-only schedule off weekends in the Windows Task Scheduler command.
+- Give schedules an optional end date, and ask before removing a schedule or cancelling a run.
+- Keep Settings and Open study open on an error, and choose the study language in Settings from the list or the language buttons.
+- Show errors and warnings on their own scale, with their counts, in the recent run trend.
+- Use menus, run rows, issues and past runs from the keyboard.
+- Return only logs and programs from the log and program addresses, accept only JSON posts, and send basic security headers.
+- Remember the run options of each study, and take a missing study off the recent list.
+- Find Python and Rscript more reliably on Windows; refuse a missing folder or a bad port on the command line.
 
 ## Beta 0.3 · 2026-12-26
 

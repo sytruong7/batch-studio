@@ -57,7 +57,7 @@ class SchedulerTest(AppTest):
             fires.append(cursor.date().isoformat())
         self.assertEqual(fires, ["2026-10-22", "2026-10-26", "2026-10-29", "2026-11-02", "2026-11-05", "2026-11-09"])
         self.assertEqual(rec["summaryText"],
-                         "Runs every Monday and Thursday at 2:00 AM. Starts on October 20 to December 31, 2026.")
+                         "Runs every Monday and Thursday at 2:00 AM, from October 20, 2026 to December 31, 2026.")
 
     def test_monthly_day_31_is_clamped_to_28(self):
         rec = scheduler.normalize(payload(type="monthly", dayOfMonth=31, endDate="2027-03-31"), at("2026-10-19T12:00:00"))
@@ -138,6 +138,29 @@ class SchedulerTest(AppTest):
         self.assertAlmostEqual(scheduler.seconds_to_next(self.ctx), 10, delta=0.01)
         self.ctx.clock = lambda: at("2026-10-19T12:00:00")
         self.assertEqual(scheduler.seconds_to_next(self.ctx), scheduler.MAX_SLEEP)
+
+    def test_schedule_with_no_end_runs_past_ninety_days(self):
+        rec = scheduler.normalize(payload(endDate=""), at("2026-10-19T12:00:00"))
+        self.assertEqual(rec["recurrence"]["endDate"], "")
+        self.assertEqual(rec["summaryText"], "Runs every day at 2:00 AM, from October 20, 2026.")
+        next_run = scheduler.next_fire(rec, at("2027-02-01T03:00:00"))
+        self.assertEqual(next_run.date().isoformat(), "2027-02-02")
+
+    def test_open_ended_windows_command_quotes_the_sanitized_name(self):
+        raw = payload(endDate="")
+        raw["name"] = 'a"b & sample'
+        rec = scheduler.normalize(raw, at("2026-10-19T12:00:00"))
+        cmd = {"exe": "C:/Python/python.exe", "script": "C:/bs/bs_cli.py"}
+        command = scheduler.os_command(rec, "windows", cmd)["command"]
+        self.assertIn('/TN "Batch Studio\\a-b & sample" /TR ', command)
+        self.assertNotIn(" /ED ", command)
+        self.assertEqual(rec["name"], raw["name"])
+
+    def test_weekdays_only_stays_off_weekends_in_both_os_commands(self):
+        rec = scheduler.normalize(payload(weekdaysOnly=True), at("2026-10-19T12:00:00"))
+        cmd = {"exe": "python3", "script": "bs_cli.py"}
+        self.assertIn(" /SC WEEKLY /D MON,TUE,WED,THU,FRI ", scheduler.os_command(rec, "windows", cmd)["command"])
+        self.assertIn(" * * 1-5 ", scheduler.os_command(rec, "linux", cmd)["command"])
 
     def test_os_commands_for_cron_task_scheduler_and_connect(self):
         rec = scheduler.normalize(payload(type="weekly", daysOfWeek=["Mon", "Thu"], time="02:30"),

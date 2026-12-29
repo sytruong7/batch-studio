@@ -130,6 +130,10 @@ bs_cli_check <- function(ctx, opts) {
 
 bs_cli_plan <- function(ctx, opts) {
   root <- bs_norm_root(opts$root)
+  if (!dir.exists(root)) {
+    bs_cli_err("ERROR: study folder not found: ", root)
+    return(3L)
+  }
   settings <- bs_load_settings()
   programs <- bs_scan_study(root, setup_names = bs_or(settings$setupNames, BS_DEFAULT_SETUP_NAMES),
                             language = bs_study_language(root))

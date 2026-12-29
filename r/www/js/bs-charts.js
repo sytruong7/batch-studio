@@ -56,14 +56,41 @@
     opts.plugins.tooltip.callbacks = { title: function (items) { return items.length ? rows[items[0].dataIndex].name : ''; } };
     return { type: 'bar', data: { labels: rows.map(function (r) { return r.name.split(/[\\/]/).pop(); }), datasets: Object.keys(COLORS).map(function (key) { return { label: key, data: rows.map(function (r) { return r[key]; }), backgroundColor: colorOf(key), stack: 'issues', borderRadius: 3, maxBarThickness: 44 }; }) }, options: opts };
   }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // "2026-12-29T14:13:48-08:00" -> "Dec 29 14:13", in the server's own time.
+  function runLabel(point) {
+    var m = /^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(point.startedAt || '');
+    return m ? MONTHS[+m[1] - 1] + ' ' + (+m[2]) + ' ' + m[3] : point.startedAt || point.runId;
+  }
+  // Each count is written on the chart, so equal runs and small numbers can still be read.
+  var values = { id: 'bsValues', afterDatasetsDraw: function (chart) {
+    var ctx = chart.ctx;
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = token('--heading', '#333'); ctx.font = '600 11px IBM Plex Sans, sans-serif';
+    chart.data.datasets.forEach(function (set, i) {
+      if (!chart.isDatasetVisible(i)) return;
+      chart.getDatasetMeta(i).data.forEach(function (el, k) {
+        if (Number.isFinite(set.data[k])) ctx.fillText(String(set.data[k]), el.x, el.y - (set.type === 'line' ? 7 : 3));
+      });
+    });
+    ctx.restore();
+  } };
+  // A log has far more notes than errors or warnings. On one scale the notes flatten the others
+  // against zero, so errors and warnings are bars on the left scale and notes a line on the right.
   function trendConfig(points) {
-    var opts = options(); opts.scales = axes(false);
+    var opts = options(), base = axes(false);
+    function title(text) { return { display: true, text: text, color: token('--muted', '#777') }; }
+    opts.scales = { x: base.x,
+      y: Object.assign({}, base.y, { suggestedMax: 1, grace: '15%', title: title('Errors and warnings') }),
+      notes: Object.assign({}, base.y, { position: 'right', suggestedMax: 1, grace: '15%', grid: { drawOnChartArea: false }, title: title('Notes') }) };
     opts.plugins.legend = { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } };
     opts.interaction = { mode: 'index', intersect: false };
-    return { type: 'line', data: { labels: points.map(function (p) { return p.startedAt || p.runId; }), datasets: ['errors', 'warnings', 'notes'].map(function (key, i) {
-      return { label: key[0].toUpperCase() + key.slice(1), data: points.map(function (p) { return p[key]; }),
-        borderColor: colorOf(key), backgroundColor: colorOf(key), pointStyle: ['circle', 'triangle', 'rectRot'][i], pointRadius: 3, tension: 0.15, spanGaps: false };
-    }) }, options: opts };
+    return { type: 'bar', data: { labels: points.map(runLabel), datasets: ['errors', 'warnings', 'notes'].map(function (key, i) {
+      var set = { label: key[0].toUpperCase() + key.slice(1), data: points.map(function (p) { return p[key]; }),
+        borderColor: colorOf(key), backgroundColor: colorOf(key), pointStyle: ['circle', 'triangle', 'rectRot'][i] };
+      return Object.assign(set, key === 'notes'
+        ? { type: 'line', yAxisID: 'notes', order: 0, pointRadius: 3, borderWidth: 2, tension: 0.15, spanGaps: false }
+        : { yAxisID: 'y', order: 1, borderRadius: 3, maxBarThickness: 28 });
+    }) }, options: opts, plugins: [values] };
   }
   function mount(canvas, config) {
     if (!root.Chart) return null;

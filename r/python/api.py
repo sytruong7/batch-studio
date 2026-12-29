@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -185,6 +186,11 @@ def require_path(path: str) -> str:
     return os.path.abspath(path)
 
 
+def require_file_type(path: str, extensions: tuple, kind: str) -> None:
+    if any(os.path.splitext(candidate)[1].lower() not in extensions for candidate in (path, os.path.realpath(path))):
+        raise HttpError(403, f"not a {kind} file")
+
+
 def require_root(root: str) -> str:
     bs = _bs()
     if not root:
@@ -206,21 +212,30 @@ def route(req: Request):
     head = parts[0] if parts else ""
 
     if (method, head) == ("GET", "whoami"):
-        return 200, bs.whoami()
+        # Shiny handles session identity and the administrator list before dispatch.
+        return 200, {**bs.whoami(), "isAdmin": True}
     if (method, head) == ("GET", "version"):
         return 200, {"name": bs.APP_NAME, "version": bs.VERSION, "displayVersion": bs.DISPLAY_VERSION,
                      "buildDate": bs.BUILD_DATE, "python": bs.platform.python_version(),
                      "dataDir": str(bs.store.data_dir())}
     if (method, head) == ("GET", "studies"):
         return 200, bs.store.recent_studies()
+    if (method, head) == ("DELETE", "studies"):
+        if not q.get("root"):
+            raise HttpError(400, "root is required")
+        return 200, bs.store.forget_study(q["root"])
     if (method, head) == ("GET", "browse"):
         return 200, bs.browse(q.get("path", ""))
 
     if (method, head) == ("POST", "scan"):
         body = req.body()
-        root = bs.norm_root(body.get("root") or "")
-        if not body.get("root"):
+        requested = str(body.get("root") or "").strip()
+        if not requested:
             raise HttpError(400, "root is required")
+        path = os.path.expanduser(requested)
+        if not os.path.isabs(path):
+            raise HttpError(400, "Give the full path of the study folder")
+        root = bs.norm_root(path)
         state = bs.scan(root, bool(body.get("useLogs", True)))
         plan = bs.make_plan(root, state["programs"])
         changes = bs.runner.change_states(root, state["programs"])
@@ -233,11 +248,13 @@ def route(req: Request):
         return 200, bs.plan_payload(require_root(body.get("root")), body)
     if (method, head) == ("GET", "program"):
         target = require_path(q.get("path", ""))
+        require_file_type(target, (".sas", ".r", ".py"), "program")
         root = next((r for r in bs.ALLOWED_ROOTS if bs.path_allowed(target) and
                      os.path.normcase(target).startswith(r)), "")
         return 200, bs.program_io(bs.norm_root(q.get("root") or root), target)
     if (method, head) == ("GET", "log"):
         target = require_path(q.get("path", ""))
+        require_file_type(target, (".log",), "log")
         return 200, bs.saslog.load(target, int(q.get("tail") or 0))
 
     if head == "runs":
@@ -383,7 +400,17 @@ def route_config(req: Request, parts):
         if method == "GET":
             return 200, bs.settings()
         if method == "POST":
-            return 200, bs.store.save_settings(req.body())
+            settings = bs.store.save_settings(req.body())
+            value = settings["sasExecutable"].strip()
+            executable = value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'" else value
+            if not os.path.isfile(executable):
+                try:
+                    command = bs.runner.split_command(value)
+                except ValueError:
+                    command = []
+                executable = command[0].strip("\"'") if command else ""
+            settings["sasInfo"] = {"found": bool(executable and (os.path.isfile(executable) or shutil.which(executable)))}
+            return 200, settings
     if what == "domain-order":
         root = require_root(q.get("root")) if q.get("root") else ""
         if method == "GET":

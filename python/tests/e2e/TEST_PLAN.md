@@ -27,7 +27,8 @@ The app has five layers. Every row in section 3 exercises all of them for one fe
 
 ## 2. Test environment
 
-- **Machine.** The Linux VM, Python 3, and Playwright for Python with Chromium.
+- **Machine.** Windows, macOS or Linux with Python 3 and Playwright for Python. The harness tries its default Chromium, then Microsoft Edge, then Google Chrome.
+- **R edition.** Set `BATCH_STUDIO_RSCRIPT` to the full path if needed. The harness checks that setting first, then PATH, then standard Windows R installation folders.
 - **App.** `run_batch_studio.py --no-open --port P --data-dir <temp>`, started fresh by the harness. It can optionally run under `coverage` (`--coverage`).
 - **Isolation.** Each server runs from a temporary app copy. T43 includes the bundled sample in its copy, and the walkthrough opens a separate temporary study.
 - **SAS.** `tests/fixtures/fake_sas.py`, entered as the SAS command in Settings (T03) rather than through `BATCH_STUDIO_SAS_CMD`, so Settings itself is tested.
@@ -60,6 +61,7 @@ The order follows dependencies: nothing can be run before Settings has a SAS com
 | T08 | Manual order and Fix order | move a program up past what it reads; a violation notice appears; Fix order clears it; back to dependency order | – | (UI only; plan edges from T05) |
 | T09 | Order modes | Alphabetical; Modified + New selects changed programs and their dependents | – | (UI only) |
 | **D** | **Inspect** | | | |
+| T09b | Drag a program | Alphabetical order; drag the fourth row to the top | client only | `RL.moveTo` |
 | T10 | Program tab | open a program; I/O markers; search in program; jump to producer; expand | `GET /api/program` | `study.program_io`, `codeio.parse_code_io` |
 | T11 | Dependencies tab | list view and search; graph view nodes; datasets toggle; selected-only; focus a node; fit | – | (UI; plan edges) |
 | T12 | Export dependencies PDF | ⋯ → Export dependencies (PDF) downloads a valid PDF | `GET /api/program-info` | `study.study` |
@@ -78,7 +80,7 @@ The order follows dependencies: nothing can be run before Settings has a SAS com
 | T24 | Parallel groups run | Parallel Group with 4 workers; run finishes | `POST /api/runs` (`executionMode: waves`) | `worker` wave scheduling |
 | T25 | Failure policies | Stop halts after the failure; Continue runs the rest | `POST /api/runs` | `worker` policy handling |
 | T26 | Order-violation confirm on Run | manual order that breaks a dependency, then Run, shows "Order breaks dependencies"; Fix order runs in fixed order | `POST /api/runs` | `runner.start_run` violation check |
-| T27 | Cancel a run | start a run with a slow program; Cancel; record ends "cancelled"; programs not run are marked | `POST /api/runs/{id}/cancel` | `runner.run_cancel`, `procs` tree kill |
+| T27 | Cancel a run | start a run with a slow program; Cancel and confirm; record ends "cancelled"; programs not run are marked | `POST /api/runs/{id}/cancel` | `runner.run_cancel`, `procs` tree kill |
 | T28 | Second run while one is active | API returns 409 with `activeRunId`; UI attaches to the active run | `POST /api/runs` → 409 | `runfiles` active lock |
 | **F** | **Schedules** | | | |
 | T29 | Create and edit a schedule | Schedule dialog: weekly, days, dates; summary text; Save; card shown; Edit keeps the values | `POST /api/schedules`, `GET /api/schedules?root=` | `scheduler.save`, `scheduler.list_schedules`, `scheduler.summary_text`, `scheduler.next_due` |
@@ -96,7 +98,7 @@ The order follows dependencies: nothing can be run before Settings has a SAS com
 | **I** | **Shared-server security** (separate servers) | | | |
 | T39 | Server roots | browse starts at the first root; a folder outside the roots is refused (403) | `GET /api/browse`, `POST /api/scan` | `study.require_server_root` |
 | T40 | Users allowlist | a user not on the list sees the "Access denied" dialog | any API → 403 `accessDenied` | `api.is_allowed_user` |
-| T41 | Admins list | a non-admin saving Settings gets the error toast | `POST /api/config/settings` → 403 | `api.is_admin` |
+| T41 | Admins list | a non-admin sees Settings read-only, and the server refuses a save | `POST /api/config/settings` → 403 | `api.is_admin` |
 | **J** | **First open and exit** | | | |
 | T43 | First open shows the copy's own sample study | open a fresh browser on a separate server with its bundled sample and verify the displayed path | startup version and scan | `api.sample_root` |
 | T42 | Exit Batch Studio | ⋯ → Exit Batch Studio → Exit; page shows "Batch Studio has stopped"; the server process ends | `POST /api/exit` | `web._exit` |

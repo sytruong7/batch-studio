@@ -71,7 +71,8 @@
       "json": {
         "id": "alice",
         "name": "alice",
-        "source": "session"
+        "source": "session",
+        "isAdmin": false
       }
     },
     {
@@ -81,7 +82,8 @@
       "project": "drop:host,id,name",
       "status": 200,
       "json": {
-        "source": "os"
+        "source": "os",
+        "isAdmin": false
       }
     },
     {
@@ -95,7 +97,8 @@
         "dirs": [
           "xyz101"
         ],
-        "hasSas": false
+        "hasSas": false,
+        "hasPrograms": false
       }
     },
     {
@@ -112,7 +115,8 @@
         "dirs": [
           "pgm"
         ],
-        "hasSas": false
+        "hasSas": false,
+        "hasPrograms": false
       }
     },
     {
@@ -125,7 +129,7 @@
       "status": 403,
       "json": {
         "ok": false,
-        "error": "path outside the server roots"
+        "error": "path outside the server roots. Allowed: <tmp>/allowed"
       }
     },
     {
@@ -138,7 +142,7 @@
       "status": 403,
       "json": {
         "ok": false,
-        "error": "path outside the server roots"
+        "error": "path outside the server roots. Allowed: <tmp>/allowed"
       }
     },
     {
@@ -576,7 +580,10 @@
           "setup.sas",
           "autoexec.sas"
         ],
-        "timeoutMinutes": 0
+        "timeoutMinutes": 0,
+        "sasInfo": {
+          "found": false
+        }
       }
     },
     {

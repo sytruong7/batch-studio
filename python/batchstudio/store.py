@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import math
 import ntpath
 import os
 import posixpath
@@ -159,15 +160,38 @@ def load_settings() -> Dict[str, Any]:
     return settings
 
 
+def timeout_number(value: Any) -> float:
+    try:
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            raise ValueError
+        number = float(value) if isinstance(value, str) else value
+        if math.isfinite(number) and number >= 0:
+            return number
+    except (ValueError, OverflowError):
+        pass
+    raise ValueError("Timeout must be 0 or more minutes")
+
+
 def save_settings(values: Any) -> Dict[str, Any]:
     settings = load_settings()
     if isinstance(values, dict):
         for k, value in values.items():
             if k not in DEFAULT_SETTINGS:
                 continue
-            if k in ("rOptions", "pythonOptions") and (value is None or not str(value).strip()):
-                value = None
-            if k == "maxWorkers":
+            if k == "timeoutMinutes":
+                value = timeout_number(value)
+            elif k in ("sasExecutable", "rExecutable", "pythonExecutable", "sasOptions"):
+                if not isinstance(value, str):
+                    raise ValueError(f"{k} must be text")
+            elif k in ("rOptions", "pythonOptions"):
+                if value is not None and not isinstance(value, str):
+                    raise ValueError(f"{k} must be text")
+                if value is None or not value.strip():
+                    value = None
+            elif k == "setupNames":
+                if not isinstance(value, list) or not all(isinstance(name, str) for name in value):
+                    raise ValueError("setupNames must be a list of text")
+            elif k == "maxWorkers":
                 value = max(1, min(16, util.py_int(value)))
             settings[k] = value
     write_json(os.path.join(data_dir(), "settings.json"), settings)
@@ -177,6 +201,13 @@ def save_settings(values: Any) -> Dict[str, Any]:
 def recent_studies() -> List[Dict[str, Any]]:
     rows = read_json(os.path.join(data_dir(), "studies.json"), [])
     return rows if isinstance(rows, list) else []
+
+
+def forget_study(root: str) -> List[Dict[str, Any]]:
+    """Take one study off the recent list; its files stay."""
+    rows = [r for r in recent_studies() if not (isinstance(r, dict) and r.get("root") == root)]
+    write_json(os.path.join(data_dir(), "studies.json"), rows)
+    return rows
 
 
 def study_name(root: str) -> str:

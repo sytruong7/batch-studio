@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import (APP, E2E, FAKE_SAS, Failure, Server, build_workspace, check, cleanup,  # noqa: E402
-                     new_temp_base, program_statuses, set_fake_header, _q)
+                     find_rscript, launch_browser, new_temp_base, program_statuses, set_fake_header, _q)
 
 TESTS = []
 
@@ -183,10 +183,10 @@ def t04b(e: E2E):
         page.wait_for_function("p => document.getElementById('studyPath').value === p", arg=str(xyz))
         page.click('#studyBrowse [data-browse$="/pgm"]')
         try:
-            page.wait_for_function("() => /has \\.sas programs/.test(document.getElementById('studyBrowse').textContent)",
+            page.wait_for_function("() => /has programs/.test(document.getElementById('studyBrowse').textContent)",
                                    timeout=5000)
         except Exception:  # noqa: BLE001
-            raise Failure("pgm folder not flagged as having .sas programs")
+            raise Failure("pgm folder not flagged as having programs")
         # Type a folder, then click a sub-folder in the list (what most people do).
         page.click("#studyPath")
         page.keyboard.press("Control+a")
@@ -374,6 +374,23 @@ def t09(e: E2E):
 # ===========================================================================
 # D. Inspect
 # ===========================================================================
+
+@test("T09b", "Drag a program to another place in the list", "C. Study")
+def t09b(e: E2E):
+    e.ensure_study(e.paths["xyz"])
+    page = e.page
+    e.tab("order")
+    page.click("#btnOrderMode")
+    page.click('#orderMenu [data-order="alphabetical"]')
+    before = e.table_order()
+    rows = page.locator("#runTable tr.bs-row")
+    rows.nth(3).locator(".drag-handle").drag_to(rows.nth(0))
+    page.wait_for_timeout(300)
+    after = e.table_order()
+    check(after.index(before[3]) < 2, f"dragging {before[3]} to the top gave {after}")
+    page.click("#btnOrderMode")
+    page.click('#orderMenu [data-order="dependency"]')
+
 
 @test("T10", "Program tab: code, I/O markers, search, jump, expand", "D. Inspect")
 def t10(e: E2E):
@@ -842,6 +859,8 @@ def t27(e: E2E):
         page.wait_for_timeout(1500)
         with e.expect_api("POST", "/cancel", status=200):
             page.click("#btnCancelRun")
+            page.wait_for_selector("#confirmDialog[open]")
+            page.click("#confirmOk")
         e.wait_toast("Cancelling")
         t0 = time.time()
         rec = e.wait_run(run_id, timeout=30)
@@ -986,6 +1005,8 @@ def t31(e: E2E):
     page.wait_for_selector("#scheduleDialog[open]")
     with e.expect_api("DELETE", f"/api/schedules/{sid}", status=200):
         page.click("#schRemove")
+        page.wait_for_selector("#confirmDialog[open]")
+        page.click("#confirmOk")
     e.wait_toast("Schedule removed")
     page.wait_for_function("() => document.getElementById('scheduleBadge').textContent === '0'")
     status, _ = e.api("GET", f"api/schedules/{sid}")
@@ -1039,14 +1060,14 @@ def t33(e: E2E):
     page.wait_for_function("() => document.getElementById('navLabel').textContent === 'XYZ-101 E2E'")
 
 
-def _language_study(e: E2E, path, lang_button, language, failing, ext):
+def _language_study(e: E2E, path, language, failing, ext):
     page = e.page
     page.goto(e.url + "?root=" + _q(str(path)))
     page.wait_for_function("r => window.BatchStudio.state.root === r", arg=str(path), timeout=30000)
     page.wait_for_timeout(500)
     e.menu("settings")
     page.wait_for_selector("#settingsDialog[open]")
-    page.click(lang_button)
+    page.select_option("#setLanguage", language)
     with e.expect_api("POST", "/api/config/language", status=200) as w:
         page.click('#settingsForm button[type="submit"]')
     check(w.json()["language"] == language, f"language saved {w.json()}")
@@ -1071,12 +1092,12 @@ def _language_study(e: E2E, path, lang_button, language, failing, ext):
 
 @test("T34", "Python study: language, scan, run, traceback in the log", "G. Studies and languages")
 def t34(e: E2E):
-    _language_study(e, e.paths["py"], "#settingsLangPython", "python", "summarise.py", "py")
+    _language_study(e, e.paths["py"], "python", "summarise.py", "py")
 
 
 @test("T35", "R study: language, scan, run, error in the log", "G. Studies and languages")
 def t35(e: E2E):
-    _language_study(e, e.paths["r"], "#settingsLangR", "r", "summarise.R", "R")
+    _language_study(e, e.paths["r"], "r", "summarise.R", "R")
 
 
 # ===========================================================================
@@ -1136,6 +1157,7 @@ def t37(e: E2E):
     page.set_viewport_size({"width": 1440, "height": 900})
     e.menu("settings")
     page.wait_for_selector("#settingsDialog[open]")
+    e.clear_toast()
     page.select_option("#setTheme", "light")
     page.click('#settingsForm button[type="submit"]')
     e.wait_settings_saved()
@@ -1241,11 +1263,10 @@ def t41(e: E2E):
         page.click("#btnMainMenu")
         page.click('#mainMenu [data-action="settings"]')
         page.wait_for_selector("#settingsDialog[open]")
-        page.fill("#setTimeout", "5")
-        with other.expect_api("POST", "/api/config/settings") as w:
-            page.click('#settingsForm button[type="submit"]')
-        check(w.status == 403, f"non-admin save: {w.status}")
-        page.wait_for_function("() => /only an administrator/.test(document.getElementById('toast').textContent)")
+        check(page.is_visible("#settingsReadOnly"), "no read-only note for a non-admin")
+        check(page.is_disabled("#setTimeout") and page.is_disabled("#setSas"), "a non-admin can edit Settings")
+        resp = other.request("POST", "api/config/settings", {"timeoutMinutes": 5})
+        check(resp.status == 403, f"non-admin save: {resp.status}")
         resp = other.request("GET", "api/config/settings")
         check(resp.status == 200, f"reading settings as non-admin: {resp.status}")
     finally:
@@ -1348,6 +1369,9 @@ def main(argv=None) -> int:
     r_app = args.r_app.expanduser().resolve()
     if args.edition == "r" and not (r_app / "run_batch_studio.R").is_file():
         parser.error(f"run_batch_studio.R was not found in {r_app}")
+    if args.edition == "r" and not find_rscript():
+        print("Skipping the R edition because Rscript was not found. Set BATCH_STUDIO_RSCRIPT to its path.")
+        return 0
     wanted = {name for name in args.tests if re.match(r"^T\d\d[a-z]?$", name)}
     selected = TESTS if not wanted else [t for t in TESTS if t["id"] in wanted | set(SETUP)]
 
@@ -1356,7 +1380,7 @@ def main(argv=None) -> int:
     results = []
     out = Path(__file__).resolve().parent / "results"
     with sync_playwright() as pw, ExitStack() as resources:
-        browser = pw.chromium.launch(headless=not args.headed)
+        browser = launch_browser(pw.chromium, headless=not args.headed)
         resources.callback(browser.close)
         for sub in ("shots", "downloads"):
             d = out / sub

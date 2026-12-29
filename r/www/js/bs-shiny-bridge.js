@@ -105,7 +105,11 @@
   }
 
   /* ------------------------------------------------------------- queue */
-  function fail(message) { return new TypeError(message); }
+  function fail(message) {
+    var err = new TypeError(message);
+    err.fromApi = true;
+    return err;
+  }
 
   function call(method, path, body) {
     method = (method || 'GET').toUpperCase();
@@ -332,9 +336,10 @@
   function showExited(msg) {
     state.exiting = true;
     var stopped = msg && msg.stopped === true;
+    if (stopped) doc.title = 'Batch Studio - stopped';
     doc.body.innerHTML = '<div class="logout-screen"><h1>' +
       (stopped ? 'Batch Studio has stopped' : 'Your session has ended') +
-      '</h1><p>' + (stopped ? 'You can close this tab.' : 'Reload the page to start again.') + '</p></div>';
+      '</h1><p>' + (stopped ? 'You can close this tab. To use it again, start Batch Studio from its icon or launcher.' : 'Reload the page to start again.') + '</p></div>';
     root.close();
   }
 

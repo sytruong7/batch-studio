@@ -63,9 +63,13 @@
         var keys = KEYS.filter(function (key) { return key !== 'notes' || points.some(function (p) { return Number.isFinite(p.notes); }); });
         sheets.push({ name: 'Run trend', columns: columns(['Run started', 'Run ID'].concat(keys.map(label)), [30, 32, 14, 14, 14]),
           rows: points.map(function (p) { return [p.startedAt || '', p.runId || ''].concat(keys.map(function (key) { return Number.isFinite(p[key]) ? p[key] : null; })); }),
-          charts: [{ type: 'line', title: 'Recent run trend', cat: { col: 0, from: 1, to: points.length },
-            series: keys.map(function (key, i) { return { name: label(key), col: i + 2, color: colors[key] }; }),
-            at: { col: 6, row: 1, cols: 11, rows: 18 } }] });
+          // Notes have their own chart: on one scale they flatten the errors and warnings against zero.
+          charts: [['Recent run trend: errors and warnings', ['errors', 'warnings'], 1], ['Recent run trend: notes', ['notes'], 20]]
+            .filter(function (chart) { return keys.indexOf(chart[1][0]) >= 0; }).map(function (chart) {
+              return { type: 'line', title: chart[0], cat: { col: 0, from: 1, to: points.length },
+                series: chart[1].map(function (key) { return { name: label(key), col: keys.indexOf(key) + 2, color: colors[key] }; }),
+                at: { col: 6, row: chart[2], cols: 11, rows: 18 } };
+            }) });
       }
     } else if (data.mode === 'single') {
       var p = data.payload || {}, c = p.counts || {}, a = p.actionable || {};

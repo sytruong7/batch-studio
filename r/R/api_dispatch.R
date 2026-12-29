@@ -74,6 +74,15 @@ bs_require_path <- function(ctx, path) {
   bs_abspath(path)
 }
 
+bs_require_file_type <- function(path, extensions, kind) {
+  real <- bs_realpath(path)
+  names <- sub("^\\.+", "", basename(c(path, real)))
+  if (!all(tolower(tools::file_ext(names)) %in% extensions)) {
+    bs_http_error(403, paste("not a", kind, "file"))
+  }
+  real
+}
+
 bs_require_root <- function(ctx, root) {
   if (!bs_truthy(root)) bs_http_error(400, "root is required")
   root <- bs_norm_root(root)
@@ -149,7 +158,11 @@ bs_route <- function(ctx, method, path, q, body, session) {
   python <- identical(ctx$engine, "python")
 
   # Transport-level routes: always answered in R --------------------------
-  if (key == "GET whoami") return(bs_reply_json(200, bs_whoami(session)))
+  if (key == "GET whoami") {
+    who <- bs_whoami(session)
+    who$isAdmin <- bs_is_admin(ctx, session)
+    return(bs_reply_json(200, who))
+  }
   if (key == "GET version") return(bs_reply_json(200, bs_version_payload(ctx)))
   if (key == "GET program-info") {
     root <- bs_require_root(ctx, q$root)
@@ -176,9 +189,13 @@ bs_route <- function(ctx, method, path, q, body, session) {
   if (key %in% c("GET program", "GET log") && bs_server_roots_active(ctx) && nzchar(bs_or(q$path, ""))) {
     bs_require_server_root(ctx, q$path)
   }
-  if (key == "POST scan" && bs_server_roots_active(ctx)) {
+  if (key == "POST scan") {
     b <- body()
-    if (bs_truthy(bs_get(b, "root"))) bs_require_server_root(ctx, b$root)
+    requested <- bs_strip(bs_py_str(bs_or(bs_get(b, "root"), "")))
+    if (!nzchar(requested)) bs_http_error(400, "root is required")
+    scan_root <- bs_expanduser(requested)
+    if (!bs_isabs(scan_root)) bs_http_error(400, "Give the full path of the study folder")
+    if (bs_server_roots_active(ctx)) bs_require_server_root(ctx, scan_root)
   }
   if (head == "config" && length(parts) > 1L && parts[2] %in% c("settings", "language") && method == "POST" &&
       !bs_is_admin(ctx, session)) {
@@ -230,6 +247,10 @@ bs_scan_progress_sender <- function(session) {
 bs_route_native <- function(ctx, method, path, parts, head, q, body, session) {
   key <- paste(method, head)
   if (key == "GET studies") return(bs_reply_json(200, bs_recent_studies()))
+  if (key == "DELETE studies") {
+    if (!nzchar(bs_or(q$root, ""))) bs_http_error(400, "root is required")
+    return(bs_reply_json(200, bs_forget_study(q$root)))
+  }
   if (key == "GET browse") return(bs_reply_json(200, bs_browse(ctx, bs_or(q$path, ""))))
   if (key == "POST scan") {
     b <- body()
@@ -248,6 +269,7 @@ bs_route_native <- function(ctx, method, path, parts, head, q, body, session) {
   }
   if (key == "GET program") {
     target <- bs_require_path(ctx, bs_or(q$path, ""))
+    bs_require_file_type(target, c("sas", "r", "py"), "program")
     root <- ""
     for (r in ctx$allowed_roots) {
       if (bs_path_allowed(ctx, target) && startsWith(bs_normcase(target), r)) { root <- r; break }
@@ -256,7 +278,8 @@ bs_route_native <- function(ctx, method, path, parts, head, q, body, session) {
   }
   if (key == "GET log") {
     target <- bs_require_path(ctx, bs_or(q$path, ""))
-    roots <- ctx$allowed_roots[vapply(ctx$allowed_roots, function(r) bs_within(bs_normcase(bs_realpath(target)), bs_normcase(bs_realpath(r))), logical(1))]
+    real <- bs_normcase(bs_require_file_type(target, "log", "log"))
+    roots <- ctx$allowed_roots[vapply(ctx$allowed_roots, function(r) bs_within(real, bs_normcase(bs_realpath(r))), logical(1))]
     root <- roots[order(nchar(roots), decreasing = TRUE, method = "radix")][1]
     language <- if (length(root) && !is.na(root)) bs_study_language(root) else "sas"
     return(bs_reply_json(200, bs_log_load(target, bs_py_int(bs_or(q$tail, 0L)), language)))
@@ -400,7 +423,14 @@ bs_route_config <- function(ctx, method, parts, q, body, session) {
       settings$pyInfo <- bs_python_info()
       return(bs_reply_json(200, settings))
     }
-    if (method == "POST") return(bs_reply_json(200, bs_save_settings(body())))
+    if (method == "POST") {
+      settings <- bs_save_settings(body())
+      command <- tryCatch(bs_split_command(settings$sasExecutable), error = function(e) character(0))
+      executable <- if (length(command)) sub("^([\"'])(.*)\\1$", "\\2", command[1], perl = TRUE) else ""
+      settings$sasInfo <- list(found = nzchar(executable) &&
+                                (bs_is_file(executable) || nzchar(Sys.which(executable))))
+      return(bs_reply_json(200, settings))
+    }
   }
   if (what == "language") {
     root <- bs_require_root(ctx, q$root)

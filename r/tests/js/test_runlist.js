@@ -21,6 +21,24 @@ function view(extra) {
 let passed = 0;
 function test(name, fn) { fn(); passed += 1; console.log('ok -', name); }
 
+test('only the focused or first visible run row is in the tab order', () => {
+  const first = plan.order[0];
+  const next = plan.order.find(name => byName[name].class !== byName[first].class);
+  for (const [opts, expected] of [
+    [{}, first], [{ focus: next }, next], [{ focus: first, chips: { [byName[first].class]: false } }, next]
+  ]) {
+    const html = RL.renderTable(view(opts));
+    const rows = [...html.matchAll(/<tr class="bs-row[^>]*data-name="([^"]+)"[^>]*tabindex="0"/g)];
+    assert.deepStrictEqual(rows.map(row => row[1]), [expected]);
+  }
+});
+
+test('every Run Order column header is scoped', () => {
+  const headings = RL.renderTable(view()).match(/<th(?:\s[^>]*)?>/g);
+  assert.strictEqual(headings.length, 11);
+  assert.ok(headings.every(heading => heading.includes('scope="col"')));
+});
+
 test('an empty study says why its run table is empty', () => {
   const html = RL.renderTable(view({ order: [], emptyText: 'No SAS programs in this folder.' }));
   assert.ok(html.includes('No SAS programs in this folder.'));
@@ -110,7 +128,7 @@ test('both changed controls replace selection in dependency order and reapply', 
   const handlers={},button={focus:()=>{}};
   env.$=id=>id==='btnOrderMode'?button:{addEventListener:(event,handler)=>handlers[event]=handler};env.closeMenus=()=>{};
   const start=source.indexOf("    $('orderMenu').addEventListener('click'");
-  vm.runInContext(source.slice(start,source.indexOf('    function orderMenuKey',start)),env);
+  vm.runInContext(source.slice(start,source.indexOf("    document.querySelector('.bs-select-links')",start)),env);
   S.selected={};S.linked={};
   handlers.click({target:{closest:()=>({getAttribute:()=> 'changed'})}});
   assert.ok(S.selected['adsl.sas']);assert.ok(S.linked['adae.sas']);
@@ -124,7 +142,7 @@ test('renders 9 program rows and 3 class headers', () => {
   const html = RL.renderTable(view());
   assert.strictEqual((html.match(/class="bs-row/g) || []).length, 9);
   assert.strictEqual((html.match(/class="bs-class-row"/g) || []).length, 3);
-  assert.ok(html.indexOf('<th>Group</th>') > 0);
+  assert.ok(html.indexOf('<th scope="col">Group</th>') > 0);
   assert.ok(html.indexOf('groups 0–0') > 0, 'SDTM header shows its groups');
 });
 
@@ -383,7 +401,7 @@ test('Subfolders refreshes Run Order and focus scrolls after rendering', () => {
   const toggle=source.slice(source.indexOf("$('btnSubfolders').addEventListener"),source.indexOf("$('btnSelectAll').addEventListener"));
   assert.ok(toggle.includes('renderOrder()'));
   const focus=source.slice(source.indexOf('  function focus('),source.indexOf('  function openProgram('));
-  assert.ok(focus.includes("scrollOrderTo(name, opts && opts.center ? 'center' : 'nearest')"));
+  assert.ok(focus.includes("scrollOrderTo(name, opts && opts.center ? 'center' : 'nearest', opts && opts.focusRow)"));
   assert.ok(focus.indexOf('scrollOrderTo(')>focus.indexOf('renderOrder()'));
   const rail=source.slice(source.indexOf("$('railTree').addEventListener('click'"),source.indexOf('// run order'));
   const checkbox=rail.slice(rail.indexOf('if (chk)'),rail.indexOf("var item ="));

@@ -63,6 +63,24 @@ class StoreTest(AppTest):
             store.save_settings({"maxWorkers": None})
         self.assertEqual(list(store.load_settings())[:4], ["sasExecutable", "sasOptions", "rExecutable", "rOptions"])
 
+    def test_settings_reject_invalid_values_without_writing(self):
+        store.save_settings({"timeoutMinutes": 2})
+        path = os.path.join(store.data_dir(), "settings.json")
+        with open(path, "rb") as handle:
+            before = handle.read()
+        for value in ("soon", -1, True):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "Timeout must be 0 or more minutes"):
+                    store.save_settings({"maxWorkers": 4, "timeoutMinutes": value})
+                with open(path, "rb") as handle:
+                    self.assertEqual(handle.read(), before)
+        with self.assertRaisesRegex(ValueError, "sasExecutable must be text"):
+            store.save_settings({"sasExecutable": 4})
+        with open(path, "rb") as handle:
+            self.assertEqual(handle.read(), before)
+        self.assertEqual(store.save_settings({"timeoutMinutes": "5"})["timeoutMinutes"], 5)
+        self.assertEqual(store.read_json(path, {})["timeoutMinutes"], 5)
+
     def test_environment_commands_override_settings(self):
         os.environ["BATCH_STUDIO_SAS_CMD"] = "fake sas"
         os.environ["BATCH_STUDIO_R_CMD"] = "/r/Rscript"
@@ -109,6 +127,13 @@ class StoreTest(AppTest):
         store.remember_study("/s/3")
         self.assertEqual(store.recent_studies()[0]["name"], "Batch Three")
 
+    def test_a_study_can_be_taken_off_the_recent_list(self):
+        store.remember_study("/a")
+        store.remember_study("/b")
+        self.assertEqual([r["root"] for r in store.forget_study("/a")], ["/b"])
+        self.assertEqual([r["root"] for r in store.recent_studies()], ["/b"])
+        self.assertEqual(len(store.forget_study("/none")), 1)
+
     def test_batch_names_are_cleaned(self):
         self.assertEqual(util.clean_batch_name(" a\x01b\n "), "a b")
         self.assertEqual(util.clean_batch_name(5), "")
@@ -143,6 +168,31 @@ class StoreTest(AppTest):
 
 
 class ConfigTest(unittest.TestCase):
+    def test_windows_python_skips_store_placeholder_and_uses_the_launcher(self):
+        placeholder = r"C:\Users\sample\AppData\Local\Microsoft\WINDOWSAPPS\python3.EXE"
+        launcher = r"C:\Windows\py.exe"
+        executable = r"C:\Installed Python\python.exe"
+        which = {"python3": placeholder, "python": placeholder, "py": launcher}.get
+        run = mock.Mock(return_value=mock.Mock(returncode=0, stdout=f"{executable}\n"))
+        self.assertEqual(config.detect_python(windows=True, which=which, run=run), f'"{executable}"')
+        self.assertEqual(run.call_args.args[0], [launcher, "-3", "-c", "import sys; print(sys.executable)"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 5)
+
+    def test_windows_rscript_chooses_the_newest_system_or_user_install(self):
+        system = r"C:\Program Files\R\R-4.9.3\bin\Rscript.exe"
+        user = r"C:\User Data\Programs\R\R-4.10.0\bin\Rscript.exe"
+        found = {r"C:\Program Files\R\R-*\bin\Rscript.exe": [system],
+                 r"C:\User Data\Programs\R\R-*\bin\Rscript.exe": [user]}
+        self.assertEqual(config.detect_rscript(windows=True, which=lambda name: None,
+                                             glob_paths=lambda pattern: found[pattern],
+                                             env={"LOCALAPPDATA": r"C:\User Data"}), f'"{user}"')
+
+    def test_default_executable_lookup_on_other_platforms(self):
+        lookup = {"python3": "/usr/bin/python3", "python": "/opt/python", "Rscript": "/opt/R home/Rscript"}.get
+        self.assertEqual(config.detect_python(windows=False, which=lookup), "/usr/bin/python3")
+        self.assertEqual(config.detect_python(windows=False, which=lambda name: None), "python3")
+        self.assertEqual(config.detect_rscript(windows=False, which=lookup), '"/opt/R home/Rscript"')
+
     def test_default_data_dir_per_os(self):
         self.assertEqual(store.default_data_dir("win32", {"LOCALAPPDATA": "C:\\Profiles\\x\\AppData\\Local"}, "/h"),
                          os.path.join("C:\\Profiles\\x\\AppData\\Local", "Batch Studio"))
